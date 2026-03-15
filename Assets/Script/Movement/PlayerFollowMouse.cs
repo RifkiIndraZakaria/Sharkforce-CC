@@ -94,4 +94,10 @@ public class PlayerFollowMouse : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, deadZoneRadius);
     }
 
+    // Tambahkan di PlayerFollowMouse.cs
+    public Vector2 GetCurrentVelocity()
+    {
+        return currentVelocity;
+    }
+
 }
