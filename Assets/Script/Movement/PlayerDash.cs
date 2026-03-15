@@ -62,6 +62,9 @@ public class PlayerDash : MonoBehaviour
 
         dashDirection = ((Vector2)mouseWorld - (Vector2)transform.position).normalized;
 
+        // Trigger animasi bite bersamaan dengan dash
+        GetComponent<PlayerAnimator>().TriggerBite();
+
         // Beritahu script movement untuk berhenti sementara
         movement.enabled = false;
     }
