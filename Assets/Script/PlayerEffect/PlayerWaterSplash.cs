@@ -4,13 +4,12 @@ public class PlayerWaterSplash : MonoBehaviour
 {
     [Header("Prefabs")]
     [SerializeField] private GameObject splashParticlePrefab;
-    [SerializeField] private GameObject ripplePrefab;
 
     [Header("References")]
     [SerializeField] private WaterSurfaceEffect waterSurface; // drag GameObject WaterSurface
 
     [Header("Setting")]
-    [SerializeField] private float minImpactSpeed = 1f; // kecepatan minimum untuk trigger efek
+    [SerializeField] private float minImpactSpeed = 3f; // kecepatan minimum untuk trigger efek
 
     private Rigidbody2D rb;
     private PlayerWaterPhysics waterPhysics;
@@ -22,18 +21,17 @@ public class PlayerWaterSplash : MonoBehaviour
     }
 
     // Dipanggil dari PlayerWaterPhysics saat EnterWater
+    // Di WaterSplash.cs — method OnEnterWater
     public void OnEnterWater(Vector2 splashPosition)
     {
         float impactSpeed = Mathf.Abs(rb.linearVelocity.y);
-
-        // Hanya spawn efek kalau kecepatan cukup
         if (impactSpeed < minImpactSpeed) return;
 
         SpawnSplash(splashPosition);
-        SpawnRipple(splashPosition);
 
-        // Trigger gelombang di permukaan air
-        waterSurface?.Splash(splashPosition.x, impactSpeed);
+        // Clamp force supaya tidak terlalu besar
+        float clampedForce = Mathf.Clamp(impactSpeed, 0f, 3f);
+        waterSurface?.Splash(splashPosition.x, clampedForce);
     }
 
     private void SpawnSplash(Vector2 position)
@@ -42,9 +40,4 @@ public class PlayerWaterSplash : MonoBehaviour
         Instantiate(splashParticlePrefab, position, Quaternion.identity);
     }
 
-    private void SpawnRipple(Vector2 position)
-    {
-        if (ripplePrefab == null) return;
-        Instantiate(ripplePrefab, position, Quaternion.identity);
-    }
 }
