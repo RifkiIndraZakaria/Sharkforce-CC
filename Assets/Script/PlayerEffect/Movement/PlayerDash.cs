@@ -86,4 +86,13 @@ public class PlayerDash : MonoBehaviour
         // Aktifkan kembali script movement
         movement.enabled = true;
     }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (!isDashing) return;
+
+        DestructibleObject obj = other.GetComponent<DestructibleObject>();
+        if (obj != null)
+            obj.TakeHit();
+    }
 }
