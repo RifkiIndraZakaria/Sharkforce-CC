@@ -6,8 +6,35 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 8c9cfa26abfee488c85f1582747f6a02
+    path: Assets/Scenes/MainMenu.unity
+    guid: f0d7d29ea4043f8419a71922ae3f6b6f
+  - enabled: 1
+    path: Assets/Scenes/Option.unity
+    guid: f3e2927e68949be4e88b123d94e756b5
+  - enabled: 1
+    path: Assets/Scenes/Credit.unity
+    guid: f4bfc215215b4fd4da8136baf56fbfc4
+  - enabled: 1
+    path: Assets/Scenes/StoryPrologue.unity
+    guid: 5f381646fb712764fa2e45120e95599c
+  - enabled: 1
+    path: Assets/Scenes/Map.unity
+    guid: 0cf6b23ebb7eef241955ae80300a6deb
+  - enabled: 1
+    path: Assets/Scenes/Garage.unity
+    guid: 3cdb3e91d21333e44a24fefe452876cf
+  - enabled: 1
+    path: Assets/Scenes/Archive.unity
+    guid: 5ff660eaeef0cc54b93ae59143aeac9d
+  - enabled: 1
+    path: Assets/Scenes/LevelTutorial.unity
+    guid: 2717b12c267b4364e9cac1b68656c4b1
+  - enabled: 1
+    path: Assets/Scenes/Level1.unity
+    guid: 528f02104d17999428bff3ef81bb7a42
+  - enabled: 1
+    path: Assets/Scenes/Level2.unity
+    guid: dc3a47a366415cf47b91fbc298b54062
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

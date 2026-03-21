@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06f3822c5dcc66e4390517d98470ae9b, type: 3}
+  m_Name: Riska
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterData
+  characterName: Riska - Ast.Prof
+  nameColor: {r: 0.9811321, g: 0.5970096, b: 0.94634783, a: 1}
+  voiceSound: {fileID: 8300000, guid: 6a5c98240b871f74fbd36277a6401bec, type: 3}
+  expressions:
+  - {fileID: 7999782574604623159, guid: f406cfeda208c164ba41c45b31936f36, type: 3}
+  - {fileID: -2918787951569850284, guid: 3fbd86bdb8993fe41b4680e0c445bb30, type: 3}
+  - {fileID: 5166173541740266791, guid: a738ddbcaa7f263458841e585ae8c2cd, type: 3}
+  - {fileID: -1861875846329054236, guid: dc090d3028f720e41bd67938ca0506f7, type: 3}
+  - {fileID: -4141602805614448979, guid: 3fbcce80bccfd2648bf737310db33765, type: 3}
+  - {fileID: 9192036778739248786, guid: 33307d68117e3824a8bf77da76f16107, type: 3}
+  - {fileID: 4046552128127388637, guid: fac3f5f6baef1824486736b0d4850235, type: 3}
+  - {fileID: -5596244983165256362, guid: 7efc20aae59ac824ebdff07a93106dfa, type: 3}
+  idleExpressionIndex: 2
+  talkingExpressionIndex: 1

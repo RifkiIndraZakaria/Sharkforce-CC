@@ -139,4 +139,9 @@ public class PlayerAnimator : MonoBehaviour
         if (flipRoot.activeSelf)
             flipTiltRoot.localRotation = Quaternion.Euler(0f, 0f, currentTilt);
     }
+
+    public void StopAnimator()
+    {
+        animator.enabled = false;
+    }
 }

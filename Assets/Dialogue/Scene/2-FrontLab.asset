@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93f347f5170fe624ab3d2cfeded628f9, type: 3}
+  m_Name: 2-FrontLab
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueScene
+  locationName: Lab-Front
+  background: {fileID: -6823732716098401784, guid: c50aabcb151fa714b8cca1b6b7a7396f, type: 3}
+  leftCharacters:
+  - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+  rightCharacters:
+  - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+  musicClip: {fileID: 8300000, guid: 1c63409a456e65843a61e85034031b66, type: 3}
+  forceRestartMusic: 0
+  lines:
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Saya sudah siapkan beberapa alat sampling portabel, drone kecil, dan kit
+      analisis cepat untuk kita analisis di lokasi.
+    expressionIndex: 7
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Bagus. Kita disana bisa mulai dari observasi dulu, jangan terlalu invasif
+      dengan penduduk disana.
+    expressionIndex: 3
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Ngomong-ngomong Profesor, apakah menurut Anda ini dari limbah industri?
+    expressionIndex: 3
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Kamu terlalu cepat untuk menyimpulkan. Banyak faktor bisa terjadi dari
+      banyak hal misal aliran sungai, aktivitas kapal, atau kebocoran.
+    expressionIndex: 3
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: "Atau\u2026 kombinasi semuanya?"
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Itu mungkin bisa terjadi, jadi kita lihat dulu nanti kondisinya.
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 12
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+  transitionText: 'Lab [Front]'
+  subTransitionText: 6.00 AM
+  nextSceneName: 
+  nextDialogueScene: {fileID: 11400000, guid: 019b65a73c349d7448d62fdf560e0bcf, type: 2}

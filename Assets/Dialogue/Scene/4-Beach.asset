@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93f347f5170fe624ab3d2cfeded628f9, type: 3}
+  m_Name: 4-Beach
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueScene
+  locationName: Beach
+  background: {fileID: 5589255697952308480, guid: 02ac0c93f4388d444af7377614e8671c, type: 3}
+  leftCharacters:
+  - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+  rightCharacters:
+  - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+  musicClip: {fileID: 8300000, guid: be3b522ec3227a746b72ddf75e6aab74, type: 3}
+  forceRestartMusic: 0
+  lines:
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Saya telah ambil sampel di tiga lokasi prof dekat muara, tengah, dan agak
+      ke luar.
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: -5362633617847161981, guid: 4773ac98632a2c744b41b6cc9cf0d0a6, type: 3}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 8300000, guid: 186d29ae00879ca40b06809dc10908f0, type: 3}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Bagus, Perhatikan juga kecepatan arah arusnya.
+    expressionIndex: 3
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: "Profesor\u2026 setelah saya uji menggunakan peralatan yang kita bawa kandungan
+      kimianya tidak stabil. Ada campuran limbah organik dan sintetis."
+    expressionIndex: 7
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Ternyata ada kemungkinan sumbernya campuran bukan satu jenis pembuangan
+      saja.
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Hal seperti ini sangat membahayakan untuk ekosistem laut ini
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Jika dibiarkan begini, pembersihan manual akan sangat mustahil.
+    expressionIndex: 2
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Asistant Riska, Ayo kita kembali ke lab untuk memikirkan solusinya
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Baik Prof
+    expressionIndex: 3
+    speakerSide: 0
+    autoDelay: 12
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  transitionText: Beach
+  subTransitionText: 1.00 PM
+  nextSceneName: 
+  nextDialogueScene: {fileID: 11400000, guid: b0916f61c165b5548b6bc937c82a56ed, type: 2}

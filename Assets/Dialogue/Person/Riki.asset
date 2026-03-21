@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06f3822c5dcc66e4390517d98470ae9b, type: 3}
+  m_Name: Riki
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterData
+  characterName: Riki - Prof
+  nameColor: {r: 0.9056604, g: 0.9056604, b: 0.9056604, a: 1}
+  voiceSound: {fileID: 8300000, guid: 6a5c98240b871f74fbd36277a6401bec, type: 3}
+  expressions:
+  - {fileID: 913096593071811867, guid: 739a7cedc551b8b4581f85071e18db42, type: 3}
+  - {fileID: 278871967132842150, guid: bd2431555499a1249bee0b7b41a7dd59, type: 3}
+  - {fileID: 5605342741275798789, guid: d861aa30546893844b29f6c8b3090ef2, type: 3}
+  - {fileID: -6370940238007285022, guid: 0c0b0e0a4738d9b45a9a6bbd56c35042, type: 3}
+  - {fileID: 4126927769715880626, guid: 4a5516189ecbf2f45b0f7827169aa93e, type: 3}
+  - {fileID: -5788178119177253085, guid: cf2fa45c45767e54ea789c460623ffa4, type: 3}
+  idleExpressionIndex: 2
+  talkingExpressionIndex: 1

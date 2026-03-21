@@ -1,0 +1,189 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93f347f5170fe624ab3d2cfeded628f9, type: 3}
+  m_Name: 1-Lab
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueScene
+  locationName: Lab
+  background: {fileID: 3060781575486855386, guid: b7db3ace099e8bc49afb9d132ff8cdd7, type: 3}
+  leftCharacters:
+  - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+  rightCharacters:
+  - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+  musicClip: {fileID: 8300000, guid: 960b401d977685d4783f0bd8a6a6684e, type: 3}
+  forceRestartMusic: 0
+  lines:
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Profesor, ini data dari buoy sensor yang kita pasang bulan lalu di pesisir
+      selatan.
+    expressionIndex: 5
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Yang untuk penelitian kualitas air jangka panjang itu?
+    expressionIndex: 3
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: "Iya. Ada lonjakan aneh di parameter kimia\u2026 terutama di area dekat
+      desa nelayan Pantai Kartini."
+    expressionIndex: 5
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: "Hmm\u2026 sepertinya ini bukan pola musiman. Seperti ada sumber masalah
+      baru."
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Saya juga cek di laporan lokal. Ada beberapa keluhan nelayan tentang hasil
+      tangkapan yang menurun dari bulan lalu.
+    expressionIndex: 5
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: -6284574275557339009, guid: 97bb209d4ed85f54b91ab961c942d863, type: 3}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 8300000, guid: 8bace774c20d1f7408ba6a26bbe05202, type: 3}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Jika dua data ini saling berkaitan, berarti ada sesuatu yang berubah di
+      lokasi lapangan.
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: "Jadi apakah kita langsung ke titik sensor saja, atau\u2026?"
+    expressionIndex: 3
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Jangan buru-buru. Kita bisa mulai tanya dulu dari penduduk sekitar apa
+      yang sebenarnya terjadi.
+    expressionIndex: 3
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Maksudnya?
+    expressionIndex: 3
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Benar data memberikan statistik, namun penduduk bisa memberikan kejelasan.
+      Kita perlu tahu sejak kapan mereka merasakan dampaknya.
+    expressionIndex: 3
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Jadi kita ke desa nelayan itu dulu.
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Benar Pantai Kartini. Bukankah kita pernah kerja sama di sana dua atau
+      tiga tahun lalu, ingat?
+    expressionIndex: 3
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: "Oh\u2026 program edukasi sampah laut untuk anak remaja itu ya."
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Betul. Jadi setidaknya kita tidak datang sebagai orang asing sepenuhnya.
+    expressionIndex: 5
+    speakerSide: 1
+    autoDelay: 12
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  transitionText: Lab
+  subTransitionText: 5.00 AM
+  nextSceneName: 
+  nextDialogueScene: {fileID: 11400000, guid: d7e501e2a552c7a41ad1e5b8c4c5ded9, type: 2}

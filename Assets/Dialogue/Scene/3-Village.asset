@@ -1,0 +1,222 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93f347f5170fe624ab3d2cfeded628f9, type: 3}
+  m_Name: 3-Village
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueScene
+  locationName: Kartini Village
+  background: {fileID: -696198635165355469, guid: dfe5ee889edacc24db3285e033a6d13b, type: 3}
+  leftCharacters:
+  - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+  - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+  rightCharacters:
+  - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+  - {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
+  - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+  musicClip: {fileID: 8300000, guid: f8b3f3205edde704ea44afaeb4995fa9, type: 3}
+  forceRestartMusic: 0
+  lines:
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Jadi, kita mau mulai dari siapa?
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Hmm... Coba kita tanya Orang tua yang di sana.
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Permisi, Pak. Sebelumnya Kami dari tim peneliti pengawasan lingkungan.
+      Bisa meminta waktu bertanya sebentar?
+    expressionIndex: 3
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
+    text: Penelitian apa ya?
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: "Maaf pak kami dulu pernah ke sini\u2026 program edukasi kebersihan kawasan
+      pantai untuk usia remaja dua tiga tahun yang lalu."
+    expressionIndex: 3
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
+    text: "Oh\u2026 yang mengajari anak-anak merawat lingkungan pantai itu ya?"
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Benar, Pak. Saya Profesor Riki.
+    expressionIndex: 3
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
+    text: "Ahh\u2026 iya, saya ingat sedikit. Saya Pak Somat warga biasa penduduk
+      sini, jadi ada perlu apa kalian berkunjung kesini?"
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Pak Somat, sebenarnya kami ingin bertanya soal kondisi laut yang dialami
+      para nelayan belakangan ini.
+    expressionIndex: 5
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
+    text: "Ah\u2026 iya itu memang sedang menjadi masalah saat ini."
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Kejadian apa yang sedang dialami saat ini pak?
+    expressionIndex: 3
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
+    text: Para nelayan, Ikan yang makin susah didapat. Kadang dapat, tapi jumlah
+      tak sebanding dengan kebutuhan.
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Memang sejak kapan kira-kira mulai terasa musibah ini muncul pak?
+    expressionIndex: 5
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
+    text: "Awalnya\u2026 mungkin tiga atau empat bulan lalu. Tapi waktu itu belum
+      terlalu parah."
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Bagaimana dengan yang sekarang pak?
+    expressionIndex: 3
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
+    text: "Sekarang makin jelas. Saya juga kurang tahu mengapa perairan disekitar
+      pantai berubah warna\u2026 terus ada bau menyengat saat pagi hari."
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Apakah para nelayan juga merasakan hal yang sama?
+    expressionIndex: 5
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
+    text: Iya. Bahkan ada beberapa yang mulai cari kerja lain untuk  sementara waktu
+      hingga bau aneh itu pudar.
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Pak, apakah ada sesuatu yang berubah di sekitar sini? Misalnya aktivitas
+      baru?
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
+    text: "Kalau dibilang pasti sih tidak\u2026 tapi\u2026"
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Tidak apa-apa, Pak. Informasi kecil juga penting.
+    expressionIndex: 5
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
+    text: "Di arah barat, dekat muara\u2026 kadang ada aliran air yang beda. Warnanya
+      lebih gelap."
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Apakah Air itu mengalir setiap hari pak?
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
+    text: Tidak juga. Namun cukup sering.
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 1
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Lokasi Itu bukanya dekat dengan titik sensor kita ya?
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 2
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: "Ya benar\u2026 kemungkinan besar sumbernya dari sana."
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 2
+  transitionText: Kartini Village
+  subTransitionText: 8.00 AM
+  nextSceneName: 
+  nextDialogueScene: {fileID: 11400000, guid: 78d022b60be383a4eb61c417e767f2e6, type: 2}

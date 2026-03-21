@@ -1,0 +1,177 @@
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.Rendering.Universal;
+using System.Collections;
+
+// Tambahkan enum di atas class
+public enum DeathCause
+{
+    Drowning,   // health habis karena drain
+    EatenByEnemy,
+    HitObstacle
+}
+
+public class PlayerHealth : MonoBehaviour
+{
+    [Header("Health")]
+    [SerializeField] private float maxHealth = 100f;
+    [SerializeField] private float currentHealth;
+
+    [Header("Drain seiring waktu")]
+    [SerializeField] private float drainPerSecond = 5f;
+
+    [Header("Dash cost")]
+    [SerializeField] private float dashHealthCost = 8f;
+
+    [Header("Low health threshold")]
+    [SerializeField] private float lowHealthPercent = 0.3f;
+
+    [Header("Death References")]
+    [SerializeField] private Light2D playerLight;   // drag Light 2D
+    [SerializeField] private float deathGravity = 3f; // gravitasi saat mati
+
+    [Header("Events")]
+    public UnityEvent onDeath;
+    public UnityEvent<float> onHealthChanged;
+    public UnityEvent onLowHealth;
+    public UnityEvent onHealthRecovered;
+
+
+    private PlayerAnimator playerAnimator;
+    private PlayerWaterTrail playerWaterTrail;
+    private PlayerDash playerDash;
+    private PlayerFollowMouse movement;
+    private PlayerWaterPhysics waterPhysics;
+    private Rigidbody2D rb;
+    private bool isLowHealth = false;
+    private bool isDead = false;
+    public bool IsDead => isDead;
+    private DeathCause lastDeathCause = DeathCause.Drowning;
+
+    public float CurrentHealth => currentHealth;
+    public float MaxHealth => maxHealth;
+    public float HealthPercent => currentHealth / maxHealth;
+
+    private void Awake()
+    {
+        playerAnimator = GetComponent<PlayerAnimator>();
+        playerDash = GetComponent<PlayerDash>();
+        playerWaterTrail = GetComponent<PlayerWaterTrail>();
+        movement = GetComponent<PlayerFollowMouse>();
+        waterPhysics = GetComponent<PlayerWaterPhysics>();
+        rb = GetComponent<Rigidbody2D>();
+    }
+
+    private void Start()
+    {
+        currentHealth = maxHealth;
+        onHealthChanged?.Invoke(HealthPercent);
+    }
+
+    private void Update()
+    {
+        if (isDead) return;
+
+        DrainHealthOverTime();
+        CheckLowHealth();
+    }
+
+    private void DrainHealthOverTime()
+    {
+        TakeDamage(drainPerSecond * Time.deltaTime);
+    }
+
+    private void CheckLowHealth()
+    {
+        if (!isLowHealth && HealthPercent <= lowHealthPercent)
+        {
+            isLowHealth = true;
+            onLowHealth?.Invoke();
+            playerAnimator?.SetFearEyes(true);
+        }
+        else if (isLowHealth && HealthPercent > lowHealthPercent)
+        {
+            isLowHealth = false;
+            onHealthRecovered?.Invoke();
+            playerAnimator?.SetFearEyes(false);
+        }
+    }
+
+    // Update TakeDamage — tambahkan parameter opsional
+    public void TakeDamage(float amount, DeathCause cause = DeathCause.Drowning)
+    {
+        if (isDead) return;
+
+        lastDeathCause = cause;
+        currentHealth = Mathf.Clamp(currentHealth - amount, 0f, maxHealth);
+        onHealthChanged?.Invoke(HealthPercent);
+
+        if (currentHealth <= 0f)
+            Die();
+    }
+
+    public void Heal(float amount)
+    {
+        if (isDead) return;
+
+        currentHealth = Mathf.Clamp(currentHealth + amount, 0f, maxHealth);
+        onHealthChanged?.Invoke(HealthPercent);
+    }
+
+    public void OnDash()
+    {
+        TakeDamage(dashHealthCost);
+    }
+
+    // Update Die — kirim penyebab ke GameSessionData
+    private void Die()
+    {
+        isDead = true;
+
+        string causeText = lastDeathCause switch
+        {
+            DeathCause.Drowning => "Tenggelam",
+            DeathCause.EatenByEnemy => "Dimakan Musuh",
+            DeathCause.HitObstacle => "Terkena Rintangan",
+            _ => "Tidak Diketahui"
+        };
+
+        // Ganti GameSessionData dengan GameManager
+        GameManager.Instance?.EndSession(causeText);
+
+        playerWaterTrail.enabled = false;
+        movement.enabled = false;
+        playerDash.enabled = false;
+        waterPhysics.enabled = false;
+        rb.gravityScale = deathGravity;
+        rb.linearVelocity = Vector2.zero;
+
+        playerAnimator?.SetFearEyes(true);
+        playerAnimator?.StopAnimator();
+        playerAnimator.enabled = false;
+
+        if (playerLight != null)
+            StartCoroutine(FadeOutLight());
+
+        onDeath?.Invoke();
+    }
+
+    private IEnumerator FadeOutLight()
+    {
+        float duration = 1.5f;
+        float elapsed = 0f;
+        float startIntensity = playerLight.intensity;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            playerLight.intensity = Mathf.Lerp(startIntensity, 0f, elapsed / duration);
+            yield return null;
+        }
+
+        playerAnimator?.SetFearEyes(true);
+        playerLight.intensity = 0f;
+        playerLight.enabled = false;
+    }
+
+}

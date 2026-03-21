@@ -1,0 +1,174 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93f347f5170fe624ab3d2cfeded628f9, type: 3}
+  m_Name: 5-Lab
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueScene
+  locationName: Lab
+  background: {fileID: 3060781575486855386, guid: b7db3ace099e8bc49afb9d132ff8cdd7, type: 3}
+  leftCharacters:
+  - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+  rightCharacters:
+  - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+  musicClip: {fileID: 8300000, guid: 212e7ce47d4f1404f8cfb9ba643351a2, type: 3}
+  forceRestartMusic: 0
+  lines:
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Jika kita hanya membersihkan sekali, limbahnya pasti akan kembali lagi.
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Kita membutuhkan alat... bukan, yang kita butuhkan ialah sistem yang bisa
+      bekerja terus-menerus di area itu. Tapi apa?
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Saya punya saran prof bagaimana jika drone laut?
+    expressionIndex: 7
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Bisa saja, namun memerlukan desain yang tahan arus dan bisa menjangkau
+      area luas.
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: "Seperti\u2026 makhluk laut?"
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: "Ya benar. Makhluk laut sebab tubuhnya yang sudah \u201Cteruji\u201D oleh
+      alam. namun apa?"
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: "Makhluk Laut? Ikan? Ikan besar\u2026? stabil\u2026 dan kuat\u2026"
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Hiu, Kita butuh Hiu
+    expressionIndex: 3
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: "Robot hiu\u2026 dengan sistem filtrasi?"
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Dan sensor untuk mendeteksi konsentrasi limbah, lalu menyaringnya saat
+      bergerak.
+    expressionIndex: 3
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Oh... oh.. dan bisa patroli area yang sama secara berulang.
+    expressionIndex: 7
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Tepat Sekali, mari kita buat malam ini supaya besok langsung kita uji
+    expressionIndex: 5
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Okei Laksanakan Prof
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+  transitionText: Lab
+  subTransitionText: 7.00 PM
+  nextSceneName: 
+  nextDialogueScene: {fileID: 11400000, guid: b9c6b710f2a5feb41894313409bbf842, type: 2}

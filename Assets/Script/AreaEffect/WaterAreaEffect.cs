@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class WaterAreaEffect : MonoBehaviour
 {
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         PlayerWaterPhysics player = other.GetComponent<PlayerWaterPhysics>();
