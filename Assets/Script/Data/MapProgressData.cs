@@ -16,6 +16,7 @@ public class MapProgressData : ScriptableObject
 
     public List<LevelProgress> levelProgresses = new List<LevelProgress>();
     public int totalTrashCollected; // untuk pojok kiri atas
+    public int totalCoin; // akumulasi dari semua level
 
     public LevelProgress GetProgress(LevelData level)
     {
@@ -50,14 +51,18 @@ public class MapProgressData : ScriptableObject
         p.isCompleted = true;
         totalTrashCollected += trashCount;
 
+        // Hitung coin dari skor
+        int coinEarned = Mathf.FloorToInt(score / 100f);
+        totalCoin += coinEarned;
+
         if (score > p.bestScore)
             p.bestScore = score;
 
-        // Unlock level berikutnya
         foreach (var next in levelProgresses)
             if (next.level.requiredLevel == level)
                 next.isUnlocked = true;
     }
+
 
     public void ResetProgress()
     {
@@ -67,6 +72,25 @@ public class MapProgressData : ScriptableObject
             p.isCompleted = false;
             p.bestScore = 0;
             p.isUnlocked = p.level.requiredLevel == null;
+        }
+    }
+
+    // Cari progress berdasarkan nama level (untuk load dari JSON)
+    public LevelProgress GetProgress(string levelName)
+    {
+        foreach (var p in levelProgresses)
+            if (p.level != null && p.level.levelName == levelName)
+                return p;
+        return null;
+    }
+
+    public void Initialize()
+    {
+        foreach (var p in levelProgresses)
+        {
+            if (p.level == null) continue;
+            if (p.level.requiredLevel == null)
+                p.isUnlocked = true;
         }
     }
 

@@ -3,17 +3,18 @@ using TMPro;
 
 public class MapHUD : MonoBehaviour
 {
-    [SerializeField] private TMP_Text trashText;
+    [SerializeField] private TMP_Text coinText;
     [SerializeField] private MapData mapData;
 
     private void Start()
     {
-        UpdateTrashCount();
+        UpdateCoinCount();
     }
 
-    public void UpdateTrashCount()
+    public void UpdateCoinCount()
     {
-        int total = mapData.progressData.totalTrashCollected;
-        trashText.text = $"Trash: {total:D5}";
+        // Baca coin dari GameManager
+        int coin = GameManager.Instance?.Data.coin ?? 0;
+        coinText.text = $"Coin: {coin:D5}";
     }
 }

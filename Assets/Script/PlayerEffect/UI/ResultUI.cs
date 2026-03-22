@@ -217,21 +217,17 @@ public class ResultUI : MonoBehaviour
 
     public void OnContinue()
     {
-        //Debug.Log("Tombol Lanjut berhasil diklik!");
-
         Time.timeScale = 1f;
-        var config = currentConfig;
 
-        if (!string.IsNullOrEmpty(config.nextSceneName))
-        {
-            Transition.Instance?.TransitionToScene(config.nextSceneName);
-        }
-        else
-        {
-            // Cegah player stuck, paksa kembali ke Main Menu
-            Debug.LogWarning("Next Scene Name kosong! Mengembalikan ke MainMenu.");
-            Transition.Instance?.TransitionToScene("MainMenu");
-        }
+        if (currentConfig == null) return;
+
+        // Catat level selesai sebelum pindah scene
+        GameManager.Instance?.CompleteCurrentLevel();
+
+        if (!string.IsNullOrEmpty(currentConfig.nextSceneName))
+            Transition.Instance?.TransitionToScene(
+                currentConfig.nextSceneName
+            );
     }
 
     private ResultConfig currentConfig;

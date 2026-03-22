@@ -14,14 +14,20 @@ public class FogController : MonoBehaviour
 
     private void Start()
     {
-        // Cek apakah kabut perlu ditampilkan
-        RefreshFog(false);
+        // Panggil dengan Instance karena Start hanya jalan saat Play Mode
+        if (MapManager.Instance != null)
+        {
+            RefreshFog(false, MapManager.Instance.Progress);
+        }
     }
 
-    public void RefreshFog(bool animated)
+    // Tambahkan parameter MapProgressData di sini
+    public void RefreshFog(bool animated, MapProgressData progress)
     {
-        bool shouldShowFog = !MapManager.Instance.Progress
-                             .IsCompleted(triggerLevel);
+        // Cegah error jika progress kosong
+        if (progress == null) return; 
+
+        bool shouldShowFog = !progress.IsCompleted(triggerLevel);
 
         if (shouldShowFog)
         {

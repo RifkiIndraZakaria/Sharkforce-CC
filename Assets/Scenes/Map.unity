@@ -533,7 +533,7 @@ MonoBehaviour:
   lockedSprite: {fileID: -3590429759138704743, guid: 9f2014045f9ad79468184d8b946e26e0, type: 3}
   completedSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
   unlockedColor: {r: 1, g: 1, b: 1, a: 1}
-  lockedColor: {r: 0.4, g: 0.4, b: 0.4, a: 1}
+  lockedColor: {r: 1, g: 1, b: 1, a: 1}
   completedColor: {r: 1, g: 0.85, b: 0.2, a: 1}
   bossIndicator: {fileID: 0}
   bossNodeSprite: {fileID: 0}
@@ -558,7 +558,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -568,10 +568,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 898489854880593431, guid: 17fd4026623835f49a940306adcde133, type: 3}
+    m_PressedSprite: {fileID: 8661937494305524309, guid: 773401dfe5481c449a8400430c9a925a, type: 3}
+    m_SelectedSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
+    m_DisabledSprite: {fileID: -3590429759138704743, guid: 9f2014045f9ad79468184d8b946e26e0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -730,7 +730,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &269623234
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1287,7 +1287,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Button
+  m_text: Back
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2433,7 +2433,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca8b7999dcfff7c4981d901d838ff413, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MapHUD
-  trashText: {fileID: 1359919117}
+  coinText: {fileID: 1359919117}
   mapData: {fileID: 11400000, guid: 8f5789df7f2b0a94781604b56c00d2be, type: 2}
 --- !u!1 &803636255
 GameObject:
@@ -2580,6 +2580,7 @@ GameObject:
   - component: {fileID: 857515390}
   - component: {fileID: 857515389}
   - component: {fileID: 857515388}
+  - component: {fileID: 857515391}
   m_Layer: 5
   m_Name: BackBtn
   m_TagString: Untagged
@@ -2650,7 +2651,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 857515389}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 857515391}
+        m_TargetAssemblyTypeName: BackButton, Assembly-CSharp
+        m_MethodName: OnBack
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &857515389
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2689,6 +2702,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 857515386}
   m_CullTransparentMesh: 1
+--- !u!114 &857515391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 857515386}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dec59f38c136f2c45bac79bd7fa12f63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BackButton
+  targetScene: MainMenu
+  transitionDelay: 0
 --- !u!1 &883393387
 GameObject:
   m_ObjectHideFlags: 0
@@ -3327,7 +3354,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1163676917
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4273,9 +4300,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Trash: 0000
-
-'
+  m_text: 'Coin: 00000'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 42cbd41422da62e43ae72e8345d9225d, type: 2}
   m_sharedMaterial: {fileID: 3592114447570466581, guid: 42cbd41422da62e43ae72e8345d9225d, type: 2}
@@ -4597,8 +4622,8 @@ MonoBehaviour:
   unlockedColor: {r: 1, g: 1, b: 1, a: 1}
   lockedColor: {r: 1, g: 1, b: 1, a: 1}
   completedColor: {r: 1, g: 1, b: 1, a: 1}
-  bossIndicator: {fileID: 0}
-  bossNodeSprite: {fileID: 0}
+  bossIndicator: {fileID: 2011222405}
+  bossNodeSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
   finalBossSprite: {fileID: 0}
   bossColor: {r: 1, g: 0.85, b: 0.2, a: 1}
 --- !u!114 &1535726777
@@ -4620,7 +4645,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -4630,10 +4655,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 898489854880593431, guid: 17fd4026623835f49a940306adcde133, type: 3}
+    m_PressedSprite: {fileID: 8661937494305524309, guid: 773401dfe5481c449a8400430c9a925a, type: 3}
+    m_SelectedSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
+    m_DisabledSprite: {fileID: -3590429759138704743, guid: 9f2014045f9ad79468184d8b946e26e0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -5637,8 +5662,8 @@ MonoBehaviour:
   unlockedColor: {r: 1, g: 1, b: 1, a: 1}
   lockedColor: {r: 1, g: 1, b: 1, a: 1}
   completedColor: {r: 1, g: 1, b: 1, a: 1}
-  bossIndicator: {fileID: 0}
-  bossNodeSprite: {fileID: 0}
+  bossIndicator: {fileID: 450048878}
+  bossNodeSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
   finalBossSprite: {fileID: 0}
   bossColor: {r: 1, g: 0.85, b: 0.2, a: 1}
 --- !u!114 &1782517927
@@ -5660,7 +5685,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -5670,10 +5695,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 898489854880593431, guid: 17fd4026623835f49a940306adcde133, type: 3}
+    m_PressedSprite: {fileID: 8661937494305524309, guid: 773401dfe5481c449a8400430c9a925a, type: 3}
+    m_SelectedSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
+    m_DisabledSprite: {fileID: -3590429759138704743, guid: 9f2014045f9ad79468184d8b946e26e0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -6587,7 +6612,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -6597,10 +6622,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 898489854880593431, guid: 17fd4026623835f49a940306adcde133, type: 3}
+    m_PressedSprite: {fileID: 8661937494305524309, guid: 773401dfe5481c449a8400430c9a925a, type: 3}
+    m_SelectedSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
+    m_DisabledSprite: {fileID: -3590429759138704743, guid: 9f2014045f9ad79468184d8b946e26e0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -6679,7 +6704,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2090178784
 RectTransform:
   m_ObjectHideFlags: 0

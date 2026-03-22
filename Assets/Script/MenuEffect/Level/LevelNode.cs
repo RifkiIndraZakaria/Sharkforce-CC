@@ -66,7 +66,7 @@ public class LevelNode : MonoBehaviour
         // Di LevelNode.Setup()
         button.onClick.AddListener(() =>
         {
-            Debug.Log("BUTTON CLICKED: " + levelDataAsset.levelName);
+            //Debug.Log("BUTTON CLICKED: " + levelDataAsset.levelName);
             LevelInfoPanel.Instance?.Show(levelData,
                 MapManager.Instance.Progress);
         });
@@ -74,21 +74,37 @@ public class LevelNode : MonoBehaviour
 
     private void UpdateVisual(bool unlocked, bool completed, int score)
     {
-        // Set sprite berdasarkan tipe level
-        bool isBoss = levelData.levelType == LevelType.Boss ||
-                      levelData.levelType == LevelType.FinalBoss;
+        // Sembunyikan boss indicator dulu
+        if (bossIndicator != null)
+            bossIndicator.SetActive(false);
 
-        if (isBoss && bossIndicator != null)
-            bossIndicator.SetActive(true);
+        // Set sprite berdasarkan tipe level DULU
+        switch (levelData.levelType)
+        {
+            case LevelType.Boss:
+                nodeImage.sprite = bossNodeSprite;
+                if (bossIndicator != null)
+                    bossIndicator.SetActive(unlocked); // hanya tampil saat unlocked
+                break;
+            case LevelType.FinalBoss:
+                nodeImage.sprite = finalBossSprite;
+                if (bossIndicator != null)
+                    bossIndicator.SetActive(unlocked);
+                break;
+            default:
+                // Normal level — sprite berdasarkan status
+                if (completed)
+                    nodeImage.sprite = completedSprite;
+                else if (unlocked)
+                    nodeImage.sprite = unlockedSprite;
+                else
+                    nodeImage.sprite = lockedSprite;
+                break;
+        }
 
-        if (levelData.levelType == LevelType.Boss)
-            nodeImage.sprite = bossNodeSprite;
-        else if (levelData.levelType == LevelType.FinalBoss)
-            nodeImage.sprite = finalBossSprite;
-
+        // Warna dan status tetap sama untuk semua tipe
         if (completed)
         {
-            nodeImage.sprite = completedSprite;
             nodeImage.color = completedColor;
             lockIcon.gameObject.SetActive(false);
             bestScoreText.text = score.ToString("N0");
@@ -96,7 +112,6 @@ public class LevelNode : MonoBehaviour
         }
         else if (unlocked)
         {
-            nodeImage.sprite = unlockedSprite;
             nodeImage.color = unlockedColor;
             lockIcon.gameObject.SetActive(false);
             bestScoreText.text = "";
@@ -104,7 +119,6 @@ public class LevelNode : MonoBehaviour
         }
         else
         {
-            nodeImage.sprite = lockedSprite;
             nodeImage.color = lockedColor;
             lockIcon.gameObject.SetActive(true);
             bestScoreText.text = "";

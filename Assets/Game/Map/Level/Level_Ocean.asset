@@ -20,7 +20,7 @@ MonoBehaviour:
   mapPosition: {x: 0, y: 0}
   controlPoint1: {x: 0, y: 0}
   controlPoint2: {x: 0, y: 0}
-  requiredLevel: {fileID: 0}
+  requiredLevel: {fileID: 11400000, guid: 1522a04f4416ce445a43b547e098df9b, type: 2}
   hasFogCover: 0
   bronzeScore: 100
   silverScore: 300

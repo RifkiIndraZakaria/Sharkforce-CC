@@ -14,14 +14,17 @@ public enum DeathCause
 public class PlayerHealth : MonoBehaviour
 {
     [Header("Health")]
-    [SerializeField] private float maxHealth = 100f;
+    [SerializeField] private float maxHealth = 120f;
     [SerializeField] private float currentHealth;
 
     [Header("Drain seiring waktu")]
-    [SerializeField] private float drainPerSecond = 5f;
+    [SerializeField] private float drainPerSecond = 2f;
+
+    [Header("Pressure")]
+    [SerializeField] private WaterPressure waterPressure;
 
     [Header("Dash cost")]
-    [SerializeField] private float dashHealthCost = 8f;
+    [SerializeField] private float dashHealthCost = 5f;
 
     [Header("Low health threshold")]
     [SerializeField] private float lowHealthPercent = 0.3f;
@@ -61,6 +64,7 @@ public class PlayerHealth : MonoBehaviour
         movement = GetComponent<PlayerFollowMouse>();
         waterPhysics = GetComponent<PlayerWaterPhysics>();
         rb = GetComponent<Rigidbody2D>();
+        waterPressure = GetComponent<WaterPressure>();
     }
 
     private void Start()
@@ -79,8 +83,14 @@ public class PlayerHealth : MonoBehaviour
 
     private void DrainHealthOverTime()
     {
-        if (isInvincible) return; // ← tambahkan ini
-        TakeDamage(drainPerSecond * Time.deltaTime);
+        if (isInvincible) return;
+
+        // Drain dikalikan pressure multiplier
+        float multiplier = waterPressure != null
+                           ? waterPressure.GetDrainMultiplier()
+                           : 1f;
+
+        TakeDamage(drainPerSecond * multiplier * Time.deltaTime);
     }
 
     private void CheckLowHealth()

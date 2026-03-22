@@ -226,6 +226,8 @@ public class TutorialManager : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(1f);
 
+        // Catat tutorial selesai
+        GameManager.Instance?.CompleteCurrentLevel();
         GameManager.Instance?.EndSession("Tutorial Selesai");
 
         // Cukup satu baris — ResultUI yang mengurus tampilannya

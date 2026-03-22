@@ -181,10 +181,27 @@ public class GameManager : MonoBehaviour
     // Dipanggil saat level selesai
     public void CompleteCurrentLevel()
     {
-        if (currentLevel == null) return;
+        if (currentLevel == null)
+        {
+            Debug.LogWarning("CurrentLevel null!");
+            return;
+        }
 
-        // Kirim ke MapManager untuk update progress
         int score = gameData.totalScore;
-        MapManager.Instance?.OnLevelCompleted(currentLevel, score);
+
+        // Kirim ke MapManager — tapi MapManager mungkin tidak ada
+        // di scene Game, jadi simpan dulu lalu update saat kembali ke map
+        SaveLevelResult(currentLevel.levelName, score,
+                        gameData.trashCollected);
+    }
+
+    // Simpan hasil level sementara
+    private void SaveLevelResult(string levelName, int score, int trash)
+    {
+        PlayerPrefs.SetString("LastCompletedLevel", levelName);
+        PlayerPrefs.SetInt("LastScore", score);
+        PlayerPrefs.SetInt("LastTrash", trash);
+        PlayerPrefs.Save();
+        Debug.Log($"Hasil level disimpan: {levelName}, score: {score}");
     }
 }
