@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 634664ab4088b90449d1ac443f25d971, type: 3}
-  m_Name: Can
+  m_Name: GlassBottle
   m_EditorClassIdentifier: Assembly-CSharp::TrashObjectData
-  objectName: Can
+  objectName: Glass Bottle
   scoreValue: 10
   maxHealth: 1
-  bubbleParticlePrefab: {fileID: 0}
-  destroyParticlePrefab: {fileID: 0}
-  hitParticlePrefab: {fileID: 0}
+  bubbleParticlePrefab: {fileID: 8349110677700716766, guid: d118a4dc1ae620044af3029ece6c1d23, type: 3}
+  destroyParticlePrefab: {fileID: 4757991829740108132, guid: 84d3c2ad7d0384e49ad0f353c6c1ce54, type: 3}
+  hitParticlePrefab: {fileID: 6152833314396410203, guid: 98c79e3d664af5b45bf914e2820ae64a, type: 3}
   shakeDuration: 0.15
   shakeMagnitude: 0.08
   flashDuration: 0.1

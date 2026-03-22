@@ -26,6 +26,8 @@ public class PlayerWaterPhysics : MonoBehaviour
 
     public void EnterWater()
     {
+        TutorialManager.Instance?.ReportEnterWater();
+
         IsInWater = true;
         rb.gravityScale = waterGravity;
         rb.linearDamping = waterDrag;

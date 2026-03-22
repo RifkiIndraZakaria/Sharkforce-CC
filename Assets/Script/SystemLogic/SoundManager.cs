@@ -51,7 +51,7 @@ public class SoundManager : MonoBehaviour
         // Kalau musik sama dan sedang diputar → lanjutkan saja
         if (!forceRestart && currentMusicClip == clip && musicSource.isPlaying)
         {
-            Debug.Log($"Musik '{clip.name}' dilanjutkan");
+            //Debug.Log($"Musik '{clip.name}' dilanjutkan");
             return;
         }
 

@@ -51,6 +51,13 @@ public class GameOverUI : MonoBehaviour
 
     public void ShowGameOver()
     {
+        // Jangan tampilkan Game Over kalau Result sudah muncul
+        if (ResultUI.Instance != null && ResultUI.Instance.IsShowing)
+        {
+            Debug.Log("Result sudah tampil, Game Over dibatalkan");
+            return;
+        }
+
         StartCoroutine(GameOverSequence());
     }
 

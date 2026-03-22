@@ -17,6 +17,7 @@ public class DestructibleObject : MonoBehaviour
     private Color originalColor;
     private Coroutine shakeCoroutine;
     private Coroutine bubbleCoroutine;
+    private GameObject activeBubbleParticle;
 
     private void Awake()
     {
@@ -66,6 +67,8 @@ public class DestructibleObject : MonoBehaviour
             Instantiate(data.hitParticlePrefab, transform.position,
                         Quaternion.identity);
 
+        //Debug.Log("hit muncul");
+
         // Sound
         SoundManager.Instance?.PlaySFX(data.hitSound);
 
@@ -75,25 +78,27 @@ public class DestructibleObject : MonoBehaviour
 
     private void Destroy()
     {
+        TutorialManager.Instance?.ReportDestroyObject(data.objectName);
+
         if (isDestroyed) return;
         isDestroyed = true;
 
-        // Tambah skor
+        // Hentikan bubble sebelum destroy object
+        if (bubbleCoroutine != null)
+            StopCoroutine(bubbleCoroutine);
+
+        // Hapus bubble yang masih aktif
+        if (activeBubbleParticle != null)
+            Destroy(activeBubbleParticle);
+
         GameManager.Instance?.AddTrash(data.objectName);
+        CameraShake.Instance?.Shake(data.shakeDuration, data.shakeMagnitude * 2f);
 
-        // Screen shake
-        CameraShake.Instance?.Shake(data.shakeDuration,
-                                    data.shakeMagnitude * 2f);
-
-        // Spawn partikel hancur
         if (data.destroyParticlePrefab != null)
             Instantiate(data.destroyParticlePrefab, transform.position,
                         Quaternion.identity);
 
-        // Sound
         SoundManager.Instance?.PlaySFX(data.destroySound);
-
-        // Hancurkan object
         Destroy(gameObject);
     }
 
@@ -143,12 +148,17 @@ public class DestructibleObject : MonoBehaviour
             bubbleCoroutine = StartCoroutine(SpawnBubbles());
 
         StartCoroutine(SinkMovement());
+        //Debug.Log("bubble muncul");
     }
 
     private void StopSinking()
     {
         if (bubbleCoroutine != null)
             StopCoroutine(bubbleCoroutine);
+
+        // Hapus bubble yang masih aktif saat keluar air
+        if (activeBubbleParticle != null)
+            Destroy(activeBubbleParticle);
     }
 
     private IEnumerator SinkMovement()
@@ -177,15 +187,19 @@ public class DestructibleObject : MonoBehaviour
     {
         while (isInWater && !isDestroyed)
         {
-            // Spawn bubble di posisi acak di atas object
+            // Hapus bubble lama sebelum spawn baru
+            if (activeBubbleParticle != null)
+                Destroy(activeBubbleParticle);
+
             Vector3 bubblePos = transform.position + new Vector3(
                 Random.Range(-0.3f, 0.3f), 0.2f, 0f
             );
 
-            Instantiate(data.bubbleParticlePrefab, bubblePos,
-                        Quaternion.identity);
+            activeBubbleParticle = Instantiate(data.bubbleParticlePrefab,
+                                   bubblePos, Quaternion.identity);
 
-            yield return new WaitForSeconds(Random.Range(0.3f, 0.8f));
+            // Interval lebih panjang — kurangi jumlah bubble
+            yield return new WaitForSeconds(Random.Range(1f, 2f));
         }
     }
 }

@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using System.Collections;
 using TMPro;
+using System.Linq;
 
 public class MainMenuUI : MonoBehaviour
 {
@@ -25,6 +26,7 @@ public class MainMenuUI : MonoBehaviour
 
     private void Start()
     {
+        startButton.Select();
 
         // Fade in saat scene dimuat
         StartCoroutine(FadeIn());

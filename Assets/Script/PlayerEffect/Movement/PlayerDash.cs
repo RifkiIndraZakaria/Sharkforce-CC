@@ -1,8 +1,11 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections.Generic; // tambahkan ini
 
 public class PlayerDash : MonoBehaviour
 {
+    private HashSet<DestructibleObject> hitObjectsThisDash = new HashSet<DestructibleObject>();
+
     [Header("Dash")]
     public float dashSpeed = 18f;
     public float dashDuration = 0.15f;  // berapa lama dash berlangsung
@@ -57,6 +60,9 @@ public class PlayerDash : MonoBehaviour
 
     void StartDash()
     {
+        TutorialManager.Instance?.ReportDash();
+
+        hitObjectsThisDash.Clear(); // reset tiap dash baru
         isDashing = true;
         dashTimer = dashDuration;
         cooldownTimer = dashCooldown;
@@ -90,9 +96,14 @@ public class PlayerDash : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (!isDashing) return;
+        if (other.gameObject.layer != LayerMask.NameToLayer("Trash")) return;
 
         DestructibleObject obj = other.GetComponent<DestructibleObject>();
-        if (obj != null)
+        if (obj != null && !hitObjectsThisDash.Contains(obj))
+        {
+            hitObjectsThisDash.Add(obj);
             obj.TakeHit();
+            //Debug.Log("Hit: " + other.gameObject.name);
+        }
     }
 }

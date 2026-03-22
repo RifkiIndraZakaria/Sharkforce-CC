@@ -7,6 +7,9 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private GameData gameData;
 
+    private LevelData currentLevel;
+    public LevelData CurrentLevel => currentLevel;
+
     public GameData Data => gameData;
 
     // Enum tipe scene
@@ -160,5 +163,28 @@ public class GameManager : MonoBehaviour
                 return config.sceneType;
         }
         return SceneType.MainMenu; // default
+    }
+
+    // Di GameManager.cs
+    public void SetCurrentLevel(LevelData level)
+    {
+        if (level == null)
+        {
+            Debug.LogError("SetCurrentLevel: level null!");
+            return;
+        }
+
+        Debug.Log($"SetCurrentLevel: {level.levelName}, type: {level.GetType().FullName}");
+        currentLevel = level;
+    }
+
+    // Dipanggil saat level selesai
+    public void CompleteCurrentLevel()
+    {
+        if (currentLevel == null) return;
+
+        // Kirim ke MapManager untuk update progress
+        int score = gameData.totalScore;
+        MapManager.Instance?.OnLevelCompleted(currentLevel, score);
     }
 }

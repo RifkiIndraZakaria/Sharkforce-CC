@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19fb7d3e6b264de47a1cade1099ad9fc, type: 3}
+  m_Name: PlayerMapProggress
+  m_EditorClassIdentifier: Assembly-CSharp::MapProgressData
+  levelProgresses:
+  - level: {fileID: 11400000, guid: 7e6de005cba5d554dbcf7e1fcb7a8308, type: 2}
+    isUnlocked: 1
+    isCompleted: 0
+    bestScore: 0
+  - level: {fileID: 11400000, guid: 1522a04f4416ce445a43b547e098df9b, type: 2}
+    isUnlocked: 0
+    isCompleted: 0
+    bestScore: 0
+  - level: {fileID: 11400000, guid: 561c1e37731187640b1229fb448356b5, type: 2}
+    isUnlocked: 1
+    isCompleted: 0
+    bestScore: 0
+  - level: {fileID: 11400000, guid: 9cf84baddb420804b8f746a1e5de8d10, type: 2}
+    isUnlocked: 1
+    isCompleted: 0
+    bestScore: 0
+  totalTrashCollected: 0

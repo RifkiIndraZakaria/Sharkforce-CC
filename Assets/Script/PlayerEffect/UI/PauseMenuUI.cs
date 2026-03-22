@@ -34,6 +34,8 @@ public class PauseMenuUI : MonoBehaviour
     private Vector2 panelHidePosition; // posisi saat tersembunyi (di luar kiri layar)
     private PlayerHealth playerHealth;
 
+    public bool IsPaused => isPaused;
+
     private void Awake()
     {
         // Hitung posisi show dan hide berdasarkan lebar panel
@@ -61,6 +63,9 @@ public class PauseMenuUI : MonoBehaviour
         // Tidak bisa pause kalau player sudah mati
         if (playerHealth != null && playerHealth.IsDead) return;
 
+        if (TutorialManager.Instance != null &&
+            TutorialManager.Instance.IsTutorialActive) return;
+
         bool pressedEscape = Keyboard.current.escapeKey.wasPressedThisFrame;
         bool pressedP = Keyboard.current.pKey.wasPressedThisFrame;
 
@@ -83,7 +88,10 @@ public class PauseMenuUI : MonoBehaviour
         StartCoroutine(HidePanel(() =>
         {
             isPaused = false;
-            Time.timeScale = 1f; // unfreeze game
+            // Kembalikan timeScale ke 1 hanya kalau tutorial tidak aktif
+            if (TutorialManager.Instance == null ||
+                !TutorialManager.Instance.IsTutorialActive)
+                Time.timeScale = 1f;
         }));
     }
 

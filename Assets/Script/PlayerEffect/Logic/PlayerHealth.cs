@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Rendering.Universal;
 using System.Collections;
@@ -45,6 +45,7 @@ public class PlayerHealth : MonoBehaviour
     private Rigidbody2D rb;
     private bool isLowHealth = false;
     private bool isDead = false;
+    private bool isInvincible = false;
     public bool IsDead => isDead;
     private DeathCause lastDeathCause = DeathCause.Drowning;
 
@@ -78,6 +79,7 @@ public class PlayerHealth : MonoBehaviour
 
     private void DrainHealthOverTime()
     {
+        if (isInvincible) return; // ← tambahkan ini
         TakeDamage(drainPerSecond * Time.deltaTime);
     }
 
@@ -97,10 +99,11 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    // Update TakeDamage � tambahkan parameter opsional
+    // Update TakeDamage — tambahkan parameter opsional
     public void TakeDamage(float amount, DeathCause cause = DeathCause.Drowning)
     {
         if (isDead) return;
+        if (isInvincible) return; // ← tambahkan ini
 
         lastDeathCause = cause;
         currentHealth = Mathf.Clamp(currentHealth - amount, 0f, maxHealth);
@@ -123,9 +126,13 @@ public class PlayerHealth : MonoBehaviour
         TakeDamage(dashHealthCost);
     }
 
-    // Update Die � kirim penyebab ke GameSessionData
+    // Update Die — kirim penyebab ke GameSessionData
     private void Die()
     {
+        // Tidak bisa mati kalau result sudah tampil
+        if (ResultUI.Instance != null && ResultUI.Instance.IsShowing)
+            return;
+
         isDead = true;
 
         string causeText = lastDeathCause switch
@@ -173,5 +180,13 @@ public class PlayerHealth : MonoBehaviour
         playerLight.intensity = 0f;
         playerLight.enabled = false;
     }
+
+    public void SetInvincible(bool invincible)
+    {
+        isInvincible = invincible;
+        //Debug.Log($"Player invincible: {invincible}");
+    }
+
+
 
 }
