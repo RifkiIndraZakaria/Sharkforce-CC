@@ -52,6 +52,9 @@ TagManager:
   - name: Trash
     uniqueID: 2746611403
     locked: 0
+  - name: Boss
+    uniqueID: 2726969483
+    locked: 0
   - name: Water
     uniqueID: 3352841033
     locked: 0

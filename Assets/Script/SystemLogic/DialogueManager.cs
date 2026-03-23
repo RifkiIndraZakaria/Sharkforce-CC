@@ -236,5 +236,7 @@ public class DialogueManager : MonoBehaviour
             );
             return;
         }
+
+        BossManager.Instance?.StartBattle();
     }
 }
