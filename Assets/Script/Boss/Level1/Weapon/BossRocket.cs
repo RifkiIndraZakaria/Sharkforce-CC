@@ -3,48 +3,80 @@ using System.Collections;
 
 public class BossRocket : MonoBehaviour
 {
+    [Header("Visual & Damage")]
     [SerializeField] private GameObject explosionPrefab;
-    [SerializeField] private float damage = 15f;
+    [SerializeField] private float damage = 100f;
+    [Tooltip("Ubah ke -90 jika sprite asli roketmu menghadap ke Atas. Biarkan 0 jika menghadap Kanan.")]
+    [SerializeField] private float spriteRotationOffset = -90f;
 
-    private Transform target;
     private float speed;
-    private bool isTracking = false;
+    private Vector2 moveDirection;
+    private bool isFired = false;
+    private Vector3 startPosition;
+    private float angleOffset = 0f;
 
-    public void Initialize(Transform playerTarget,
-                           float lockDelay, float rocketSpeed,
-                           float rocketDamage)
+    public void Initialize(Transform playerTarget, float lockDelay, float rocketSpeed, float rocketDamage, float spreadAngle = 0f)
     {
-        target = playerTarget;
         speed = rocketSpeed;
         damage = rocketDamage;
-        StartCoroutine(RocketSequence(lockDelay));
+        startPosition = transform.position;
+        angleOffset = spreadAngle; // Simpan sudut kemiringan
+
+        StartCoroutine(RocketSequence(playerTarget, lockDelay));
     }
 
-    private IEnumerator RocketSequence(float lockDelay)
+    private IEnumerator RocketSequence(Transform target, float lockDelay)
     {
-        // Diam sejenak — tandai posisi player
-        yield return new WaitForSeconds(lockDelay);
+        // --- FASE 1: MEMBIDIK (DENGAN FORMASI KIPAS) ---
+        float elapsed = 0f;
+        while (elapsed < lockDelay)
+        {
+            if (target != null)
+            {
+                Vector2 aimDir = (target.position - transform.position).normalized;
+                float baseAngle = Mathf.Atan2(aimDir.y, aimDir.x) * Mathf.Rad2Deg;
 
-        // Mulai kejar
-        isTracking = true;
+                // Tambahkan angleOffset agar moncongnya langsung membentuk jari ayam!
+                transform.rotation = Quaternion.Euler(0f, 0f, baseAngle + angleOffset + spriteRotationOffset);
+            }
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        // --- FASE 2: KUNCI POSISI & TEMBAK ---
+        if (target != null)
+        {
+            Vector2 baseDir = (target.position - transform.position).normalized;
+            float baseAngle = Mathf.Atan2(baseDir.y, baseDir.x) * Mathf.Rad2Deg;
+
+            // Hitung arah luncuran sesungguhnya (Sudut ke player + Sudut sebaran)
+            float finalAngle = baseAngle + angleOffset;
+            moveDirection = new Vector2(Mathf.Cos(finalAngle * Mathf.Deg2Rad), Mathf.Sin(finalAngle * Mathf.Deg2Rad));
+        }
+        else
+        {
+            moveDirection = Vector2.down;
+        }
+
+        float displayAngle = Mathf.Atan2(moveDirection.y, moveDirection.x) * Mathf.Rad2Deg;
+        transform.rotation = Quaternion.Euler(0f, 0f, displayAngle + spriteRotationOffset);
+
+        isFired = true;
     }
 
     private void Update()
     {
-        if (!isTracking || target == null) return;
+        // Jika belum ditembakkan (masih delay), jangan bergerak
+        if (!isFired) return;
 
-        Vector2 dir = ((Vector2)target.position -
-                            (Vector2)transform.position).normalized;
-        transform.position += (Vector3)dir * speed * Time.deltaTime;
+        // Meluncur lurus searah dengan moveDirection tanpa memedulikan posisi player lagi
+        transform.position += (Vector3)moveDirection * speed * Time.deltaTime;
 
-        // Rotasi menghadap arah gerak
-        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-        transform.rotation = Quaternion.Euler(0f, 0f, angle);
-
-        // Auto destroy setelah jauh
-        if (Vector2.Distance(transform.position,
-            target.position) > 30f)
+        // Auto destroy jika sudah terbang terlalu jauh dari titik kemunculannya (misal 40 unit)
+        if (Vector3.Distance(transform.position, startPosition) > 40f)
+        {
             Destroy(gameObject);
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -58,7 +90,7 @@ public class BossRocket : MonoBehaviour
             return;
         }
 
-        // Di-dash player — pantulkan ke boss
+        // Di-dash player — pantulkan roket lurus ke arah boss
         PlayerDash dash = other.GetComponent<PlayerDash>();
         if (dash != null && dash.IsDashing)
         {
@@ -67,28 +99,35 @@ public class BossRocket : MonoBehaviour
         }
 
         // Kena dinding/lantai
-        if (other.CompareTag("Wall") || other.CompareTag("Ground"))
+        if (other.CompareTag("Border"))
+        {
             Explode();
+        }
     }
 
     private void ReflectToBoss()
     {
-        isTracking = false;
-        // Cari boss dan arahkan ke sana
         BossHealth boss = FindAnyObjectByType<BossHealth>();
         if (boss != null)
         {
-            target = boss.transform;
-            isTracking = true;
-            speed *= 1.5f; // lebih cepat saat dipantulkan
+            // Timpa arah pergerakan lurus menuju posisi boss saat ini
+            moveDirection = (boss.transform.position - transform.position).normalized;
+
+            // Putar visual roket agar moncongnya menghadap balik ke boss
+            float angle = Mathf.Atan2(moveDirection.y, moveDirection.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Euler(0f, 0f, angle + spriteRotationOffset);
+
+            speed *= 1.5f; // Pantulan roket bergerak lebih cepat
         }
     }
 
     private void Explode()
     {
         if (explosionPrefab != null)
-            Instantiate(explosionPrefab, transform.position,
-                        Quaternion.identity);
+        {
+            Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+        }
+
         Destroy(gameObject);
     }
 }

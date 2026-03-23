@@ -12,8 +12,24 @@ public class BossAttackShockwave : MonoBehaviour
 
     private bool isCharging = false;
 
+    // --- TAMBAHAN BARU: Referensi Movement ---
+    private BossMovement bossMovement;
+
+    private void Awake()
+    {
+        // Ambil komponen BossMovement dari kapal induk
+        bossMovement = GetComponentInParent<BossMovement>();
+    }
+
     public IEnumerator ExecuteAttack()
     {
+        // --- TAMBAHAN BARU: Pindah ke tengah dulu ---
+        if (bossMovement != null)
+        {
+            // Tunggu sampai coroutine pindah ke tengah selesai sepenuhnya
+            yield return StartCoroutine(bossMovement.MoveToCenterRoutine());
+        }
+
         // 1. Core menjadi vulnerable saat charging
         isCharging = true;
         bossCore.SetVulnerable(true);
@@ -26,9 +42,6 @@ public class BossAttackShockwave : MonoBehaviour
         while (isCharging && elapsed < chargeDuration)
         {
             elapsed += Time.deltaTime;
-
-            // Cek apakah player berhasil interrupt (core di-dash)
-            // BossHealth akan berkurang jika core di-dash
             yield return null;
         }
 
@@ -39,9 +52,14 @@ public class BossAttackShockwave : MonoBehaviour
             yield return StartCoroutine(ReleaseShockwave());
 
         isCharging = false;
+
+        // --- TAMBAHAN BARU: Lanjutkan patroli setelah serangan selesai ---
+        if (bossMovement != null)
+        {
+            bossMovement.ResumePatrol();
+        }
     }
 
-    // Dipanggil dari BossManager saat core di-dash saat charging
     public void InterruptAttack()
     {
         isCharging = false;

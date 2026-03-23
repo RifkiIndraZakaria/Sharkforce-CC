@@ -22,6 +22,12 @@ public class BossManager : MonoBehaviour
     [SerializeField] private float phase2Interval = 2f;
     [SerializeField] private float phase3Interval = 1.5f;
 
+    [Header("Arena Bounds")]
+    [Tooltip("Batas kiri map agar bos boleh menyerang")]
+    [SerializeField] private float attackMinX = -8f;
+    [Tooltip("Batas kanan map agar bos boleh menyerang")]
+    [SerializeField] private float attackMaxX = 8f;
+
     private bool isBattleActive = false;
     private bool isAttacking = false;
     private int lastAttackIndex = -1;
@@ -35,6 +41,7 @@ public class BossManager : MonoBehaviour
     // Dipanggil setelah cutscene/dialog selesai
     public void StartBattle()
     {
+        Debug.Log("Sudah mulai");
         isBattleActive = true;
         bossUI?.ShowHealthBar();
         battleCoroutine = StartCoroutine(BattleLoop());
@@ -53,7 +60,18 @@ public class BossManager : MonoBehaviour
                     _ => attackInterval
                 };
 
+                // 1. Tunggu waktu cooldown jeda antar serangan
                 yield return new WaitForSeconds(interval);
+
+                // --- TAMBAHAN BARU: Tahan serangan jika bos masih di luar layar ---
+                // Loop ini akan terus berputar (menunggu) selama posisi X bos berada di luar batas attackMinX dan attackMaxX
+                while (bossMovement.transform.position.x < attackMinX ||
+                       bossMovement.transform.position.x > attackMaxX)
+                {
+                    yield return null; // Tunggu frame berikutnya
+                }
+
+                // 2. Jika kode sampai ke sini, berarti bos sudah di dalam layar. Serang!
                 yield return StartCoroutine(ExecuteNextAttack());
             }
 
@@ -114,8 +132,9 @@ public class BossManager : MonoBehaviour
     {
         StartCoroutine(bossVisual.FlashDamage());
         bossVisual.SetHullDamaged();
-        // Roket jadi 2 sekaligus
-        attackRocket.GetComponent<BossAttackRocket>();
+
+        // --- MODIFIKASI: Panggil fungsi yang baru dibuat untuk mengubah jumlah roket ---
+        attackRocket.SetRocketCount(2);
     }
 
     // Dipanggil dari BossHealth.onPhase3
@@ -123,6 +142,13 @@ public class BossManager : MonoBehaviour
     {
         StartCoroutine(bossVisual.FlashDamage());
         CameraShake.Instance?.Shake(0.8f, 0.5f);
+
+        // --- MODIFIKASI: Ubah roket menjadi 3 buah dan bentuk jari ayam ---
+        if (attackRocket != null)
+        {
+            attackRocket.SetRocketCount(3);
+            attackRocket.SetSpreadMode(true);
+        }
     }
 
     // Dipanggil dari BossHealth.onDeath

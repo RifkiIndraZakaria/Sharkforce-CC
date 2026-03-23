@@ -12,9 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe59f740339f16f47bb9490ca01b745f, type: 3}
   m_Name: Level1
   m_EditorClassIdentifier: Assembly-CSharp::TutorialData
-  tutorialName: 
+  tutorialName: Level1
   steps:
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 11400000, guid: 0ebfe87aa28fe7642a07e16ecb05101a, type: 2}
   showResult: 1
-  nextSceneName: 
+  nextSceneName: Map

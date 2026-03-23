@@ -94,6 +94,17 @@ public class TutorialManager : MonoBehaviour
 
         if (!hasObjectives)
         {
+            if (step.triggerBossOnComplete)
+            {
+                // Jangan NextStep() — tutup panel dan mulai boss
+                isTutorialActive = false;
+                Time.timeScale = 1f;
+                playerHealth?.SetInvincible(false);
+                tutorialUI.HidePanel();
+                BossManager.Instance?.StartBattle();
+                return; // ← return di sini, tidak panggil NextStep()
+            }
+
             NextStep();
             return;
         }
@@ -103,13 +114,11 @@ public class TutorialManager : MonoBehaviour
             isWaitingObjective = true;
             Time.timeScale = 1f;
 
-            // Aktifkan objects dari StepOverride
             var over = stepOverride?.GetOverride(step);
             if (over != null && over.objectsToActivate != null)
                 foreach (var obj in over.objectsToActivate)
                     if (obj != null) obj.SetActive(true);
 
-            // Tampilkan semua objective di UI
             tutorialUI.ShowObjectives(step.objectives);
         }
     }
@@ -216,13 +225,27 @@ public class TutorialManager : MonoBehaviour
         SoundManager.Instance?.PlaySFX(CurrentStep.completionSound);
         tutorialUI.ShowAllObjectivesComplete();
 
-        bool isLastStep = currentStepIndex >= tutorialData.steps.Length - 1;
-
         if (CurrentObjectives != null && CurrentObjectives.Length > 0)
             GameManager.Instance?.CompleteObjective(
                 CurrentStep.objectiveScoreReward);
 
         yield return new WaitForSecondsRealtime(CurrentStep.completionDelay);
+
+        // Cek triggerBossOnComplete saat objective selesai
+        if (CurrentStep.triggerBossOnComplete)
+        {
+            isTutorialActive = false;
+            Time.timeScale = 1f;
+            playerHealth?.SetInvincible(false);
+            tutorialUI.HidePanel();
+
+            yield return new WaitForSecondsRealtime(0.5f);
+
+            BossManager.Instance?.StartBattle();
+            yield break; // stop di sini, tidak lanjut NextStep
+        }
+
+        bool isLastStep = currentStepIndex >= tutorialData.steps.Length - 1;
 
         if (!isLastStep)
         {

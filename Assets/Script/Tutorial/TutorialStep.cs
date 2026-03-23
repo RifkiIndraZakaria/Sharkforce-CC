@@ -19,7 +19,9 @@ public class TutorialStep : ScriptableObject
 
     [Header("Selesai saat")]
     public bool requireAllObjectives = true; // true = semua harus selesai
-                                             // false = cukup satu saja
+
+    [Header("Boss")]
+    public bool triggerBossOnComplete = false;
 
     [Header("Player Setting")]
     public bool playerInvincible = false;
