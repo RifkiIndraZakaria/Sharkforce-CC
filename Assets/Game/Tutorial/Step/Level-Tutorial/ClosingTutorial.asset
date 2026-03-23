@@ -10,20 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f9dce1b85518883498289d93335756b6, type: 3}
-  m_Name: DestroyTrash
+  m_Name: ClosingTutorial
   m_EditorClassIdentifier: Assembly-CSharp::TutorialStep
+  showGuide: 1
   guideSprite: {fileID: -2918787951569850284, guid: 3fbd86bdb8993fe41b4680e0c445bb30, type: 3}
   guideName: Riska
-  tutorialText: Apakah kamu tahu sampah adalah bahan bakar utama untuk ikan ini
+  tutorialText: Yah Sepertinya sampai disini saja pengenalan gameplaynya selamat
+    berjuang
   waitForInput: 1
-  objectiveType: 3
-  objectiveDescription: Hancurkan sampah
-  requiredCount: 3
-  targetTag: 
-  playerInvincible: 1
-  moveDirection: {x: 0, y: 0}
-  moveDistance: 3
-  completionDelay: 0.5
-  delayBeforeNextStep: 2
+  objectives: []
+  requireAllObjectives: 1
+  playerInvincible: 0
   objectiveScoreReward: 50
+  completionDelay: 2
+  delayBeforeNextStep: 2
   completionSound: {fileID: 0}

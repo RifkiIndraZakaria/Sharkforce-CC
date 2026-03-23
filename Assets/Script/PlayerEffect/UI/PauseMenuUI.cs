@@ -60,11 +60,13 @@ public class PauseMenuUI : MonoBehaviour
 
     private void Update()
     {
-        // Tidak bisa pause kalau player sudah mati
         if (playerHealth != null && playerHealth.IsDead) return;
-
         if (TutorialManager.Instance != null &&
             TutorialManager.Instance.IsTutorialActive) return;
+
+        // Tambahkan ini
+        PlayerDashCollision dashCol = FindAnyObjectByType<PlayerDashCollision>();
+        if (dashCol != null && dashCol.IsStunned) return;
 
         bool pressedEscape = Keyboard.current.escapeKey.wasPressedThisFrame;
         bool pressedP = Keyboard.current.pKey.wasPressedThisFrame;

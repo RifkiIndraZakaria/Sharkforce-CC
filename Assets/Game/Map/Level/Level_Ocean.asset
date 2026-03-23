@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 244731539a8cc11408c9e38a322d1d59, type: 3}
   m_Name: Level_Ocean
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  levelName: 3
-  sceneName: 
-  levelPreview: {fileID: 0}
-  levelType: 0
+  levelName: 2
+  sceneName: Level2
+  levelPreview: {fileID: -2530371845381586656, guid: 3b7ca29f3ce4bc44296856c6391db006, type: 3}
+  levelType: 1
   description: 
   mapPosition: {x: 0, y: 0}
   controlPoint1: {x: 0, y: 0}

@@ -24,6 +24,8 @@ public class PlayerDash : MonoBehaviour
     private float cooldownTimer = 0f;
     private Vector2 dashDirection;
 
+    public bool IsDashing => isDashing;
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -105,5 +107,13 @@ public class PlayerDash : MonoBehaviour
             obj.TakeHit();
             //Debug.Log("Hit: " + other.gameObject.name);
         }
+    }
+
+    // Tambahkan method
+    public void ForceStopDash()
+    {
+        isDashing = false;
+        dashTimer = 0f;
+        movement.enabled = true;
     }
 }

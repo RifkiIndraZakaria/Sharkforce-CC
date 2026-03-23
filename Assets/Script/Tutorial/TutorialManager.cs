@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections;
+using System.Linq;
 
 public class TutorialManager : MonoBehaviour
 {
@@ -7,31 +8,37 @@ public class TutorialManager : MonoBehaviour
 
     [Header("Data")]
     [SerializeField] private TutorialData tutorialData;
-
-    [Header("References")]
     [SerializeField] private TutorialUI tutorialUI;
-    [SerializeField] private TutorialStepOverride stepOverride; // tambahkan
+    [SerializeField] private TutorialStepOverride stepOverride;
 
-    private int currentStepIndex = 0;
-    private int currentCount = 0;
-    private bool isWaitingObjective = false;
-    private bool isTutorialActive = false;
-    private Vector2 playerStartPosition;
-    private PlayerFollowMouse playerMovement;
-    private PlayerHealth playerHealth;
+    [SerializeField] private LevelData thisTutorialLevel;
 
     public bool IsTutorialActive => isTutorialActive;
+
+    private int currentStepIndex = 0;
+    private bool isWaitingObjective = false;
+    private bool isTutorialActive = false;
+    private bool isCompleting = false;
+
+    private PlayerFollowMouse playerMovement;
+    private PlayerHealth playerHealth;
+    private Vector2 playerStartPosition;
+
     private TutorialStep CurrentStep =>
         tutorialData.steps[currentStepIndex];
 
-    private void Awake()
-    {
-        Instance = this;
-    }
+    // Shortcut ke objectives step saat ini
+    private ObjectiveData[] CurrentObjectives =>
+        CurrentStep.objectives;
+
+    private void Awake() { Instance = this; }
 
     private void Start()
     {
-        // Cache referensi player sekali saja
+        if (thisTutorialLevel != null)
+            GameManager.Instance?.SetCurrentLevel(thisTutorialLevel);
+ 
+
         playerMovement = FindAnyObjectByType<PlayerFollowMouse>();
         playerHealth = FindAnyObjectByType<PlayerHealth>();
         StartTutorial();
@@ -39,7 +46,8 @@ public class TutorialManager : MonoBehaviour
 
     public void StartTutorial()
     {
-        if (tutorialData == null || tutorialData.steps.Length == 0) return;
+        if (tutorialData == null ||
+            tutorialData.steps.Length == 0) return;
 
         isTutorialActive = true;
         currentStepIndex = 0;
@@ -48,20 +56,24 @@ public class TutorialManager : MonoBehaviour
 
     private void ShowStep(int index)
     {
-        // Cek dulu sebelum melakukan apapun
         if (index >= tutorialData.steps.Length)
         {
             CompleteTutorial();
-            return; // ← return langsung, tidak lanjut ke bawah
+            return;
         }
 
         TutorialStep step = tutorialData.steps[index];
-        currentCount = 0;
         isWaitingObjective = false;
+        isCompleting = false;
+
+        // Reset semua objective di step ini
+        if (step.objectives != null)
+            foreach (var obj in step.objectives)
+                obj.Reset();
 
         playerHealth?.SetInvincible(step.playerInvincible);
 
-        // Tutup pause kalau sedang terbuka
+        // Tutup pause kalau terbuka
         PauseMenuUI pauseMenu = FindAnyObjectByType<PauseMenuUI>();
         if (pauseMenu != null && pauseMenu.IsPaused)
             pauseMenu.Resume();
@@ -73,12 +85,14 @@ public class TutorialManager : MonoBehaviour
             playerStartPosition = playerMovement.transform.position;
     }
 
-    // Dipanggil dari TutorialUI saat player klik lanjut
     public void OnPlayerConfirm()
     {
         TutorialStep step = CurrentStep;
 
-        if (step.objectiveType == TutorialObjectiveType.None)
+        bool hasObjectives = step.objectives != null &&
+                             step.objectives.Length > 0;
+
+        if (!hasObjectives)
         {
             NextStep();
             return;
@@ -89,97 +103,122 @@ public class TutorialManager : MonoBehaviour
             isWaitingObjective = true;
             Time.timeScale = 1f;
 
-            // Ambil override untuk step ini
+            // Aktifkan objects dari StepOverride
             var over = stepOverride?.GetOverride(step);
             if (over != null && over.objectsToActivate != null)
-            {
                 foreach (var obj in over.objectsToActivate)
                     if (obj != null) obj.SetActive(true);
-            }
 
-            tutorialUI.ShowObjective(step.objectiveDescription,
-                                     step.requiredCount);
+            // Tampilkan semua objective di UI
+            tutorialUI.ShowObjectives(step.objectives);
         }
-    }
-
-    // ==============================
-    // Objective completion methods
-    // dipanggil dari script lain
-    // ==============================
-
-    public void ReportDash()
-    {
-        if (!IsCurrentObjective(TutorialObjectiveType.Dash)) return;
-        IncrementCount();
-    }
-
-    public void ReportDestroyObject(string tag)
-    {
-        if (!IsCurrentObjective(TutorialObjectiveType.DestroyObject)) return;
-        if (!string.IsNullOrEmpty(CurrentStep.targetTag) &&
-            CurrentStep.targetTag != tag) return;
-        IncrementCount();
-    }
-
-    public void ReportCollectItem(string tag)
-    {
-        if (!IsCurrentObjective(TutorialObjectiveType.CollectItem)) return;
-        if (!string.IsNullOrEmpty(CurrentStep.targetTag) &&
-            CurrentStep.targetTag != tag) return;
-        IncrementCount();
-    }
-
-    public void ReportEnterWater()
-    {
-        if (!IsCurrentObjective(TutorialObjectiveType.EnterWater)) return;
-        IncrementCount();
-    }
-
-    public void ReportCustomObjective(string objectiveId)
-    {
-        if (!IsCurrentObjective(TutorialObjectiveType.Custom)) return;
-        if (CurrentStep.targetTag != objectiveId) return;
-        IncrementCount();
     }
 
     private void Update()
     {
-        if (!isWaitingObjective) return;
-        if (!IsCurrentObjective(TutorialObjectiveType.Move)) return;
-        if (playerMovement == null) return;
+        if (!isWaitingObjective || isCompleting) return;
+        if (CurrentObjectives == null) return;
 
-        Vector2 moved = (Vector2)playerMovement.transform.position
-                        - playerStartPosition;
-        float dot = Vector2.Dot(moved.normalized,
-                        CurrentStep.moveDirection.normalized);
+        // Cek objective Move setiap frame
+        foreach (var obj in CurrentObjectives)
+        {
+            if (obj.IsCompleted) continue;
+            if (obj.objectiveType != TutorialObjectiveType.Move) continue;
+            if (playerMovement == null) continue;
 
-        if (dot > 0.5f && moved.magnitude >= CurrentStep.moveDistance)
-            IncrementCount();
+            Vector2 moved = (Vector2)playerMovement.transform.position
+                            - playerStartPosition;
+            float dot = Vector2.Dot(moved.normalized,
+                            obj.moveDirection.normalized);
+
+            if (dot > 0.5f && moved.magnitude >= obj.moveDistance)
+                IncrementObjective(obj);
+        }
+
+        CheckAllObjectivesComplete();
     }
 
-    private void IncrementCount()
-    {
-        currentCount++;
-        tutorialUI.UpdateObjectiveProgress(currentCount,
-                                           CurrentStep.requiredCount);
+    // ==============================
+    // Report methods — dipanggil dari script lain
+    // ==============================
 
-        if (currentCount >= CurrentStep.requiredCount)
+    public void ReportDash()
+    {
+        if (!isWaitingObjective) return;
+        ReportObjective(TutorialObjectiveType.Dash, "");
+    }
+
+    public void ReportDestroyObject(string tag)
+    {
+        if (!isWaitingObjective) return;
+        ReportObjective(TutorialObjectiveType.DestroyObject, tag);
+    }
+
+    public void ReportCollectItem(string tag)
+    {
+        if (!isWaitingObjective) return;
+        ReportObjective(TutorialObjectiveType.CollectItem, tag);
+    }
+
+    public void ReportEnterWater()
+    {
+        if (!isWaitingObjective) return;
+        ReportObjective(TutorialObjectiveType.EnterWater, "");
+    }
+
+    private void ReportObjective(TutorialObjectiveType type, string tag)
+    {
+        if (CurrentObjectives == null) return;
+
+        foreach (var obj in CurrentObjectives)
+        {
+            if (obj.IsCompleted) continue;
+            if (obj.objectiveType != type) continue;
+            if (!string.IsNullOrEmpty(obj.targetTag) &&
+                obj.targetTag != tag) continue;
+
+            IncrementObjective(obj);
+            break; // satu laporan = satu objective
+        }
+    }
+
+    private void IncrementObjective(ObjectiveData obj)
+    {
+        obj.currentCount++;
+
+        // Update UI untuk objective ini saja
+        tutorialUI.UpdateObjectiveProgress(obj);
+
+        if (obj.IsCompleted)
+            tutorialUI.ShowSingleObjectiveComplete(obj);
+
+        CheckAllObjectivesComplete();
+    }
+
+    private void CheckAllObjectivesComplete()
+    {
+        if (isCompleting) return;
+        if (CurrentObjectives == null || CurrentObjectives.Length == 0) return;
+
+        bool allDone = CurrentStep.requireAllObjectives
+            ? CurrentObjectives.All(o => o.IsCompleted)   // semua harus selesai
+            : CurrentObjectives.Any(o => o.IsCompleted);  // cukup satu
+
+        if (allDone)
             StartCoroutine(CompleteStep());
     }
 
     private IEnumerator CompleteStep()
     {
+        isCompleting = true;
         isWaitingObjective = false;
 
         SoundManager.Instance?.PlaySFX(CurrentStep.completionSound);
+        tutorialUI.ShowAllObjectivesComplete();
 
-        // Cek apakah ini step terakhir
         bool isLastStep = currentStepIndex >= tutorialData.steps.Length - 1;
 
-        if (!isLastStep)
-            tutorialUI.ShowObjectiveComplete();
-
-        if (CurrentStep.objectiveType != TutorialObjectiveType.None)
+        if (CurrentObjectives != null && CurrentObjectives.Length > 0)
             GameManager.Instance?.CompleteObjective(
                 CurrentStep.objectiveScoreReward);
 
@@ -201,43 +240,29 @@ public class TutorialManager : MonoBehaviour
         ShowStep(currentStepIndex);
     }
 
-    private bool IsCurrentObjective(TutorialObjectiveType type)
-    {
-        return isTutorialActive &&
-               isWaitingObjective &&
-               CurrentStep.objectiveType == type;
-    }
-
     private void CompleteTutorial()
     {
         isTutorialActive = false;
         Time.timeScale = 1f;
-
         playerHealth?.SetInvincible(false);
         tutorialUI.HidePanel();
-
-        if (tutorialData.showResult)
-            StartCoroutine(ShowResultSequence());
-        else if (!string.IsNullOrEmpty(tutorialData.nextSceneName))
-            Transition.Instance?.TransitionToScene(tutorialData.nextSceneName);
+        StartCoroutine(ShowResultSequence());
     }
 
     private IEnumerator ShowResultSequence()
     {
         yield return new WaitForSecondsRealtime(1f);
-
-        // Catat tutorial selesai
         GameManager.Instance?.CompleteCurrentLevel();
         GameManager.Instance?.EndSession("Tutorial Selesai");
 
-        // Cukup satu baris — ResultUI yang mengurus tampilannya
         ResultUI.Instance?.Show(new ResultConfig
         {
             title = "Tutorial Selesai!",
-            continueButtonText = "Next",
+            continueButtonText = "Mulai Game",
             nextSceneName = tutorialData.nextSceneName,
             showRetry = true,
             showContinue = true
         });
     }
+
 }

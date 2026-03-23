@@ -181,17 +181,22 @@ public class GameManager : MonoBehaviour
     // Dipanggil saat level selesai
     public void CompleteCurrentLevel()
     {
+
         if (currentLevel == null)
         {
-            Debug.LogWarning("CurrentLevel null!");
+            // Coba cari level berdasarkan scene aktif
+            string sceneName = UnityEngine.SceneManagement
+                               .SceneManager.GetActiveScene().name;
+
+            // Simpan hasil dengan nama scene sebagai identifier
+            SaveLevelResult(sceneName, gameData.totalScore,
+                            gameData.trashCollected);
+
+            Debug.Log($"CurrentLevel null, pakai nama scene: {sceneName}");
             return;
         }
 
-        int score = gameData.totalScore;
-
-        // Kirim ke MapManager — tapi MapManager mungkin tidak ada
-        // di scene Game, jadi simpan dulu lalu update saat kembali ke map
-        SaveLevelResult(currentLevel.levelName, score,
+        SaveLevelResult(currentLevel.levelName, gameData.totalScore,
                         gameData.trashCollected);
     }
 

@@ -49,6 +49,12 @@ public class GameOverUI : MonoBehaviour
         );
     }
 
+    private void Update()
+    {
+        PlayerDashCollision dashCol = FindAnyObjectByType<PlayerDashCollision>();
+        if (dashCol != null && dashCol.IsStunned) return;
+    }
+
     public void ShowGameOver()
     {
         // Jangan tampilkan Game Over kalau Result sudah muncul

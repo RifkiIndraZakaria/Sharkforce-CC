@@ -12,18 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9dce1b85518883498289d93335756b6, type: 3}
   m_Name: Movement
   m_EditorClassIdentifier: Assembly-CSharp::TutorialStep
+  showGuide: 1
   guideSprite: {fileID: -5596244983165256362, guid: 7efc20aae59ac824ebdff07a93106dfa, type: 3}
   guideName: Riska
   tutorialText: Kamu bisa menggerakkan Mouse untuk menggerakkan Ikan
   waitForInput: 1
-  objectiveType: 1
-  objectiveDescription: Gerakkan mouse untuk bergerak
-  requiredCount: 1
-  targetTag: 
+  objectives:
+  - objectiveDescription: Bergerak ke kanan
+    objectiveType: 1
+    requiredCount: 1
+    targetTag: 
+    moveDirection: {x: 1, y: 0}
+    moveDistance: 2
+    currentCount: 0
+  - objectiveDescription: Bergerak ke kiri
+    objectiveType: 1
+    requiredCount: 1
+    targetTag: 
+    moveDirection: {x: -1, y: 0}
+    moveDistance: 2
+    currentCount: 0
+  requireAllObjectives: 1
   playerInvincible: 1
-  moveDirection: {x: 1, y: 0}
-  moveDistance: 3
+  objectiveScoreReward: 50
   completionDelay: 2
   delayBeforeNextStep: 2
-  objectiveScoreReward: 50
   completionSound: {fileID: 0}

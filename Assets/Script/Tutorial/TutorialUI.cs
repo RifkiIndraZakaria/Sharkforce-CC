@@ -1,7 +1,8 @@
+using System.Collections;
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
-using System.Collections;
 
 public class TutorialUI : MonoBehaviour
 {
@@ -21,9 +22,8 @@ public class TutorialUI : MonoBehaviour
     [Header("Objective")]
     [SerializeField] private CanvasGroup objectiveCanvasGroup; // Tambahkan ini di Inspector
     [SerializeField] private GameObject objectivePanel;
-    [SerializeField] private TMP_Text objectiveText;
-    [SerializeField] private TMP_Text objectiveProgressText;
-    [SerializeField] private Image objectiveProgressBar;
+    [SerializeField] private Transform objectiveContainer; // parent semua entry
+    [SerializeField] private GameObject objectiveEntryPrefab; // prefab satu baris
     [SerializeField] private GameObject objectiveCompleteEffect;
 
     [Header("Animasi")]
@@ -33,6 +33,7 @@ public class TutorialUI : MonoBehaviour
 
     private Vector2 panelOriginalPos;
     private Coroutine currentAnimation;
+    private List<ObjectiveEntryUI> objectiveEntries = new List<ObjectiveEntryUI>();
 
     private void Awake()
     {
@@ -60,34 +61,99 @@ public class TutorialUI : MonoBehaviour
 
     public void ShowStep(TutorialStep step)
     {
-        guideImage.sprite = step.guideSprite;
-        guideNameText.text = step.guideName;
+        // Tampilkan atau sembunyikan guide
+        guideImage.gameObject.SetActive(step.showGuide && step.guideSprite != null);
+        guideNameText.gameObject.SetActive(step.showGuide && !string.IsNullOrEmpty(step.guideName));
+
+        if (step.showGuide)
+        {
+            guideImage.sprite = step.guideSprite;
+            guideNameText.text = step.guideName;
+        }
+
         tutorialText.text = step.tutorialText;
         objectivePanel.SetActive(false);
 
-        // Jika tidak ada objective, teks tombol bisa "Lanjut". Jika ada, bisa "Mulai"
-        confirmButtonText.text = step.objectiveType == TutorialObjectiveType.None ? "" : "";
+        bool hasObjectives = step.objectives != null && step.objectives.Length > 0;
+        confirmButtonText.text = hasObjectives ? "" : "";
+        // Note: You can change the "" strings above if you want different text 
+        // when there are objectives vs when there are no objectives.
 
         if (currentAnimation != null) StopCoroutine(currentAnimation);
         currentAnimation = StartCoroutine(AnimateShowPanel());
     }
 
-    public void ShowObjective(string description, int required)
+    public void ShowObjectives(ObjectiveData[] objectives)
     {
-        objectivePanel.SetActive(true);
-        objectiveText.text = description;
-        objectiveProgressText.text = $"0 / {required}";
-        objectiveProgressBar.fillAmount = 0f;
+        //Debug.Log($"ShowObjectives dipanggil, count: {objectives?.Length}");
+        //Debug.Log($"Container: {objectiveContainer}");
+        //Debug.Log($"Prefab: {objectiveEntryPrefab}");
 
-        // Transisikan UI ke mode "Menunggu Objective"
+        if (objectiveContainer == null)
+        {
+            Debug.LogError("objectiveContainer NULL!");
+            return;
+        }
+
+        if (objectiveEntryPrefab == null)
+        {
+            Debug.LogError("objectiveEntryPrefab NULL!");
+            return;
+        }
+
+        objectivePanel.SetActive(true);
+
+        foreach (Transform child in objectiveContainer)
+            Destroy(child.gameObject);
+        objectiveEntries.Clear();
+
+        foreach (var obj in objectives)
+        {
+            GameObject go = Instantiate(objectiveEntryPrefab,
+                            objectiveContainer);
+            ObjectiveEntryUI entry = go.GetComponent<ObjectiveEntryUI>();
+
+            if (entry == null)
+            {
+                Debug.LogError("ObjectiveEntryUI tidak ditemukan di prefab!");
+                continue;
+            }
+
+            entry.Setup(obj);
+            objectiveEntries.Add(entry);
+            Debug.Log($"Entry spawned: {obj.objectiveDescription}");
+        }
+
         if (currentAnimation != null) StopCoroutine(currentAnimation);
         currentAnimation = StartCoroutine(AnimateToObjectiveMode());
     }
 
-    public void UpdateObjectiveProgress(int current, int required)
+    public void UpdateObjectiveProgress(ObjectiveData obj)
     {
-        objectiveProgressText.text = $"{current} / {required}";
-        objectiveProgressBar.fillAmount = (float)current / required;
+        // Update hanya entry yang sesuai
+        foreach (var entry in objectiveEntries)
+            if (entry.ObjectiveData == obj)
+                entry.UpdateProgress(obj.currentCount, obj.requiredCount);
+    }
+
+    public void ShowSingleObjectiveComplete(ObjectiveData obj)
+    {
+        // Tandai objective ini selesai tapi tidak hilangkan
+        foreach (var entry in objectiveEntries)
+            if (entry.ObjectiveData == obj)
+                entry.SetCompleted();
+    }
+
+    public void ShowAllObjectivesComplete()
+    {
+        objectiveCompleteEffect.SetActive(true);
+        StartCoroutine(HideCompleteEffect());
+    }
+
+    private IEnumerator HideCompleteEffect()
+    {
+        yield return new WaitForSecondsRealtime(0.8f);
+        objectiveCompleteEffect.SetActive(false);
     }
 
     public void ShowObjectiveComplete()

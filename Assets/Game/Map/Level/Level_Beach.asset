@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 244731539a8cc11408c9e38a322d1d59, type: 3}
   m_Name: Level_Beach
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  levelName: 2
-  sceneName: LevelBeach
-  levelPreview: {fileID: 0}
+  levelName: The Minion
+  sceneName: Level1
+  levelPreview: {fileID: -2530371845381586656, guid: 3b7ca29f3ce4bc44296856c6391db006, type: 3}
   levelType: 1
-  description: 
+  description: Manusia serakah yang berambisi untuk keuntungan tanpa menyeimbangi
+    keberlangsungan
   mapPosition: {x: 200, y: 50}
   controlPoint1: {x: 0, y: 0}
   controlPoint2: {x: 0, y: 0}
