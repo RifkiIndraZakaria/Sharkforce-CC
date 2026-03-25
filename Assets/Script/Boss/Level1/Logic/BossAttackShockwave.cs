@@ -7,84 +7,127 @@ public class BossAttackShockwave : MonoBehaviour
     [SerializeField] private BossCore bossCore;
     [SerializeField] private BossVisual bossVisual;
     [SerializeField] private float chargeDuration = 1.5f;
-    [SerializeField] private float damage = 25f;
     [SerializeField] private float expandSpeed = 5f;
 
-    private bool isCharging = false;
+    [Header("Phase 3 Settings")]
+    [Tooltip("Seberapa dekat player harus berada agar mulai tersedot")]
+    [SerializeField] private float pullRadius = 12f;
+    [Tooltip("Kekuatan tarikan. Jika lebih besar dari speed jalan player, player akan terseret mundur!")]
+    [SerializeField] private float pullForce = 4f;
+    [Tooltip("Berapa kali lipat besarnya ledakan di fase 3")]
+    [SerializeField] private float phase3ScaleMultiplier = 1.5f;
 
-    // --- TAMBAHAN BARU: Referensi Movement ---
+    private bool isCharging = false;
     private BossMovement bossMovement;
+    private Rigidbody2D playerRb;
+
+    // 1. Tambahkan variabel untuk menyimpan coroutine visual
+    private Coroutine visualCoroutine;
 
     private void Awake()
     {
-        // Ambil komponen BossMovement dari kapal induk
         bossMovement = GetComponentInParent<BossMovement>();
     }
 
-    public IEnumerator ExecuteAttack()
+    public IEnumerator ExecuteAttack(Transform player, int phase)
     {
-        // --- TAMBAHAN BARU: Pindah ke tengah dulu ---
-        if (bossMovement != null)
+        if (playerRb == null && player != null)
+            playerRb = player.GetComponent<Rigidbody2D>();
+
+        // Ambil referensi PlayerHealth untuk mengecek status hidup/mati
+        PlayerHealth playerHealth = null;
+        if (player != null)
         {
-            // Tunggu sampai coroutine pindah ke tengah selesai sepenuhnya
-            yield return StartCoroutine(bossMovement.MoveToCenterRoutine());
+            playerHealth = player.GetComponent<PlayerHealth>();
         }
 
-        // 1. Core menjadi vulnerable saat charging
+        if (phase == 3 && playerRb == null)
+            Debug.LogWarning("playerRb null — pull tidak akan bekerja!");
+
+        if (bossMovement != null)
+            yield return StartCoroutine(bossMovement.MoveToCenterRoutine());
+
+        WarningIndicator warning = WarningIndicatorManager.Instance?.ShowWarning(transform, new Color(1f, 0.8f, 0f));
+
         isCharging = true;
-        bossCore.SetVulnerable(true);
+        bossCore.SetVulnerable(true, phase);
 
-        // 2. Animasi charging
-        StartCoroutine(bossVisual.CoreCharging(chargeDuration));
+        visualCoroutine = StartCoroutine(bossVisual.CoreCharging(chargeDuration));
 
-        // 3. Tunggu — player bisa interrupt dengan dash ke core
         float elapsed = 0f;
         while (isCharging && elapsed < chargeDuration)
         {
             elapsed += Time.deltaTime;
+
+            // Pastikan player ada, punya Rigidbody, DAN TIDAK MATI
+            if (phase == 3 && player != null && playerRb != null)
+            {
+                // Jika player sudah mati, jangan tarik lagi
+                if (playerHealth != null && playerHealth.IsDead)
+                {
+                    playerRb.linearVelocity = Vector2.zero; 
+                }
+                else
+                {
+                    float dist = Vector3.Distance(transform.position, player.position);
+                    if (dist < pullRadius)
+                    {
+                        Vector2 pullDir = ((Vector2)transform.position - (Vector2)player.position).normalized;
+                        playerRb.AddForce(pullDir * pullForce, ForceMode2D.Force);
+                    }
+                }
+            }
+
             yield return null;
         }
 
+        WarningIndicatorManager.Instance?.HideWarning(warning);
         bossCore.SetVulnerable(false);
 
-        // 4. Kalau tidak di-interrupt, lepaskan shockwave
         if (isCharging)
-            yield return StartCoroutine(ReleaseShockwave());
+            yield return StartCoroutine(ReleaseShockwave(phase));
 
         isCharging = false;
-
-        // --- TAMBAHAN BARU: Lanjutkan patroli setelah serangan selesai ---
-        if (bossMovement != null)
-        {
-            bossMovement.ResumePatrol();
-        }
+        if (bossMovement != null) bossMovement.ResumePatrol();
     }
 
     public void InterruptAttack()
     {
         isCharging = false;
+
+        // Hentikan coroutine visual secara paksa jika sedang berjalan
+        if (visualCoroutine != null)
+        {
+            StopCoroutine(visualCoroutine);
+            visualCoroutine = null;
+        }
+
+        // Pindahkan fungsi reset ke LUAR dari pengecekan if, 
+        // agar dipastikan SELALU tereksekusi (menghancurkan partikel dengan aman).
+        if (bossVisual != null)
+        {
+            bossVisual.ResetChargeVisual();
+        }
     }
 
-    private IEnumerator ReleaseShockwave()
+    private IEnumerator ReleaseShockwave(int phase)
     {
         CameraShake.Instance?.Shake(0.5f, 0.4f);
 
         if (shockwaveRingPrefab == null) yield break;
 
-        GameObject ring = Instantiate(shockwaveRingPrefab,
-                          transform.position, Quaternion.identity);
+        GameObject ring = Instantiate(shockwaveRingPrefab, transform.position, Quaternion.identity);
 
         float elapsed = 0f;
-        float maxScale = 20f;
-        float duration = maxScale / expandSpeed;
+        float baseMaxScale = 20f;
+        float finalMaxScale = (phase == 3) ? baseMaxScale * phase3ScaleMultiplier : baseMaxScale;
+        float duration = finalMaxScale / expandSpeed;
 
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float scale = Mathf.Lerp(0f, maxScale,
-                          elapsed / duration);
+            float scale = Mathf.Lerp(0f, finalMaxScale, elapsed / duration);
             ring.transform.localScale = Vector3.one * scale;
-
             yield return null;
         }
 

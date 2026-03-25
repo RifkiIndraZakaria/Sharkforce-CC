@@ -16,28 +16,35 @@ public class BossAttackRocket : MonoBehaviour
 
     public IEnumerator ExecuteAttack(Transform playerTransform)
     {
+        // Tampilkan warning di arah spawn point
+        WarningIndicator warning = WarningIndicatorManager.Instance?
+            .ShowWarningAtPosition(spawnPoint.position,
+            new Color(1f, 0.3f, 0.1f));
+
+        // Tunggu sebentar sebelum tembak
+        yield return new WaitForSeconds(lockDelay);
+
+        // Sembunyikan warning saat roket keluar
+        WarningIndicatorManager.Instance?.HideWarning(warning);
+
+        // Tembak roket — kode yang sudah ada
         if (isSpreadMode)
         {
-            // --- POLA FASE 3: JARI KAKI AYAM (Bersamaan) ---
-            // Sudut untuk 3 roket: Kiri (-25), Tengah (0), Kanan (+25)
             float[] angles = { -spreadAngle, 0f, spreadAngle };
-
             for (int i = 0; i < rocketCount; i++)
             {
-                // Jika roketnya kebetulan diset lebih dari 3, sisanya ditembak lurus
                 float angle = (i < angles.Length) ? angles[i] : 0f;
                 SpawnRocket(playerTransform, angle);
             }
-
-            yield return null; // Keluar bersamaan dalam 1 frame
+            yield return null;
         }
         else
         {
-            // --- POLA FASE 1 & 2: BERURUTAN ---
             for (int i = 0; i < rocketCount; i++)
             {
                 SpawnRocket(playerTransform, 0f);
-                if (rocketCount > 1) yield return new WaitForSeconds(0.3f);
+                if (rocketCount > 1)
+                    yield return new WaitForSeconds(0.3f);
             }
         }
     }

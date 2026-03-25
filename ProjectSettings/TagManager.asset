@@ -7,6 +7,7 @@ TagManager:
   - Water
   - Trash
   - Border
+  - Boss
   layers:
   - Default
   - TransparentFX

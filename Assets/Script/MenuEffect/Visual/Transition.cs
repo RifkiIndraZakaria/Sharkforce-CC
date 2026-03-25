@@ -175,4 +175,18 @@ public class Transition : MonoBehaviour
         canvasGroup.alpha = 1f;
         yield return StartCoroutine(FadeFromBlack());
     }
+
+    public IEnumerator FadeToBlackOnly()
+    {
+        canvasGroup.blocksRaycasts = true;
+        float elapsed = 0f;
+        while (elapsed < fadeOutDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            canvasGroup.alpha = Mathf.Lerp(0f, 1f,
+                                 elapsed / fadeOutDuration);
+            yield return null;
+        }
+        canvasGroup.alpha = 1f;
+    }
 }

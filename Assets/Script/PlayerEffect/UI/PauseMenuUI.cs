@@ -61,10 +61,18 @@ public class PauseMenuUI : MonoBehaviour
     private void Update()
     {
         if (playerHealth != null && playerHealth.IsDead) return;
-        if (TutorialManager.Instance != null &&
-            TutorialManager.Instance.IsTutorialActive) return;
 
-        // Tambahkan ini
+        // --- UBAH BAGIAN INI ---
+        // Cek apakah tutorial sedang menge-freeze game (menampilkan teks/dialog)
+        // Kita hanya memblokir pause jika game sedang di-freeze oleh tutorial, BUKAN oleh PauseMenu.
+        bool isTutorialBlocking = TutorialManager.Instance != null &&
+                                  TutorialManager.Instance.IsTutorialActive &&
+                                  Time.timeScale == 0f &&
+                                  !isPaused;
+
+        if (isTutorialBlocking) return;
+        // -----------------------
+
         PlayerDashCollision dashCol = FindAnyObjectByType<PlayerDashCollision>();
         if (dashCol != null && dashCol.IsStunned) return;
 
@@ -73,8 +81,10 @@ public class PauseMenuUI : MonoBehaviour
 
         if ((pressedEscape || pressedP) && !isAnimating)
         {
-            if (isPaused) Resume();
-            else Pause();
+            if (isPaused)
+                Resume();
+            else
+                Pause();
         }
     }
 
@@ -90,10 +100,10 @@ public class PauseMenuUI : MonoBehaviour
         StartCoroutine(HidePanel(() =>
         {
             isPaused = false;
-            // Kembalikan timeScale ke 1 hanya kalau tutorial tidak aktif
-            if (TutorialManager.Instance == null ||
-                !TutorialManager.Instance.IsTutorialActive)
-                Time.timeScale = 1f;
+
+            // Langsung kembalikan waktu ke normal tanpa perlu mengecek tutorial.
+            // Karena jika kita bisa pause, berarti kita berhak meng-unpause.
+            Time.timeScale = 1f;
         }));
     }
 

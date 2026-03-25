@@ -42,14 +42,17 @@ public class BossHealth : MonoBehaviour
 
     private void CheckPhase()
     {
+        // Pastikan tidak trigger phase yang sama dua kali
         if (Phase == 1 && HPPercent <= phase2At)
         {
             Phase = 2;
+            Debug.Log($"Phase 2 triggered! HP: {currentHP}/{maxHP}");
             onPhase2?.Invoke();
         }
         else if (Phase == 2 && HPPercent <= phase3At)
         {
             Phase = 3;
+            Debug.Log($"Phase 3 triggered! HP: {currentHP}/{maxHP}");
             onPhase3?.Invoke();
         }
     }

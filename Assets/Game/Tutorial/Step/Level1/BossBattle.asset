@@ -10,17 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f9dce1b85518883498289d93335756b6, type: 3}
-  m_Name: DefeatMinion
+  m_Name: BossBattle
   m_EditorClassIdentifier: Assembly-CSharp::TutorialStep
-  showGuide: 1
-  guideSprite: {fileID: -2918787951569850284, guid: 3fbd86bdb8993fe41b4680e0c445bb30, type: 3}
-  guideName: Riska
-  tutorialText: Kalahkan Pembuat masalah itu
-  waitForInput: 1
-  objectives: []
+  showGuide: 0
+  guideSprite: {fileID: 0}
+  guideName: 
+  tutorialText: 
+  waitForInput: 0
+  objectives:
+  - objectiveDescription: Defeat THE MINION
+    objectiveType: 6
+    requiredCount: 1
+    targetTag: 
+    moveDirection: {x: 0, y: 0}
+    moveDistance: 0
+    currentCount: 0
   requireAllObjectives: 0
-  triggerBossOnComplete: 1
-  playerInvincible: 1
+  triggerBossOnComplete: 0
+  playerInvincible: 0
   objectiveScoreReward: 50
   completionDelay: 0.5
   delayBeforeNextStep: 1

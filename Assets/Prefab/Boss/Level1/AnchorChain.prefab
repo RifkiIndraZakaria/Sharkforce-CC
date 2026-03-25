@@ -142,3 +142,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5488894c5554d341875cf8c4b7b86ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnchorChainHitbox
+  chainRenderer: {fileID: 6492679608475474375}
+  normalColor: {r: 1, g: 1, b: 1, a: 1}
+  attackableColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}

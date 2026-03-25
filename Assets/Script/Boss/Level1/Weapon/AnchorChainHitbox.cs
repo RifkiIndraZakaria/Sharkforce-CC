@@ -1,15 +1,75 @@
 using UnityEngine;
+using System.Collections;
 
 public class AnchorChainHitbox : MonoBehaviour
 {
+    [SerializeField] private SpriteRenderer chainRenderer;
+    [SerializeField] private Color normalColor = Color.white;
+    [SerializeField] private Color attackableColor = Color.yellow;
+
+    [Header("Audio")]
+    [Tooltip("Suara saat player nge-dash tapi rantai sedang cooldown")]
+    [SerializeField] private AudioClip armorHitSound;
+
+    private Coroutine blinkCoroutine;
+
+    private void OnEnable()
+    {
+        blinkCoroutine = StartCoroutine(BlinkEffect());
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         PlayerDash dash = other.GetComponent<PlayerDash>();
         if (dash != null && dash.IsDashing)
         {
-            // Cari BossAttackAnchor di scene
-            FindAnyObjectByType<BossAttackAnchor>()?.OnChainDashed();
-            Destroy(gameObject);
+            BossAttackAnchor bossAnchor = FindAnyObjectByType<BossAttackAnchor>();
+            if (bossAnchor != null)
+            {
+                // Kirim sinyal hit ke BossAttackAnchor.
+                // Jika return false, berarti serangan ditolak (karena cooldown / sudah putus)
+                bool isHitAccepted = bossAnchor.OnChainDashed(other.transform.position);
+
+                if (!isHitAccepted)
+                {
+                    // Mainkan suara "Ting!" memantul dan getaran kecil
+                    if (armorHitSound != null) SoundManager.Instance?.PlaySFX(armorHitSound);
+                    CameraShake.Instance?.Shake(0.2f, 0.1f);
+                }
+            }
+
+            // PENTING: Destroy(gameObject) dihapus dari sini! 
+            // Biarkan BossAttackAnchor yang menarik rantainya ketika sudah mencapai 3 hit.
         }
+    }
+
+    private IEnumerator BlinkEffect()
+    {
+        while (true)
+        {
+            float elapsed = 0f;
+            while (elapsed < 0.5f)
+            {
+                elapsed += Time.deltaTime;
+                float t = elapsed / 0.5f;
+                chainRenderer.color = Color.Lerp(normalColor, attackableColor, t);
+                yield return null;
+            }
+
+            elapsed = 0f;
+            while (elapsed < 0.5f)
+            {
+                elapsed += Time.deltaTime;
+                float t = elapsed / 0.5f;
+                chainRenderer.color = Color.Lerp(attackableColor, normalColor, t);
+                yield return null;
+            }
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (blinkCoroutine != null)
+            StopCoroutine(blinkCoroutine);
     }
 }

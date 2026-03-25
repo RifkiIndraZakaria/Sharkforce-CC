@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections;
 
 public class BossRocket : MonoBehaviour
@@ -81,7 +81,15 @@ public class BossRocket : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        // Kena player
+        // CEK DASH DULU — prioritas lebih tinggi dari damage
+        PlayerDash dash = other.GetComponent<PlayerDash>();
+        if (dash != null && dash.IsDashing)
+        {
+            ReflectToBoss();
+            return; // tidak lanjut ke damage
+        }
+
+        // Kena player tapi tidak dash — kena damage
         PlayerHealth ph = other.GetComponent<PlayerHealth>();
         if (ph != null)
         {
@@ -90,34 +98,38 @@ public class BossRocket : MonoBehaviour
             return;
         }
 
-        // Di-dash player � pantulkan roket lurus ke arah boss
-        PlayerDash dash = other.GetComponent<PlayerDash>();
-        if (dash != null && dash.IsDashing)
-        {
-            ReflectToBoss();
-            return;
-        }
-
-        // Kena dinding/lantai
+        // Kena border/wall
         if (other.CompareTag("Border"))
-        {
             Explode();
-        }
     }
 
     private void ReflectToBoss()
     {
         BossHealth boss = FindAnyObjectByType<BossHealth>();
-        if (boss != null)
+        if (boss == null || boss.IsDead) // ← tambahkan IsDead check
         {
-            // Timpa arah pergerakan lurus menuju posisi boss saat ini
-            moveDirection = (boss.transform.position - transform.position).normalized;
+            Explode();
+            return;
+        }
 
-            // Putar visual roket agar moncongnya menghadap balik ke boss
-            float angle = Mathf.Atan2(moveDirection.y, moveDirection.x) * Mathf.Rad2Deg;
-            transform.rotation = Quaternion.Euler(0f, 0f, angle + spriteRotationOffset);
+        moveDirection = (boss.transform.position -
+                        transform.position).normalized;
+        float angle = Mathf.Atan2(moveDirection.y,
+                        moveDirection.x) * Mathf.Rad2Deg;
+        transform.rotation = Quaternion.Euler(0f, 0f,
+                             angle + spriteRotationOffset);
+        speed *= 1.5f;
+        isFired = true; // pastikan isFired true setelah reflect
 
-            speed *= 1.5f; // Pantulan roket bergerak lebih cepat
+        CameraShake.Instance?.Shake(0.15f, 0.1f);
+
+        // Spawn efek partikel di posisi pantul (opsional)
+        if (explosionPrefab != null)
+        {
+            GameObject effect = Instantiate(explosionPrefab,
+                                transform.position,
+                                Quaternion.identity);
+            Destroy(effect, 0.5f);
         }
     }
 

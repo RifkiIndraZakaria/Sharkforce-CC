@@ -9,35 +9,57 @@ public class LocationUI : MonoBehaviour
     [SerializeField] private Image backgroundImage;
     [SerializeField] private CanvasGroup locationBanner;
 
-    public void SetLocation(string name, Sprite background)
+    public void SetLocation(string name, Sprite background,
+                            bool transparent = false)
     {
         locationText.text = name;
-        backgroundImage.sprite = background;
-        StartCoroutine(ShowBanner());
+
+        if (backgroundImage != null)
+        {
+            if (transparent || background == null)
+            {
+                backgroundImage.color = Color.clear;
+                backgroundImage.sprite = null;
+            }
+            else
+            {
+                backgroundImage.sprite = background;
+                backgroundImage.color = Color.white;
+            }
+        }
+
+        // Sembunyikan banner juga saat transparan
+        if (transparent)
+        {
+            locationBanner.alpha = 0f;
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(name))
+            StartCoroutine(ShowBanner());
     }
 
     private IEnumerator ShowBanner()
     {
-        // Fade in banner lokasi
         locationBanner.alpha = 0f;
         float elapsed = 0f;
 
         while (elapsed < 0.5f)
         {
             elapsed += Time.deltaTime;
-            locationBanner.alpha = Mathf.Lerp(0f, 1f, elapsed / 0.5f);
+            locationBanner.alpha = Mathf.Lerp(0f, 1f,
+                                    elapsed / 0.5f);
             yield return null;
         }
 
-        // Tahan 2 detik
         yield return new WaitForSeconds(2f);
 
-        // Fade out banner (tetap tampil tapi lebih transparan)
         elapsed = 0f;
         while (elapsed < 0.5f)
         {
             elapsed += Time.deltaTime;
-            locationBanner.alpha = Mathf.Lerp(1f, 0.7f, elapsed / 0.5f);
+            locationBanner.alpha = Mathf.Lerp(1f, 0.7f,
+                                    elapsed / 0.5f);
             yield return null;
         }
     }

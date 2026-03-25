@@ -8,6 +8,7 @@ using static UnityEditor.FilePathAttribute;
 public class DialogueManager : MonoBehaviour
 {
     public static DialogueManager Instance { get; private set; }
+    public bool IsDialogueActive { get; private set; }
 
     [Header("Data")]
     [SerializeField] private DialogueScene currentScene;
@@ -18,6 +19,7 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private CharacterUI rightCharacterUI;
     [SerializeField] private LocationUI locationUI;
     [SerializeField] private DialogueLogUI logUI;
+    [SerializeField] private CanvasGroup dialogueCanvasGroup;
 
     [Header("Auto")]
     [SerializeField] private float defaultAutoDelay = 2f;
@@ -36,17 +38,38 @@ public class DialogueManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+
+        if (dialogueCanvasGroup != null)
+        {
+            dialogueCanvasGroup.alpha = 0f;
+            dialogueCanvasGroup.interactable = false;
+            dialogueCanvasGroup.blocksRaycasts = false;
+        }
     }
 
     private void Start()
     {
-        // Fade in saat scene pertama dimuat
         Transition.Instance?.FadeIn();
-        StartDialogue(currentScene);
+
+        // Hanya auto-start kalau bukan scene yang punya TutorialManager
+        // dan currentScene sudah di-assign
+        if (TutorialManager.Instance == null && currentScene != null)
+            StartDialogue(currentScene);
     }
 
     public void StartDialogue(DialogueScene scene)
     {
+        if (scene == null) return;
+
+        // Aktifkan canvas saat dialog mulai
+        if (dialogueCanvasGroup != null)
+        {
+            dialogueCanvasGroup.alpha = 1f;
+            dialogueCanvasGroup.interactable = true;
+            dialogueCanvasGroup.blocksRaycasts = true;
+        }
+
+        IsDialogueActive = true;
         currentScene = scene;
         currentLineIndex = 0;
         dialogueHistory.Clear();
@@ -57,7 +80,6 @@ public class DialogueManager : MonoBehaviour
             SoundManager.Instance?.PlayMusic(scene.musicClip, 1f,
                                              scene.forceRestartMusic);
 
-        // Slide in karakter pertama di masing-masing sisi
         leftCharacterUI.SlideIn(scene.leftCharacters, 0);
         rightCharacterUI.SlideIn(scene.rightCharacters, 0);
 
@@ -66,6 +88,19 @@ public class DialogueManager : MonoBehaviour
 
     private void ShowLine(int index)
     {
+        // Tambahkan null check di awal
+        if (currentScene == null)
+        {
+            Debug.LogWarning("ShowLine: currentScene null!");
+            return;
+        }
+
+        if (currentScene.lines == null || currentScene.lines.Length == 0)
+        {
+            Debug.LogWarning("ShowLine: lines null atau kosong!");
+            return;
+        }
+
         if (index >= currentScene.lines.Length)
         {
             EndDialogue();
@@ -73,16 +108,35 @@ public class DialogueManager : MonoBehaviour
         }
 
         DialogueLine line = currentScene.lines[index];
-        bool leftSpeaking = line.speakerSide == DialogueLine.CharacterSide.Left;
 
-        // Tutup clue dari baris sebelumnya kalau masih tampil
+        // Null check untuk line
+        if (line == null)
+        {
+            Debug.LogWarning($"ShowLine: line[{index}] null!");
+            NextLine();
+            return;
+        }
+
+        // Null check untuk character
+        bool leftSpeaking = line.speakerSide ==
+                            DialogueLine.CharacterSide.Left;
+
         ClueImageUI.Instance?.Hide();
 
-        // Update karakter
-        leftCharacterUI.UpdateCharacter(currentScene.leftCharacters,
-            line.leftCharacterIndex, line.expressionIndex, leftSpeaking);
-        rightCharacterUI.UpdateCharacter(currentScene.rightCharacters,
-            line.rightCharacterIndex, line.expressionIndex, !leftSpeaking);
+        // Null check sebelum UpdateCharacter
+        if (currentScene.leftCharacters != null)
+            leftCharacterUI.UpdateCharacter(
+                currentScene.leftCharacters,
+                line.leftCharacterIndex,
+                line.expressionIndex,
+                leftSpeaking);
+
+        if (currentScene.rightCharacters != null)
+            rightCharacterUI.UpdateCharacter(
+                currentScene.rightCharacters,
+                line.rightCharacterIndex,
+                line.expressionIndex,
+                !leftSpeaking);
 
         leftCharacterUI.SetHighlight(leftSpeaking);
         rightCharacterUI.SetHighlight(!leftSpeaking);
@@ -101,24 +155,25 @@ public class DialogueManager : MonoBehaviour
         if (typeCoroutine != null) StopCoroutine(typeCoroutine);
         typeCoroutine = StartCoroutine(TypewriterEffect(line));
 
-        string charName = line.character != null ? line.character.characterName : "";
-        Color nameCol = line.character != null ? line.character.nameColor : Color.white;
+        string charName = line.character != null
+                          ? line.character.characterName : "";
+        Color nameCol = line.character != null
+                          ? line.character.nameColor : Color.white;
         dialogueHistory.Add((charName, line.text, nameCol));
 
-        // Tampilkan clue jika ada
         if (line.clueImage != null)
         {
             if (line.waitForClose)
             {
-                // --- UBAH BARIS INI ---
-                ClueImageUI.Instance?.Show(line.clueImage, line.clueCaption, line.clueSound,
+                ClueImageUI.Instance?.Show(line.clueImage,
+                    line.clueCaption, line.clueSound,
                     onClose: () => dialogueUI.ShowNextIndicator(true));
                 dialogueUI.ShowNextIndicator(false);
             }
             else
             {
-                // --- UBAH BARIS INI ---
-                ClueImageUI.Instance?.Show(line.clueImage, line.clueCaption, line.clueSound);
+                ClueImageUI.Instance?.Show(line.clueImage,
+                    line.clueCaption, line.clueSound);
             }
         }
     }
@@ -166,11 +221,13 @@ public class DialogueManager : MonoBehaviour
 
     public void NextLine()
     {
+        // Guard — jangan proses kalau dialog tidak aktif
+        if (!IsDialogueActive) return;
+        if (currentScene == null) return;
         if (isLog) return;
 
         if (isTyping)
         {
-            // Skip typewriter — tampilkan teks penuh langsung
             StopCoroutine(typeCoroutine);
             DialogueLine line = currentScene.lines[currentLineIndex];
             dialogueUI.SetText(line.text);
@@ -179,7 +236,8 @@ public class DialogueManager : MonoBehaviour
 
             if (isAuto)
             {
-                float delay = line.autoDelay > 0 ? line.autoDelay : defaultAutoDelay;
+                float delay = line.autoDelay > 0
+                              ? line.autoDelay : defaultAutoDelay;
                 autoCoroutine = StartCoroutine(AutoAdvance(delay));
             }
             return;
@@ -217,12 +275,22 @@ public class DialogueManager : MonoBehaviour
 
     private void EndDialogue()
     {
+        IsDialogueActive = false;
+
+        // Nonaktifkan canvas saat dialog selesai
+        if (dialogueCanvasGroup != null)
+        {
+            dialogueCanvasGroup.alpha = 0f;
+            dialogueCanvasGroup.interactable = false;
+            dialogueCanvasGroup.blocksRaycasts = false;
+        }
+
         if (currentScene.nextDialogueScene != null)
         {
             Transition.Instance?.TransitionToDialogue(
                 currentScene.nextDialogueScene,
-                currentScene.nextDialogueScene.transitionText,    // dari asset
-                currentScene.nextDialogueScene.subTransitionText  // dari asset
+                currentScene.nextDialogueScene.transitionText,
+                currentScene.nextDialogueScene.subTransitionText
             );
             return;
         }
@@ -237,6 +305,5 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
-        BossManager.Instance?.StartBattle();
     }
 }

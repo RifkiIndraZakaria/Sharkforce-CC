@@ -9,6 +9,9 @@ public class BossVisual : MonoBehaviour
     [SerializeField] private SpriteRenderer craneRenderer;
     [SerializeField] private SpriteRenderer coreRenderer;
 
+    [Header("Hint UI")]
+    [SerializeField] private GameObject dashHintUI; // "DASH!" text
+
     [Header("Damaged Sprites")]
     [SerializeField] private Sprite hullDamagedSprite;
     [SerializeField] private Sprite craneDestroyedSprite;
@@ -22,26 +25,36 @@ public class BossVisual : MonoBehaviour
     [Header("Particles")]
     [SerializeField] private ParticleSystem smokeParticle;
     [SerializeField] private ParticleSystem thrusterFire;
+    [SerializeField] private Transform particlePos;
 
-    // --- TAMBAHAN BARU UNTUK EFEK CHARGING ---
+    // --- MODIFIKASI: Menggunakan Prefab ---
     [Header("Charging Effects")]
-    [SerializeField] private ParticleSystem energyGatherParticles; // Partikel energi tersedot
+    [Tooltip("Masukkan PREFAB partikel penyedot energi ke sini")]
+    [SerializeField] private GameObject energyGatherPrefab;
     [SerializeField] private Color normalCoreColor = Color.white;
     [SerializeField] private Color warningCoreColor = new Color(1f, 0.2f, 0.2f); // Merah bahaya
-    [SerializeField] private float maxVibrationAmount = 0.15f; // Seberapa kencang core bergetar
 
     private float glowTimer = 0f;
-    private bool isCharging = false; // Flag agar efek denyut normal mati saat charging
+    private bool isCharging = false;
+    private Vector3 originalCorePos;
+
+    // Variabel untuk menyimpan partikel yang sedang aktif
+    private GameObject activeEnergyParticle;
 
     private void Start()
     {
-        smokeParticle?.Play();
-        thrusterFire?.Play();
+        if (smokeParticle != null) smokeParticle.Play();
+        if (thrusterFire != null) thrusterFire.Play();
+
+        if (coreRenderer != null)
+        {
+            originalCorePos = coreRenderer.transform.localPosition;
+        }
     }
 
     private void Update()
     {
-        // Core berdenyut normal (Hanya jika TIDAK sedang charging)
+        // Core berdenyut lambat normal (Hanya jika TIDAK sedang charging)
         if (coreLight != null && !isCharging)
         {
             glowTimer += Time.deltaTime * glowSpeed;
@@ -64,8 +77,7 @@ public class BossVisual : MonoBehaviour
 
     public IEnumerator FlashDamage()
     {
-        SpriteRenderer[] renderers =
-            GetComponentsInChildren<SpriteRenderer>();
+        SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>();
         Color[] originals = new Color[renderers.Length];
 
         for (int i = 0; i < renderers.Length; i++)
@@ -73,8 +85,7 @@ public class BossVisual : MonoBehaviour
 
         for (int f = 0; f < 2; f++)
         {
-            foreach (var r in renderers)
-                r.color = Color.white;
+            foreach (var r in renderers) r.color = Color.white;
             yield return new WaitForSeconds(0.08f);
 
             for (int i = 0; i < renderers.Length; i++)
@@ -83,54 +94,82 @@ public class BossVisual : MonoBehaviour
         }
     }
 
-    // --- MODIFIKASI: Efek Charging Super Epik ---
     public IEnumerator CoreCharging(float duration)
     {
-        isCharging = true; // Matikan denyut normal
+        isCharging = true;
 
-        // Nyalakan partikel energi
-        if (energyGatherParticles != null) energyGatherParticles.Play();
+        if (dashHintUI != null) dashHintUI.SetActive(true);
 
-        // Simpan posisi asli sprite core untuk efek getaran
-        Vector3 originalCorePos = coreRenderer != null ? coreRenderer.transform.localPosition : Vector3.zero;
+        // Instantiate Prefab Partikel Energi
+        ParticleSystem activePS = null; // Tambahkan variabel penyimpan komponen partikel
+        if (energyGatherPrefab != null && activeEnergyParticle == null && coreRenderer != null)
+        {
+            activeEnergyParticle = Instantiate(energyGatherPrefab, particlePos.position, Quaternion.identity, coreRenderer.transform);
+            activePS = activeEnergyParticle.GetComponent<ParticleSystem>();
+        }
 
         float elapsed = 0f;
-
-        // Mulai memutar suara efek charging yang melengking (opsional jika kamu punya SoundManager)
-        // SoundManager.Instance?.PlaySFX(chargeSound);
 
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
 
-            // Menggunakan t * t (Ease-In) agar efeknya memuncak secara eksponensial di akhir
+            // Variabel t akan bernilai 0 di awal, dan perlahan menjadi 1 di akhir durasi
             float t = elapsed / duration;
-            float curveT = t * t;
 
-            // 1. Lampu semakin terang
+            // --- 1. Animasi Kedip Cepat Bahaya (Dari kode sebelumnya) ---
+            float ping = Mathf.PingPong(elapsed * 10f, 1f);
+
+            if (coreRenderer != null)
+                coreRenderer.color = Color.Lerp(normalCoreColor, warningCoreColor, ping);
+
             if (coreLight != null)
             {
-                coreLight.intensity = Mathf.Lerp(glowMaxIntensity, glowMaxIntensity * 5f, curveT);
-                coreLight.color = Color.Lerp(normalCoreColor, warningCoreColor, curveT);
+                coreLight.color = Color.Lerp(normalCoreColor, warningCoreColor, ping);
+                coreLight.intensity = Mathf.Lerp(glowMaxIntensity, glowMaxIntensity * 1.5f, ping);
             }
 
-            // 2. Transisi warna Sprite Core
-            if (coreRenderer != null)
+            // --- 2. EFEK PARTIKEL SEMAKIN INTENS ---
+            if (activePS != null)
             {
-                coreRenderer.color = Color.Lerp(normalCoreColor, warningCoreColor, curveT);
+                var main = activePS.main;
+                // simulationSpeed membuat partikel bergerak dan muncul lebih cepat.
+                // Dimulai dari kecepatan 0.5x (lambat) merambat naik hingga 3x lipat (sangat cepat) di akhir durasi.
+                main.simulationSpeed = Mathf.Lerp(0.5f, 3f, t);
 
-                // 3. Efek Getaran (Shake) yang semakin kencang
-                float currentVibration = Mathf.Lerp(0f, maxVibrationAmount, curveT);
-                Vector3 randomOffset = new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), 0f).normalized * currentVibration;
-                coreRenderer.transform.localPosition = originalCorePos + randomOffset;
+                var emission = activePS.emission;
+                // Jumlah partikel yang keluar juga ditambah, dari 20 ke 100 partikel/detik
+                emission.rateOverTime = Mathf.Lerp(20f, 100f, t);
             }
 
             yield return null;
         }
 
-        // --- RESET setelah selesai charge ---
-        isCharging = false;
-        if (energyGatherParticles != null) energyGatherParticles.Stop();
+        ResetChargeVisual();
+    }
+
+    public void SetThrusterActive(bool isActive)
+    {
+        if (thrusterFire == null) return;
+
+        if (isActive && !thrusterFire.isPlaying)
+            thrusterFire.Play();
+        else if (!isActive && thrusterFire.isPlaying)
+            thrusterFire.Stop();
+    }
+
+    public void ResetChargeVisual()
+    {
+        isCharging = false; // Kembalikan efek denyut normal
+
+        if (dashHintUI != null) dashHintUI.SetActive(false);
+
+        // Hancurkan partikel energi jika ada
+        if (activeEnergyParticle != null)
+        {
+            Destroy(activeEnergyParticle);
+            activeEnergyParticle = null;
+        }
 
         if (coreRenderer != null)
         {
@@ -144,18 +183,16 @@ public class BossVisual : MonoBehaviour
         }
     }
 
-    // --- FUNGSI BARU UNTUK MENGONTROL THRUSTER ---
-    public void SetThrusterActive(bool isActive)
+    private IEnumerator VulnerableGlow(float duration)
     {
-        if (thrusterFire == null) return;
-
-        if (isActive && !thrusterFire.isPlaying)
+        float elapsed = 0f;
+        while (elapsed < duration)
         {
-            thrusterFire.Play();
+            elapsed += Time.deltaTime;
+            float ping = Mathf.PingPong(elapsed * 4f, 1f);
+            coreRenderer.color = Color.Lerp(normalCoreColor, new Color(0.2f, 1f, 0.2f), ping);
+            yield return null;
         }
-        else if (!isActive && thrusterFire.isPlaying)
-        {
-            thrusterFire.Stop();
-        }
+        coreRenderer.color = normalCoreColor;
     }
 }

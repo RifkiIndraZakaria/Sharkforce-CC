@@ -14,21 +14,39 @@ public class BossMovement : MonoBehaviour
     [SerializeField] private float patrolPauseMin = 10f;
     [SerializeField] private float patrolPauseMax = 20f;
 
+    // --- TAMBAHAN BARU: Jarak & Goyangan Kamera ---
+    [Header("Proximity Camera Shake")]
+    [Tooltip("Masukkan target (Player) di sini, atau biarkan kosong agar dicari otomatis via tag 'Player'")]
+    [SerializeField] private Transform playerTransform;
+    [SerializeField] private float maxShakeDistance = 15f;    // Jarak maksimal di mana getaran mulai terasa
+    [SerializeField] private float maxShakeIntensity = 0.5f;  // Kekuatan getaran paling kuat (saat sangat dekat)
+    [SerializeField] private float shakeDuration = 0.15f;     // Durasi setiap getaran kecil
+    [SerializeField] private float shakeInterval = 0.2f;      // Jeda antar getaran saat bos bergerak
+
+    private float shakeTimer = 0f;
     private Vector3 logicalPosition;
     private float hoverTimer = 0f;
     private bool isPatrolling = true;
     private bool movingToRight = true;
     private BossVisual bossVisual;
-
-    // --- TAMBAHAN BARU: Variabel Pause ---
     private bool isPaused = false;
-
     private Coroutine patrolCoroutine;
 
     private void Start()
     {
         logicalPosition = transform.position;
         bossVisual = GetComponent<BossVisual>();
+
+        // Mencari Player secara otomatis jika belum dimasukkan di Inspector
+        if (playerTransform == null)
+        {
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            if (playerObj != null)
+            {
+                playerTransform = playerObj.transform;
+            }
+        }
+
         patrolCoroutine = StartCoroutine(PatrolRoutine());
     }
 
@@ -48,7 +66,6 @@ public class BossMovement : MonoBehaviour
 
         while (isPatrolling)
         {
-            // Tunggu jika sedang nyerang (anchor) -> Matikan mesin
             while (isPaused)
             {
                 if (bossVisual != null) bossVisual.SetThrusterActive(false);
@@ -58,28 +75,19 @@ public class BossMovement : MonoBehaviour
             float targetX = movingToRight ? patrolMaxX : patrolMinX;
             Vector3 targetPosition = new Vector3(targetX, logicalPosition.y, logicalPosition.z);
 
-            // LOGIKA FLIP YANG LAMA DIHAPUS DARI SINI
-            // if (movingToRight) transform.localScale = new Vector3(1f, 1f, 1f); 
-            // else transform.localScale = new Vector3(-1f, 1f, 1f);
-
-            // Gerak menuju target
             while (Vector3.Distance(logicalPosition, targetPosition) > 0.05f)
             {
                 if (!isPaused)
                 {
-                    // --- SOLUSI BUG: LOGIKA FLIP DIPINDAHKAN KE SINI ---
-                    // Bos akan selalu mengecek arah yang benar menuju target setiap detiknya
                     if (targetPosition.x > logicalPosition.x)
-                    {
-                        transform.localScale = new Vector3(-1f, 1f, 1f); // Hadap Kanan
-                    }
+                        transform.localScale = new Vector3(-1f, 1f, 1f);
                     else if (targetPosition.x < logicalPosition.x)
-                    {
-                        transform.localScale = new Vector3(1f, 1f, 1f); // Hadap Kiri
-                    }
-                    // ----------------------------------------------------
+                        transform.localScale = new Vector3(1f, 1f, 1f);
 
                     if (bossVisual != null) bossVisual.SetThrusterActive(true);
+
+                    // Panggil fungsi getaran kamera berbasis jarak
+                    HandleMovementCameraShake();
 
                     logicalPosition = Vector3.MoveTowards(
                         logicalPosition,
@@ -89,7 +97,6 @@ public class BossMovement : MonoBehaviour
                 }
                 else
                 {
-                    // Jika tiba-tiba di-pause di tengah jalan
                     if (bossVisual != null) bossVisual.SetThrusterActive(false);
                 }
 
@@ -99,7 +106,6 @@ public class BossMovement : MonoBehaviour
             logicalPosition = targetPosition;
             movingToRight = !movingToRight;
 
-            // Matikan mesin saat bos sedang jeda istirahat di ujung map
             if (bossVisual != null) bossVisual.SetThrusterActive(false);
 
             float pause = Random.Range(patrolPauseMin, patrolPauseMax);
@@ -107,7 +113,6 @@ public class BossMovement : MonoBehaviour
         }
     }
 
-    // --- FUNGSI BARU UNTUK DIPANGGIL DARI LUAR ---
     public void PausePatrol()
     {
         isPaused = true;
@@ -124,43 +129,67 @@ public class BossMovement : MonoBehaviour
         if (patrolCoroutine != null) StopCoroutine(patrolCoroutine);
     }
 
-    // --- FUNGSI BARU UNTUK PINDAH KE TENGAH ---
     public IEnumerator MoveToCenterRoutine()
     {
-        // 1. Hentikan patroli normal
         PausePatrol();
-
-        // 2. Tentukan titik tengah (sumbu X = 0, Y dan Z tetap)
         Vector3 centerPosition = new Vector3(0f, logicalPosition.y, logicalPosition.z);
 
-        // 3. Balik arah (flip) menghadap ke arah tengah
         if (centerPosition.x > logicalPosition.x)
-        {
-            transform.localScale = new Vector3(1f, 1f, 1f); // Hadap Kanan
-        }
+            transform.localScale = new Vector3(-1f, 1f, 1f);
         else if (centerPosition.x < logicalPosition.x)
-        {
-            transform.localScale = new Vector3(-1f, 1f, 1f); // Hadap Kiri
-        }
+            transform.localScale = new Vector3(1f, 1f, 1f);
 
-        // 4. Nyalakan mesin thruster
         if (bossVisual != null) bossVisual.SetThrusterActive(true);
-
-        // 5. Bergerak menuju tengah (kita buat sedikit lebih cepat dari patroli biasa agar terasa agresif)
         float moveSpeed = patrolSpeed * 1.5f;
+
+        BossHealth health = GetComponent<BossHealth>();
+
+        shakeTimer = 0f; // Reset timer
 
         while (Vector3.Distance(logicalPosition, centerPosition) > 0.05f)
         {
+            if (health != null && health.IsDead) yield break;
+
+            // Panggil fungsi getaran kamera berbasis jarak
+            HandleMovementCameraShake();
+
             logicalPosition = Vector3.MoveTowards(
-                logicalPosition,
-                centerPosition,
+                logicalPosition, centerPosition,
                 moveSpeed * Time.deltaTime
             );
             yield return null;
         }
 
-        // 6. Pastikan posisi pas di tengah dan matikan mesin karena sudah sampai
         logicalPosition = centerPosition;
         if (bossVisual != null) bossVisual.SetThrusterActive(false);
+    }
+
+    // --- FUNGSI BARU UNTUK MENGHITUNG GETARAN BERDASARKAN JARAK ---
+    private void HandleMovementCameraShake()
+    {
+        if (playerTransform == null) return;
+
+        shakeTimer -= Time.deltaTime;
+        if (shakeTimer <= 0f)
+        {
+            // 1. Hitung jarak antara Bos dan Player
+            float distanceToPlayer = Vector2.Distance(transform.position, playerTransform.position);
+
+            // 2. Jika Player berada dalam jangkauan getaran
+            if (distanceToPlayer <= maxShakeDistance)
+            {
+                // 3. Semakin dekat jaraknya, semakin mendekati angka 1. Semakin jauh, mendekati angka 0.
+                float intensityMultiplier = 1f - (distanceToPlayer / maxShakeDistance);
+
+                // 4. Kalikan angka tersebut dengan getaran maksimal
+                float currentShakeIntensity = maxShakeIntensity * intensityMultiplier;
+
+                // 5. Eksekusi getaran
+                CameraShake.Instance?.Shake(shakeDuration, currentShakeIntensity);
+            }
+
+            // Reset timer untuk getaran berikutnya
+            shakeTimer = shakeInterval;
+        }
     }
 }
