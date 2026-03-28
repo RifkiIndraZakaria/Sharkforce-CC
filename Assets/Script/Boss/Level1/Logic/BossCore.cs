@@ -16,6 +16,9 @@ public class BossCore : MonoBehaviour
     [SerializeField] private int maxHitsPerCharge = 3;
     private float lastHitTime = 0f;
 
+    [Header("Drone Controller")]
+    [SerializeField] private BossAttackDrone attackDrone;
+
     [Header("Knockback Settings")]
     [SerializeField] private float knockbackForce = 15f; // Kekuatan pentalan
     [SerializeField] private float knockbackDuration = 0.3f; // Lama player kehilangan kontrol
@@ -36,6 +39,7 @@ public class BossCore : MonoBehaviour
 
     private int currentInterruptHits = 0;
 
+    // 2. Cari fungsi SetVulnerable dan update menjadi seperti ini:
     public void SetVulnerable(bool vulnerable, int phase = 1)
     {
         isVulnerable = vulnerable;
@@ -46,6 +50,12 @@ public class BossCore : MonoBehaviour
         {
             // Reset hitungan dari nol setiap kali core mulai charge
             currentInterruptHits = 0;
+        }
+
+        // --- KODE BARU: Beri tahu drone untuk melindungi core! ---
+        if (attackDrone != null)
+        {
+            attackDrone.SetDronesEnraged(vulnerable);
         }
     }
 

@@ -12,6 +12,7 @@ public class BossManager : MonoBehaviour
     [SerializeField] private BossAttackAnchor attackAnchor;
     [SerializeField] private BossAttackRocket attackRocket;
     [SerializeField] private BossAttackShockwave attackShockwave;
+    [SerializeField] private BossAttackDrone attackDrone;
     [SerializeField] private BossHealthBarUI bossUI;
     [SerializeField] private BossCore bossCore;
     [SerializeField] private BossCinematic bossCinematic;
@@ -84,12 +85,14 @@ public class BossManager : MonoBehaviour
         isBattleActive = false;
         // Hentikan serangan yang sedang berjalan juga
         InterruptCurrentAttack();
+        attackDrone?.StopDroneLoop();
     }
 
     public void ResumeBattle()
     {
         isAttackInterrupted = false;
         isBattleActive = true;
+        attackDrone?.StartDroneLoop(bossHealth);
         if (battleCoroutine != null) StopCoroutine(battleCoroutine);
         battleCoroutine = StartCoroutine(BattleLoop());
     }
@@ -102,6 +105,9 @@ public class BossManager : MonoBehaviour
         isBattleActive = true;
         isAttackInterrupted = false;
 
+        // Mulai loop drone secara independen
+        attackDrone?.StartDroneLoop(bossHealth);
+
         if (battleCoroutine != null) StopCoroutine(battleCoroutine);
         battleCoroutine = StartCoroutine(BattleLoop());
     }
@@ -113,6 +119,8 @@ public class BossManager : MonoBehaviour
         isBattleActive = false;
         InterruptCurrentAttack();
         StopDisruption();
+        attackDrone?.StopDroneLoop();
+        attackDrone?.DestroyAllDrones();
 
         if (battleCoroutine != null)
         {
@@ -269,6 +277,8 @@ public class BossManager : MonoBehaviour
         isBattleActive = false;
         InterruptCurrentAttack();
         StopDisruption();
+        attackDrone?.StopDroneLoop();
+        attackDrone?.DestroyAllDrones();
 
         if (battleCoroutine != null)
         {

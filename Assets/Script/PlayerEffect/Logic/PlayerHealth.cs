@@ -8,7 +8,8 @@ public enum DeathCause
 {
     Drowning,   // health habis karena drain
     EatenByEnemy,
-    HitObstacle
+    HitObstacle,
+    CrushedByShip
 }
 
 public class PlayerHealth : MonoBehaviour
@@ -31,7 +32,8 @@ public class PlayerHealth : MonoBehaviour
 
     [Header("Death References")]
     [SerializeField] private Light2D playerLight;   // drag Light 2D
-    [SerializeField] private float deathGravity = 3f; // gravitasi saat mati
+    [SerializeField] private float deathGravity = .1f; // gravitasi saat mati
+    [SerializeField] private GameObject explosionPrefab;
 
     [Header("Events")]
     public UnityEvent onDeath;
@@ -150,6 +152,7 @@ public class PlayerHealth : MonoBehaviour
             DeathCause.Drowning => "Tenggelam",
             DeathCause.EatenByEnemy => "Dimakan Musuh",
             DeathCause.HitObstacle => "Terkena Rintangan",
+            DeathCause.CrushedByShip => "Tertabrak Kapal", // <-- TAMBAHAN BARU
             _ => "Tidak Diketahui"
         };
 
@@ -195,6 +198,33 @@ public class PlayerHealth : MonoBehaviour
     {
         isInvincible = invincible;
         //Debug.Log($"Player invincible: {invincible}");
+    }
+
+    // --- FUNGSI BARU UNTUK INSTA-KILL ---
+    public void InstaKill()
+    {
+        if (isDead) return;
+
+        // 1. Munculkan partikel ledakan
+        if (explosionPrefab != null)
+        {
+            Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+            CameraShake.Instance?.Shake(0.5f, 0.5f); // Opsional: Beri getaran kamera keras
+        }
+
+        // 2. Sembunyikan visual player agar terlihat hancur lebur
+        SpriteRenderer sr = GetComponent<SpriteRenderer>();
+        if (sr != null) sr.enabled = false;
+
+        // 3. Matikan collider agar tidak memicu trigger lain saat sedang proses mati
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = false;
+
+        // 4. Set HP jadi 0 dan panggil fungsi Die bawaanmu dengan penyebab spesifik
+        currentHealth = 0f;
+        lastDeathCause = DeathCause.CrushedByShip;
+
+        Die();
     }
 
 

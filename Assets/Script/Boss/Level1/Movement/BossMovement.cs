@@ -3,16 +3,19 @@ using System.Collections;
 
 public class BossMovement : MonoBehaviour
 {
+    // Tambahkan ini di deretan variabel private kamu
+    public bool IsMoving { get; private set; }
+
     [Header("Hovering")]
     [SerializeField] private float hoverAmplitude = 0.3f;
     [SerializeField] private float hoverSpeed = 0.8f;
 
     [Header("Patrol")]
-    [SerializeField] private float patrolMinX = -100f;
-    [SerializeField] private float patrolMaxX = 100f;
-    [SerializeField] private float patrolSpeed = 4f;
-    [SerializeField] private float patrolPauseMin = 10f;
-    [SerializeField] private float patrolPauseMax = 20f;
+    [SerializeField] private float patrolMinX = -25f;
+    [SerializeField] private float patrolMaxX = 25f;
+    [SerializeField] private float patrolSpeed = 3f;
+    [SerializeField] private float patrolPauseMin = 2f;
+    [SerializeField] private float patrolPauseMax = 4f;
 
     // --- TAMBAHAN BARU: Jarak & Goyangan Kamera ---
     [Header("Proximity Camera Shake")]
@@ -66,49 +69,64 @@ public class BossMovement : MonoBehaviour
 
         while (isPatrolling)
         {
+            // 1. Tunggu kalau sedang di-pause oleh serangan lain
             while (isPaused)
             {
                 if (bossVisual != null) bossVisual.SetThrusterActive(false);
+                IsMoving = false;
                 yield return null;
             }
 
+            // 2. Tentukan target X (Kanan atau Kiri)
             float targetX = movingToRight ? patrolMaxX : patrolMinX;
-            Vector3 targetPosition = new Vector3(targetX, logicalPosition.y, logicalPosition.z);
 
-            while (Vector3.Distance(logicalPosition, targetPosition) > 0.05f)
+            // 3. LOOP BERGERAK (PERBAIKAN: Hanya cek selisih jarak di sumbu X saja)
+            while (Mathf.Abs(logicalPosition.x - targetX) > 0.05f)
             {
                 if (!isPaused)
                 {
-                    if (targetPosition.x > logicalPosition.x)
+                    IsMoving = true;
+
+                    if (targetX > logicalPosition.x)
                         transform.localScale = new Vector3(-1f, 1f, 1f);
-                    else if (targetPosition.x < logicalPosition.x)
+                    else
                         transform.localScale = new Vector3(1f, 1f, 1f);
 
                     if (bossVisual != null) bossVisual.SetThrusterActive(true);
 
-                    // Panggil fungsi getaran kamera berbasis jarak
                     HandleMovementCameraShake();
 
-                    logicalPosition = Vector3.MoveTowards(
-                        logicalPosition,
-                        targetPosition,
-                        patrolSpeed * Time.deltaTime
-                    );
+                    // PERBAIKAN: Gunakan Mathf.MoveTowards hanya untuk sumbu X
+                    logicalPosition.x = Mathf.MoveTowards(logicalPosition.x, targetX, patrolSpeed * Time.deltaTime);
                 }
                 else
                 {
+                    IsMoving = false;
                     if (bossVisual != null) bossVisual.SetThrusterActive(false);
                 }
 
                 yield return null;
             }
 
-            logicalPosition = targetPosition;
-            movingToRight = !movingToRight;
+            // 4. KETIKA SUDAH SAMPAI DI UJUNG
+            IsMoving = false;
+            logicalPosition.x = targetX; // Posisikan tepat di ujung agar rapi
 
             if (bossVisual != null) bossVisual.SetThrusterActive(false);
 
+            // 5. LANGSUNG BALIK BADAN
+            movingToRight = !movingToRight;
+            if (movingToRight)
+                transform.localScale = new Vector3(-1f, 1f, 1f);
+            else
+                transform.localScale = new Vector3(1f, 1f, 1f);
+
+            // 6. ISTIRAHAT SEJENAK
             float pause = Random.Range(patrolPauseMin, patrolPauseMax);
+
+            // Log ini akan muncul di Console agar kamu tahu boss tidak nge-bug, tapi sedang menunggu
+            Debug.Log($"<color=cyan>Boss sampai ujung arena. Istirahat selama {pause} detik.</color>");
+
             yield return new WaitForSeconds(pause);
         }
     }
@@ -148,9 +166,15 @@ public class BossMovement : MonoBehaviour
 
         while (Vector3.Distance(logicalPosition, centerPosition) > 0.05f)
         {
-            if (health != null && health.IsDead) yield break;
+            if (health != null && health.IsDead)
+            {
+                IsMoving = false; // <-- TAMBAHAN BARU
+                yield break;
+            }
 
-            // Panggil fungsi getaran kamera berbasis jarak
+            // --- TAMBAHAN BARU ---
+            IsMoving = true;
+
             HandleMovementCameraShake();
 
             logicalPosition = Vector3.MoveTowards(
@@ -159,6 +183,9 @@ public class BossMovement : MonoBehaviour
             );
             yield return null;
         }
+
+        // --- TAMBAHAN BARU ---
+        IsMoving = false;
 
         logicalPosition = centerPosition;
         if (bossVisual != null) bossVisual.SetThrusterActive(false);
