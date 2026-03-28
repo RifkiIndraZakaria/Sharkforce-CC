@@ -12,11 +12,17 @@ public static class SaveSystem
 
     public static void SaveProgress(MapProgressData data)
     {
-        SaveData saveData = new SaveData(data);
-        string json = JsonUtility.ToJson(saveData, true);
-
-        File.WriteAllText(SavePath, json);
-        Debug.Log("Progress disimpan: " + SavePath);
+        try
+        {
+            SaveData saveData = new SaveData(data);
+            string json = JsonUtility.ToJson(saveData, true);
+            File.WriteAllText(SavePath, json);
+            Debug.Log("Progress disimpan: " + SavePath);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[SaveSystem] Gagal menyimpan progress: {e.Message}");
+        }
     }
 
     // ==============================
@@ -31,32 +37,50 @@ public static class SaveSystem
             return;
         }
 
-        string json = File.ReadAllText(SavePath);
-        SaveData saveData = JsonUtility.FromJson<SaveData>(json);
-
-        if (saveData == null) return;
-
-        // Terapkan data yang disimpan ke ScriptableObject
-        foreach (var saved in saveData.levelProgresses)
+        try
         {
-            var p = data.GetProgress(saved.levelName);
-            if (p == null) continue;
+            string json = File.ReadAllText(SavePath);
+            SaveData saveData = JsonUtility.FromJson<SaveData>(json);
 
-            p.isUnlocked = saved.isUnlocked;
-            p.isCompleted = saved.isCompleted;
-            p.bestScore = saved.bestScore;
+            if (saveData == null)
+            {
+                Debug.LogWarning("[SaveSystem] File save rusak atau format tidak valid.");
+                return;
+            }
+
+            // Terapkan data yang disimpan ke ScriptableObject
+            foreach (var saved in saveData.levelProgresses)
+            {
+                var p = data.GetProgress(saved.levelName);
+                if (p == null) continue;
+
+                p.isUnlocked = saved.isUnlocked;
+                p.isCompleted = saved.isCompleted;
+                p.bestScore = saved.bestScore;
+            }
+
+            data.totalTrashCollected = saveData.totalTrashCollected;
+            data.totalCoin = saveData.totalCoin;
+            Debug.Log("Progress dimuat");
         }
-
-        data.totalTrashCollected = saveData.totalTrashCollected;
-        data.totalCoin = saveData.totalCoin;
-        Debug.Log("Progress dimuat");
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[SaveSystem] Gagal memuat progress: {e.Message}");
+        }
     }
 
     public static void DeleteSave()
     {
-        if (File.Exists(SavePath))
-            File.Delete(SavePath);
-        Debug.Log("Save dihapus");
+        try
+        {
+            if (File.Exists(SavePath))
+                File.Delete(SavePath);
+            Debug.Log("Save dihapus");
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[SaveSystem] Gagal menghapus save: {e.Message}");
+        }
     }
 }
 

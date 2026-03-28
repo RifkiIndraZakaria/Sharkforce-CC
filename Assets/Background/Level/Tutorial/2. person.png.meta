@@ -145,10 +145,10 @@ TextureImporter:
       name: 2. person_0
       rect:
         serializedVersion: 2
-        x: 658
-        y: 619
-        width: 274
-        height: 363
+        x: 693
+        y: 589
+        width: 290
+        height: 391
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -167,10 +167,10 @@ TextureImporter:
       name: 2. person_1
       rect:
         serializedVersion: 2
-        x: 1052
-        y: 624
-        width: 172
-        height: 345
+        x: 1008
+        y: 590
+        width: 178
+        height: 379
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

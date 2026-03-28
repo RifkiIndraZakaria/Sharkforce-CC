@@ -1795,7 +1795,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1830455035
-  m_SortingLayer: 2
+  m_SortingLayer: 5
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 6266176060360064, guid: 30c06b4adf4e38a468cc93741e207297, type: 3}
@@ -2489,7 +2489,7 @@ GameObject:
   - component: {fileID: 394938027}
   m_Layer: 8
   m_Name: RightWall
-  m_TagString: Untagged
+  m_TagString: Border
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3197,7 +3197,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1830455035
-  m_SortingLayer: 2
+  m_SortingLayer: 5
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 5871263924480545997, guid: ac87a57a5e6f854499075b7d19c1b8b3, type: 3}
@@ -4733,7 +4733,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1830455035
-  m_SortingLayer: 2
+  m_SortingLayer: 5
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -3966044189379602213, guid: d8fd5f86ef0e9bf4d8c0e37bef4fd988, type: 3}
@@ -5552,7 +5552,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1830455035
-  m_SortingLayer: 2
+  m_SortingLayer: 5
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_RenderMode: 0
@@ -11411,7 +11411,7 @@ GameObject:
   - component: {fileID: 872142358}
   m_Layer: 8
   m_Name: LeftWall
-  m_TagString: Untagged
+  m_TagString: Border
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -11955,7 +11955,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameTimer
   timerText: {fileID: 1945250410}
   colorNormal: {r: 1, g: 1, b: 1, a: 1}
-  colorLow: {r: 1, g: 0.3, b: 0.3, a: 1}
 --- !u!1 &946624827
 GameObject:
   m_ObjectHideFlags: 0
@@ -11966,7 +11965,9 @@ GameObject:
   m_Component:
   - component: {fileID: 946624828}
   - component: {fileID: 946624830}
+  - component: {fileID: 946624832}
   - component: {fileID: 946624829}
+  - component: {fileID: 946624831}
   m_Layer: 5
   m_Name: Panel
   m_TagString: Untagged
@@ -11991,7 +11992,6 @@ RectTransform:
   - {fileID: 655222399}
   - {fileID: 500661455}
   - {fileID: 695144590}
-  - {fileID: 1634431332}
   m_Father: {fileID: 1889171022}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -12037,6 +12037,45 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 946624827}
   m_CullTransparentMesh: 1
+--- !u!114 &946624831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946624827}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 686d7ed248ad40b48adebe9ccace41f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialUI
+  mainCanvasGroup: {fileID: 946624832}
+  mainPanel: {fileID: 946624828}
+  guideImage: {fileID: 1338109226}
+  guideNameText: {fileID: 655222397}
+  tutorialText: {fileID: 500661453}
+  confirmButton: {fileID: 695144593}
+  confirmButtonText: {fileID: 247251728}
+  objectiveCanvasGroup: {fileID: 1634431335}
+  objectivePanel: {fileID: 1634431331}
+  objectiveContainer: {fileID: 406837926}
+  objectiveEntryPrefab: {fileID: 7359662093963252734, guid: f8b00fa66e447c145aea71311b7495f7, type: 3}
+  objectiveCompleteEffect: {fileID: 1972383091}
+  fadeDuration: 0.3
+  slideDuration: 0.5
+  slideOffset: 150
+--- !u!225 &946624832
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946624827}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &972090603
 GameObject:
   m_ObjectHideFlags: 0
@@ -13448,7 +13487,7 @@ LineRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -942126263
-  m_SortingLayer: 4
+  m_SortingLayer: 6
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Positions:
@@ -13965,7 +14004,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1830455035
-  m_SortingLayer: 2
+  m_SortingLayer: 5
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 936449175292713077, guid: 15c48dbff67c1254a97aa747eba6db34, type: 3}
@@ -14819,7 +14858,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1830455035
-  m_SortingLayer: 2
+  m_SortingLayer: 5
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -3379463121690889879, guid: 9dae90b9db76bdc47898da094d2fb689, type: 3}
@@ -14949,7 +14988,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -5596244983165256362, guid: 7efc20aae59ac824ebdff07a93106dfa, type: 3}
+  m_Sprite: {fileID: 1913146130073891505, guid: ecdf6c3392b574a41897c3c44805b3e8, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -14983,8 +15022,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -761, y: -430}
-  m_SizeDelta: {x: -1357.326, y: -212.223}
+  m_AnchoredPosition: {x: -773, y: -628}
+  m_SizeDelta: {x: -1205.344, y: -113.016}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1343287786
 GameObject:
@@ -17483,14 +17522,14 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1634431331}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1972383092}
   - {fileID: 406837926}
-  m_Father: {fileID: 946624828}
+  m_Father: {fileID: 1889171022}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -17510,7 +17549,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -17543,10 +17582,10 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1634431331}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 1
 --- !u!1 &1646092053
 GameObject:
   m_ObjectHideFlags: 0
@@ -18842,8 +18881,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1889171022}
-  - component: {fileID: 1889171023}
-  - component: {fileID: 1889171021}
   m_Layer: 5
   m_Name: TutorialUI
   m_TagString: Untagged
@@ -18851,33 +18888,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1889171021
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1889171020}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 686d7ed248ad40b48adebe9ccace41f5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TutorialUI
-  mainCanvasGroup: {fileID: 1889171023}
-  mainPanel: {fileID: 946624828}
-  guideImage: {fileID: 1338109226}
-  guideNameText: {fileID: 655222397}
-  tutorialText: {fileID: 500661453}
-  confirmButton: {fileID: 695144593}
-  confirmButtonText: {fileID: 247251728}
-  objectiveCanvasGroup: {fileID: 1634431335}
-  objectivePanel: {fileID: 1634431331}
-  objectiveContainer: {fileID: 406837926}
-  objectiveEntryPrefab: {fileID: 7359662093963252734, guid: f8b00fa66e447c145aea71311b7495f7, type: 3}
-  objectiveCompleteEffect: {fileID: 1972383091}
-  fadeDuration: 0.3
-  slideDuration: 0.5
-  slideOffset: 150
 --- !u!224 &1889171022
 RectTransform:
   m_ObjectHideFlags: 0
@@ -18891,6 +18901,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 946624828}
+  - {fileID: 1634431332}
   m_Father: {fileID: 430283313}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -18898,18 +18909,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!225 &1889171023
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1889171020}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!1 &1916431245
 GameObject:
   m_ObjectHideFlags: 0
@@ -19314,9 +19313,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialManager
   tutorialData: {fileID: 11400000, guid: 26c0803640b200a4386d772a69693391, type: 2}
-  tutorialUI: {fileID: 1889171021}
+  tutorialUI: {fileID: 946624831}
   stepOverride: {fileID: 1949002873}
-  thisTutorialLevel: {fileID: 0}
+  showResultOnComplete: 1
 --- !u!4 &1949002872
 Transform:
   m_ObjectHideFlags: 0
@@ -20309,7 +20308,6 @@ MonoBehaviour:
   maxHealth: 100
   currentHealth: 0
   drainPerSecond: 5
-  waterPressure: {fileID: 0}
   dashHealthCost: 8
   lowHealthPercent: 0.3
   playerLight: {fileID: 1806935200}

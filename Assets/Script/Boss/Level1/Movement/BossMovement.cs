@@ -192,4 +192,11 @@ public class BossMovement : MonoBehaviour
             shakeTimer = shakeInterval;
         }
     }
+
+    // --- FUNGSI BARU UNTUK MENGECEK ARAH HADAP ---
+    public bool IsFacingRight()
+    {
+        // Karena di kodemu skala X menjadi -1 saat bergerak ke kanan
+        return transform.localScale.x < 0f;
+    }
 }

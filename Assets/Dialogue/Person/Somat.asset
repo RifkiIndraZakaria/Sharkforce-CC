@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06f3822c5dcc66e4390517d98470ae9b, type: 3}
+  m_Name: Somat
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterData
+  characterName: Somat - KartiRes
+  nameColor: {r: 0.47668213, g: 0.9811321, b: 0.5529032, a: 1}
+  voiceSound: {fileID: 8300000, guid: 6a5c98240b871f74fbd36277a6401bec, type: 3}
+  expressions:
+  - {fileID: 3886590250248498481, guid: 405783c25dca9264d913cd9ffb91aac3, type: 3}
+  - {fileID: -3078215613067769983, guid: 8d17ca2b9d1e8134d93fabf46078c773, type: 3}
+  idleExpressionIndex: 0
+  talkingExpressionIndex: 1

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueScene
   locationName: Lab-Front
   background: {fileID: -6823732716098401784, guid: c50aabcb151fa714b8cca1b6b7a7396f, type: 3}
+  useTransparentBackground: 0
   leftCharacters:
   - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
   rightCharacters:
@@ -24,34 +25,50 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Saya sudah siapkan beberapa alat sampling portabel, drone kecil, dan kit
       analisis cepat untuk kita analisis di lokasi.
-    expressionIndex: 7
+    expressionIndex: 3
     speakerSide: 0
     autoDelay: 8
     leftCharacterIndex: 0
     rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Bagus. Kita disana bisa mulai dari observasi dulu, jangan terlalu invasif
       dengan penduduk disana.
-    expressionIndex: 3
+    expressionIndex: 4
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 0
     rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Ngomong-ngomong Profesor, apakah menurut Anda ini dari limbah industri?
-    expressionIndex: 3
+    expressionIndex: 4
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
     rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Kamu terlalu cepat untuk menyimpulkan. Banyak faktor bisa terjadi dari
       banyak hal misal aliran sungai, aktivitas kapal, atau kebocoran.
-    expressionIndex: 3
+    expressionIndex: 1
     speakerSide: 1
     autoDelay: 8
     leftCharacterIndex: 0
     rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: "Atau\u2026 kombinasi semuanya?"
     expressionIndex: 1
@@ -59,6 +76,10 @@ MonoBehaviour:
     autoDelay: 5
     leftCharacterIndex: 0
     rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Itu mungkin bisa terjadi, jadi kita lihat dulu nanti kondisinya.
     expressionIndex: 1
@@ -66,6 +87,10 @@ MonoBehaviour:
     autoDelay: 12
     leftCharacterIndex: 0
     rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
   transitionText: 'Lab [Front]'
   subTransitionText: 6.00 AM
   nextSceneName: 

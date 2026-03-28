@@ -16,13 +16,11 @@ MonoBehaviour:
   nameColor: {r: 0.9811321, g: 0.5970096, b: 0.94634783, a: 1}
   voiceSound: {fileID: 8300000, guid: 6a5c98240b871f74fbd36277a6401bec, type: 3}
   expressions:
-  - {fileID: 7999782574604623159, guid: f406cfeda208c164ba41c45b31936f36, type: 3}
-  - {fileID: -2918787951569850284, guid: 3fbd86bdb8993fe41b4680e0c445bb30, type: 3}
-  - {fileID: 5166173541740266791, guid: a738ddbcaa7f263458841e585ae8c2cd, type: 3}
-  - {fileID: -1861875846329054236, guid: dc090d3028f720e41bd67938ca0506f7, type: 3}
-  - {fileID: -4141602805614448979, guid: 3fbcce80bccfd2648bf737310db33765, type: 3}
-  - {fileID: 9192036778739248786, guid: 33307d68117e3824a8bf77da76f16107, type: 3}
-  - {fileID: 4046552128127388637, guid: fac3f5f6baef1824486736b0d4850235, type: 3}
-  - {fileID: -5596244983165256362, guid: 7efc20aae59ac824ebdff07a93106dfa, type: 3}
-  idleExpressionIndex: 2
+  - {fileID: 3886590250248498481, guid: b3b819212e7a7f34dac49758de3c2991, type: 3}
+  - {fileID: 1760116275136316724, guid: 2e73991c0c1051a4b9c9e8dfc7457e8d, type: 3}
+  - {fileID: 5026842397715749858, guid: 626ae3fab7019cd428d6546474bc49b8, type: 3}
+  - {fileID: -2642942925678462834, guid: c9631645cecca5549941efe60e9da1f7, type: 3}
+  - {fileID: -7934823010035553740, guid: 829f7ea0593ca604bb76d076a4a3077d, type: 3}
+  - {fileID: 1913146130073891505, guid: ecdf6c3392b574a41897c3c44805b3e8, type: 3}
+  idleExpressionIndex: 0
   talkingExpressionIndex: 1

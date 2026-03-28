@@ -13,8 +13,6 @@ public class TutorialManager : MonoBehaviour
 
     [SerializeField] private bool showResultOnComplete = true;
 
-    [SerializeField] private LevelData thisTutorialLevel;
-
     public bool IsTutorialActive => isTutorialActive;
 
     private int currentStepIndex = 0;
@@ -29,7 +27,6 @@ public class TutorialManager : MonoBehaviour
     private TutorialStep CurrentStep =>
         tutorialData.steps[currentStepIndex];
 
-    // Shortcut ke objectives step saat ini
     private ObjectiveData[] CurrentObjectives =>
         CurrentStep.objectives;
 
@@ -37,14 +34,14 @@ public class TutorialManager : MonoBehaviour
 
     private void Start()
     {
-        if (thisTutorialLevel != null)
-            GameManager.Instance?.SetCurrentLevel(thisTutorialLevel);
- 
-
         playerMovement = FindAnyObjectByType<PlayerFollowMouse>();
         playerHealth = FindAnyObjectByType<PlayerHealth>();
         StartTutorial();
     }
+
+    // ==============================
+    // Start
+    // ==============================
 
     public void StartTutorial()
     {
@@ -55,6 +52,10 @@ public class TutorialManager : MonoBehaviour
         currentStepIndex = 0;
         ShowStep(currentStepIndex);
     }
+
+    // ==============================
+    // Show Step
+    // ==============================
 
     private void ShowStep(int index)
     {
@@ -81,35 +82,34 @@ public class TutorialManager : MonoBehaviour
         if (playerMovement != null)
             playerStartPosition = playerMovement.transform.position;
 
-        // Kalau waitForInput = false dan ada objectives
-        // langsung tampilkan objective tanpa pause game
+        // Step dengan waitForInput = false dan ada objective
         if (!step.waitForInput && step.objectives != null
             && step.objectives.Length > 0)
         {
-            // Tidak pause game
             Time.timeScale = 1f;
             isTutorialActive = true;
             isWaitingObjective = true;
 
-            // Aktifkan objects dari StepOverride
             var over = stepOverride?.GetOverride(step);
             if (over != null && over.objectsToActivate != null)
                 foreach (var obj in over.objectsToActivate)
                     if (obj != null) obj.SetActive(true);
 
-            // Langsung tampilkan objective panel
             tutorialUI.ShowObjectivesOnly(step.objectives);
             return;
         }
 
-        // Normal — pause game dan tampilkan panel lengkap
+        // Normal — pause dan tampilkan panel teks
         Time.timeScale = 0f;
         tutorialUI.ShowStep(step);
     }
 
+    // ==============================
+    // Confirm
+    // ==============================
+
     public void OnPlayerConfirm()
     {
-        // Guard — pastikan tutorial masih aktif dan index valid
         if (!isTutorialActive) return;
         if (tutorialData == null) return;
         if (currentStepIndex >= tutorialData.steps.Length) return;
@@ -124,11 +124,9 @@ public class TutorialManager : MonoBehaviour
         {
             if (step.triggerBossOnComplete)
             {
-                // isTutorialActive = false; // <-- HAPUS BARIS INI
                 Time.timeScale = 1f;
                 playerHealth?.SetInvincible(false);
                 tutorialUI.HidePanel();
-
                 StartCoroutine(TriggerBossWithDelay());
                 return;
             }
@@ -151,32 +149,31 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
+    // ==============================
+    // Boss trigger
+    // ==============================
+
     private IEnumerator TriggerBossWithDelay()
     {
-        Debug.Log("TriggerBossWithDelay dimulai");
         yield return new WaitForSecondsRealtime(0.5f);
 
         if (BossCinematic.Instance != null)
-        {
-            Debug.Log("Memanggil BossCinematic.PlayIntro()");
-            // Gunakan 'yield return' agar sistem menunggu intro selesai!
             yield return StartCoroutine(BossCinematic.Instance.PlayIntro());
-        }
         else
-        {
             BossManager.Instance?.StartBattle();
-        }
 
-        // BARU DI SINI KITA LANJUTKAN KE STEP OBJECTIVE
         NextStep();
     }
+
+    // ==============================
+    // Update — cek objective Move
+    // ==============================
 
     private void Update()
     {
         if (!isWaitingObjective || isCompleting) return;
         if (CurrentObjectives == null) return;
 
-        // Cek objective Move setiap frame
         foreach (var obj in CurrentObjectives)
         {
             if (obj.IsCompleted) continue;
@@ -196,7 +193,7 @@ public class TutorialManager : MonoBehaviour
     }
 
     // ==============================
-    // Report methods — dipanggil dari script lain
+    // Report methods
     // ==============================
 
     public void ReportDash()
@@ -223,6 +220,12 @@ public class TutorialManager : MonoBehaviour
         ReportObjective(TutorialObjectiveType.EnterWater, "");
     }
 
+    public void ReportCustomObjective(string objectiveId)
+    {
+        if (!isWaitingObjective) return;
+        ReportObjective(TutorialObjectiveType.Custom, objectiveId);
+    }
+
     private void ReportObjective(TutorialObjectiveType type, string tag)
     {
         if (CurrentObjectives == null) return;
@@ -235,15 +238,13 @@ public class TutorialManager : MonoBehaviour
                 obj.targetTag != tag) continue;
 
             IncrementObjective(obj);
-            break; // satu laporan = satu objective
+            break;
         }
     }
 
     private void IncrementObjective(ObjectiveData obj)
     {
         obj.currentCount++;
-
-        // Update UI untuk objective ini saja
         tutorialUI.UpdateObjectiveProgress(obj);
 
         if (obj.IsCompleted)
@@ -258,12 +259,16 @@ public class TutorialManager : MonoBehaviour
         if (CurrentObjectives == null || CurrentObjectives.Length == 0) return;
 
         bool allDone = CurrentStep.requireAllObjectives
-            ? CurrentObjectives.All(o => o.IsCompleted)   // semua harus selesai
-            : CurrentObjectives.Any(o => o.IsCompleted);  // cukup satu
+            ? CurrentObjectives.All(o => o.IsCompleted)
+            : CurrentObjectives.Any(o => o.IsCompleted);
 
         if (allDone)
             StartCoroutine(CompleteStep());
     }
+
+    // ==============================
+    // Complete Step
+    // ==============================
 
     private IEnumerator CompleteStep()
     {
@@ -277,24 +282,23 @@ public class TutorialManager : MonoBehaviour
             GameManager.Instance?.CompleteObjective(
                 CurrentStep.objectiveScoreReward);
 
-        yield return new WaitForSecondsRealtime(
-            CurrentStep.completionDelay);
+        yield return new WaitForSecondsRealtime(CurrentStep.completionDelay);
 
-        // Cek boss step dulu
+        // ── Cek boss step ──
         bool isBossStep = CurrentObjectives != null &&
-                          CurrentObjectives.Any(o =>
-                              o.targetTag == "BossDefeated");
+                          CurrentObjectives.Any(o => o.targetTag == "BossDefeated");
         if (isBossStep)
         {
+            yield return StartCoroutine(PlayCutsceneIfAny(CurrentStep));
+            yield return StartCoroutine(PlayDialogueIfAny(CurrentStep));
             tutorialUI.HidePanel();
             isCompleting = false;
             yield break;
         }
 
+        // ── Step dengan triggerBossOnComplete ──
         if (CurrentStep.triggerBossOnComplete)
         {
-            Debug.Log("CompleteStep — triggerBossOnComplete!");
-            // isTutorialActive = false; // <-- HAPUS BARIS INI
             Time.timeScale = 1f;
             playerHealth?.SetInvincible(false);
             tutorialUI.HidePanel();
@@ -306,29 +310,108 @@ public class TutorialManager : MonoBehaviour
             else
                 BossManager.Instance?.StartBattle();
 
-            // LANJUTKAN KE STEP OBJECTIVE SETELAH BOSS MUNCUL
             NextStep();
             yield break;
         }
 
-        bool isLastStep = currentStepIndex >=
-                          tutorialData.steps.Length - 1;
+        // ── CUTSCENE setelah step selesai ──────────────────────────
+        // Diputar sebelum dialog dan sebelum panel baru muncul.
+        yield return StartCoroutine(PlayCutsceneIfAny(CurrentStep));
+
+        // ── DIALOG setelah cutscene ────────────────────────────────
+        yield return StartCoroutine(PlayDialogueIfAny(CurrentStep));
+
+        // ── Putuskan apakah perlu HidePanel ──
+        bool isLastStep = currentStepIndex >= tutorialData.steps.Length - 1;
 
         if (!isLastStep)
         {
-            tutorialUI.HidePanel();
-            yield return new WaitForSecondsRealtime(
-                CurrentStep.delayBeforeNextStep);
+            TutorialStep nextStep = tutorialData.steps[currentStepIndex + 1];
+            bool nextNeedsPanel = nextStep.waitForInput ||
+                                  nextStep.objectives == null ||
+                                  nextStep.objectives.Length == 0;
+
+            if (nextNeedsPanel)
+            {
+                tutorialUI.HidePanel();
+                yield return new WaitForSecondsRealtime(
+                    CurrentStep.delayBeforeNextStep);
+            }
+            else
+            {
+                yield return new WaitForSecondsRealtime(
+                    CurrentStep.delayBeforeNextStep);
+            }
         }
 
         NextStep();
     }
+
+    // ==============================
+    // Helper — Cutscene & Dialog
+    // ==============================
+
+    /// <summary>
+    /// Putar cutscene dari step jika ada.
+    /// Jika CutscenePlayer tidak ada di scene, warning dan skip.
+    /// </summary>
+    private IEnumerator PlayCutsceneIfAny(TutorialStep step)
+    {
+        if (step.cutsceneClip == null) yield break;
+
+        if (CutscenePlayer.Instance == null)
+        {
+            Debug.LogWarning("[TutorialManager] cutsceneClip diisi tapi " +
+                             "CutscenePlayer tidak ada di scene! " +
+                             "Tambahkan GameObject CutscenePlayer ke scene.");
+            yield break;
+        }
+
+        // Sembunyikan UI tutorial selama cutscene berjalan
+        tutorialUI.HidePanel();
+
+        yield return StartCoroutine(
+            CutscenePlayer.Instance.PlayCutscene(step.cutsceneClip));
+    }
+
+    /// <summary>
+    /// Putar dialog dari step jika ada.
+    /// Coroutine selesai saat dialog selesai.
+    /// </summary>
+    private IEnumerator PlayDialogueIfAny(TutorialStep step)
+    {
+        if (step.completionDialogue == null) yield break;
+
+        if (DialogueManager.Instance == null)
+        {
+            Debug.LogWarning("[TutorialManager] completionDialogue diisi tapi " +
+                             "DialogueManager tidak ada di scene!");
+            yield break;
+        }
+
+        // Pastikan game tidak pause saat dialog
+        Time.timeScale = 1f;
+
+        DialogueManager.Instance.StartDialogue(step.completionDialogue);
+
+        yield return new WaitUntil(() =>
+            DialogueManager.Instance != null &&
+            !DialogueManager.Instance.IsDialogueActive);
+    }
+
+    // ==============================
+    // Navigation
+    // ==============================
 
     private void NextStep()
     {
         currentStepIndex++;
         ShowStep(currentStepIndex);
     }
+
+    // ==============================
+    // Tutorial selesai
+    // ==============================
 
     private void CompleteTutorial()
     {
@@ -337,17 +420,11 @@ public class TutorialManager : MonoBehaviour
         playerHealth?.SetInvincible(false);
         tutorialUI.HidePanel();
 
-        // Cek sakelarnya di sini
         if (showResultOnComplete)
-        {
             StartCoroutine(ShowResultSequence());
-        }
         else
-        {
-            // Jika false, script diam saja dan membiarkan BossCinematic 
-            // atau GameManager yang memunculkan layar Result.
-            Debug.Log("Semua objective selesai. Menunggu aksi dari BossCinematic/Sistem Lain.");
-        }
+            Debug.Log("Semua step selesai. " +
+                      "Menunggu aksi dari BossCinematic/Sistem Lain.");
     }
 
     private IEnumerator ShowResultSequence()
@@ -366,7 +443,10 @@ public class TutorialManager : MonoBehaviour
         });
     }
 
-    // Method baru — mulai objective langsung tanpa pause game
+    // ==============================
+    // Util publik
+    // ==============================
+
     public void StartObjectiveDirectly()
     {
         if (currentStepIndex >= tutorialData.steps.Length) return;
@@ -374,26 +454,16 @@ public class TutorialManager : MonoBehaviour
         TutorialStep step = CurrentStep;
         bool hasObjectives = step.objectives != null &&
                              step.objectives.Length > 0;
-
         if (!hasObjectives) return;
 
         isWaitingObjective = true;
-        Time.timeScale = 1f; // pastikan game tidak pause
+        Time.timeScale = 1f;
 
-        // Aktifkan objects dari StepOverride kalau ada
         var over = stepOverride?.GetOverride(step);
         if (over != null && over.objectsToActivate != null)
             foreach (var obj in over.objectsToActivate)
                 if (obj != null) obj.SetActive(true);
 
-        // Tampilkan objective panel
         tutorialUI.ShowObjectives(step.objectives);
     }
-
-    public void ReportCustomObjective(string objectiveId)
-    {
-        if (!isWaitingObjective) return;
-        ReportObjective(TutorialObjectiveType.Custom, objectiveId);
-    }
-
 }

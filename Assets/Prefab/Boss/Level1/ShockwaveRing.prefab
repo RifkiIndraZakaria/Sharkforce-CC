@@ -141,4 +141,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4d5f4287890fde4590a6e549f94ba29, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShockwaveDamage
-  damage: 500
+  damage: 5
+  stunDuration: 3

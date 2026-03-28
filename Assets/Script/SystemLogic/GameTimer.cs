@@ -8,8 +8,6 @@ public class GameTimer : MonoBehaviour
 
     [Header("Tampilan")]
     [SerializeField] private Color colorNormal = Color.white;
-    [SerializeField] private Color colorLow = new Color(1f, 0.3f, 0.3f);
-    //[SerializeField] private float lowTimeThreshold = 30f; // detik
 
     private void Update()
     {

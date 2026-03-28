@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueScene
   locationName: Beach
   background: {fileID: 5589255697952308480, guid: 02ac0c93f4388d444af7377614e8671c, type: 3}
+  useTransparentBackground: 0
   leftCharacters:
   - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
   rightCharacters:
@@ -35,7 +36,7 @@ MonoBehaviour:
     clueSound: {fileID: 8300000, guid: 186d29ae00879ca40b06809dc10908f0, type: 3}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Bagus, Perhatikan juga kecepatan arah arusnya.
-    expressionIndex: 3
+    expressionIndex: 1
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 0
@@ -47,7 +48,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: "Profesor\u2026 setelah saya uji menggunakan peralatan yang kita bawa kandungan
       kimianya tidak stabil. Ada campuran limbah organik dan sintetis."
-    expressionIndex: 7
+    expressionIndex: 1
     speakerSide: 0
     autoDelay: 8
     leftCharacterIndex: 0
@@ -59,7 +60,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Ternyata ada kemungkinan sumbernya campuran bukan satu jenis pembuangan
       saja.
-    expressionIndex: 1
+    expressionIndex: 3
     speakerSide: 1
     autoDelay: 8
     leftCharacterIndex: 0
@@ -81,7 +82,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Jika dibiarkan begini, pembersihan manual akan sangat mustahil.
-    expressionIndex: 2
+    expressionIndex: 4
     speakerSide: 0
     autoDelay: 8
     leftCharacterIndex: 0
@@ -103,7 +104,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Baik Prof
-    expressionIndex: 3
+    expressionIndex: 5
     speakerSide: 0
     autoDelay: 12
     leftCharacterIndex: 0

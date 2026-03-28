@@ -221,8 +221,9 @@ public class ResultUI : MonoBehaviour
 
         if (currentConfig == null) return;
 
-        // Catat level selesai sebelum pindah scene
-        GameManager.Instance?.CompleteCurrentLevel();
+        // CompleteCurrentLevel() TIDAK dipanggil di sini karena sudah
+        // dipanggil sebelum Show() (dari TutorialManager/BossCinematic).
+        // Memanggil dua kali menyebabkan skor & trash terakumulasi ganda.
 
         if (!string.IsNullOrEmpty(currentConfig.nextSceneName))
             Transition.Instance?.TransitionToScene(

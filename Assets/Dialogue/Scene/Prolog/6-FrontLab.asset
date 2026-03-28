@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueScene
   locationName: Lab-Front
   background: {fileID: -6823732716098401784, guid: c50aabcb151fa714b8cca1b6b7a7396f, type: 3}
+  useTransparentBackground: 0
   leftCharacters:
   - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
   rightCharacters:
@@ -35,7 +36,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: "Kita belum tahu seberapa efektifnya\u2026 tapi ini langkah yang masuk
       akal untuk dicoba."
-    expressionIndex: 1
+    expressionIndex: 2
     speakerSide: 0
     autoDelay: 8
     leftCharacterIndex: 0
@@ -46,7 +47,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: "Yah setidaknya\u2026 lebih baik daripada diam saja kan."
-    expressionIndex: 3
+    expressionIndex: 1
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 0

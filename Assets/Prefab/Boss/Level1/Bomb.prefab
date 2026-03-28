@@ -107,7 +107,7 @@ MonoBehaviour:
   bombSprite: {fileID: 7294519776399494300}
   explosionRadiusPrefab: {fileID: 7954070705421533200, guid: 8f9a7f4da231c264ebe5b2a092f25c75, type: 3}
   explosionEffectPrefab: {fileID: 2329201570695638163, guid: bcd0888950da4db41b5bf1951d09f540, type: 3}
-  damage: 5000
+  damage: 50
   explosionRadius: 6
   fallSpeed: 3
   warningDuration: 1.2

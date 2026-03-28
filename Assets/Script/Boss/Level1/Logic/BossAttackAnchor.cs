@@ -4,6 +4,10 @@ using UnityEngine;
 
 public class BossAttackAnchor : MonoBehaviour
 {
+    // ──────────────────────────────────────────
+    // Inspector — identik dengan BossAttackAnchor lama
+    // ──────────────────────────────────────────
+
     [Header("Setting")]
     [SerializeField] private GameObject warningLinePrefab;
     [SerializeField] private GameObject anchorPrefab;
@@ -26,21 +30,57 @@ public class BossAttackAnchor : MonoBehaviour
     [SerializeField] private float chainFlashDuration = 0.1f;
     [SerializeField] private GameObject chainDashHintPrefab;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip anchorImpactSound;
+    [SerializeField] private AudioClip chainHitSuccessSound;
+    [SerializeField] private AudioClip chainBrokenSound;
+
     [Header("Chain Interrupt Settings")]
     [SerializeField] private int maxHitsPerAttack = 3;
-    [SerializeField] private AudioClip chainHitSuccessSound; // Suara saat damage masuk
-    [SerializeField] private AudioClip chainBrokenSound;     // Suara saat rantai putus
+
+    // ──────────────────────────────────────────
+    // Inspector — BARU (pengaturan targeting)
+    // ──────────────────────────────────────────
+
+    [Header("Targeting (BARU)")]
+    [Tooltip("Drag Transform player di sini, atau isi lewat SetPlayer().")]
+    [SerializeField] private Transform playerTransform;
+
+    [Tooltip("Prediksi posisi player ke depan sebesar ini (detik).")]
+    [SerializeField] private float predictTime = 0.5f;
+
+    [Tooltip("Berapa unit dari posisi player jangkar bisa bergeser (agar tidak selalu tepat).")]
+    [SerializeField] private float targetRandomOffset = 0.8f;
+
+    [Tooltip("Batas kiri arena.")]
+    [SerializeField] private float arenaMinX = -6f;
+
+    [Tooltip("Batas kanan arena.")]
+    [SerializeField] private float arenaMaxX = 6f;
+
+    // ──────────────────────────────────────────
+    // Private state
+    // ──────────────────────────────────────────
+
     private int currentChainHits = 0;
-
-
     private float lastDashTime = 0f;
+    private bool chainActive = false;
+
     private BossHealth bossHealth;
     private BossVisual bossVisual;
-    private bool chainActive = false;
     private BossMovement bossMovement;
+    private Rigidbody2D playerRb;
 
     private List<GameObject> activeChainLinks = new List<GameObject>();
     private float chainSpriteHeight = 0f;
+
+    // Rotasi strategi serangan
+    private enum TargetStrategy { Direct, Predict, Flank }
+    private TargetStrategy nextStrategy = TargetStrategy.Direct;
+
+    // ──────────────────────────────────────────
+    // Unity Lifecycle
+    // ──────────────────────────────────────────
 
     private void Awake()
     {
@@ -51,20 +91,32 @@ public class BossAttackAnchor : MonoBehaviour
         if (anchorChainPrefab != null)
         {
             SpriteRenderer sr = anchorChainPrefab.GetComponent<SpriteRenderer>();
-            if (sr != null)
-                chainSpriteHeight = sr.bounds.size.y;
-            else
-                chainSpriteHeight = 0.5f;
+            chainSpriteHeight = sr != null ? sr.bounds.size.y : 0.5f;
         }
+    }
+
+    // ──────────────────────────────────────────
+    // Public API
+    // ──────────────────────────────────────────
+
+    /// <summary>Dipanggil dari BossManager.Start() seperti sebelumnya.</summary>
+    public void SetPlayer(Transform player)
+    {
+        playerTransform = player;
+        if (player != null)
+            playerRb = player.GetComponent<Rigidbody2D>();
     }
 
     public IEnumerator ExecuteAttack()
     {
         if (bossMovement != null) bossMovement.PausePatrol();
 
-        float targetX = Random.Range(-4f, 4f);
+        // ── BARU: Tentukan targetX berdasarkan strategi ──
+        float targetX = CalculateTargetX();
+
         Vector3 startPos = new Vector3(targetX, dropPoint.position.y, 0f);
 
+        // Warning line
         GameObject warning = null;
         if (warningLinePrefab != null)
             warning = Instantiate(warningLinePrefab, startPos, Quaternion.identity);
@@ -74,6 +126,7 @@ public class BossAttackAnchor : MonoBehaviour
 
         if (anchorPrefab == null) yield break;
 
+        // Spawn jangkar
         GameObject anchor = Instantiate(anchorPrefab, startPos, Quaternion.identity);
         Rigidbody2D anchorRb = anchor.GetComponent<Rigidbody2D>();
         if (anchorRb != null)
@@ -82,16 +135,16 @@ public class BossAttackAnchor : MonoBehaviour
             anchorRb.gravityScale = 0f;
         }
 
-        yield return StartCoroutine(MoveAnchor(anchor, startPos, new Vector3(targetX, stopDepth, 0f), dropSpeed));
+        yield return StartCoroutine(MoveAnchor(anchor, startPos,
+                      new Vector3(targetX, stopDepth, 0f), dropSpeed));
 
         CameraShake.Instance?.Shake(0.4f, 10f);
-        SoundManager.Instance?.PlaySFX(null);
+        SoundManager.Instance?.PlaySFX(anchorImpactSound);
 
-        // Reset hitungan setiap kali jangkar baru dijatuhkan
         currentChainHits = 0;
         chainActive = true;
 
-        // Spawn hint di atas chain
+        // Hint
         GameObject hint = null;
         if (chainDashHintPrefab != null)
             hint = Instantiate(chainDashHintPrefab,
@@ -104,10 +157,8 @@ public class BossAttackAnchor : MonoBehaviour
             elapsed += Time.deltaTime;
             DrawChain(dropPoint.position, anchor.transform.position);
 
-            // Hint mengikuti posisi chain
             if (hint != null)
-                hint.transform.position = anchor.transform.position
-                                          + Vector3.up * 1.5f;
+                hint.transform.position = anchor.transform.position + Vector3.up * 1.5f;
 
             yield return null;
         }
@@ -123,10 +174,136 @@ public class BossAttackAnchor : MonoBehaviour
         if (bossMovement != null) bossMovement.ResumePatrol();
     }
 
-    private IEnumerator MoveAnchor(GameObject anchor, Vector3 from, Vector3 to, float moveSpeed)
+    // ──────────────────────────────────────────
+    // Targeting Logic (BARU)
+    // ──────────────────────────────────────────
+
+    /// <summary>
+    /// Pilih targetX berdasarkan strategi yang sedang aktif,
+    /// lalu rotasi ke strategi berikutnya.
+    /// </summary>
+    private float CalculateTargetX()
+    {
+        float x;
+
+        switch (nextStrategy)
+        {
+            // ── 1. DIRECT: Langsung di atas player ──
+            case TargetStrategy.Direct:
+                x = playerTransform != null
+                    ? playerTransform.position.x
+                    : Random.Range(arenaMinX, arenaMaxX);
+                nextStrategy = TargetStrategy.Predict;
+                break;
+
+            // ── 2. PREDICT: Prediksi arah lari player ──
+            case TargetStrategy.Predict:
+                x = GetPredictedPlayerX();
+                nextStrategy = TargetStrategy.Flank;
+                break;
+
+            // ── 3. FLANK: Jatuh di SISI LAIN dari posisi player ──
+            //    Tujuan: memotong rute kabur player
+            case TargetStrategy.Flank:
+                x = GetFlankX();
+                nextStrategy = TargetStrategy.Direct;
+                break;
+
+            default:
+                x = Random.Range(arenaMinX, arenaMaxX);
+                break;
+        }
+
+        // Tambahkan sedikit offset acak agar tidak terlalu presisi
+        x += Random.Range(-targetRandomOffset, targetRandomOffset);
+
+        // Clamp dalam batas arena
+        return Mathf.Clamp(x, arenaMinX, arenaMaxX);
+    }
+
+    /// <summary>
+    /// Prediksi posisi X player setelah predictTime detik
+    /// berdasarkan velocity Rigidbody2D-nya.
+    /// </summary>
+    private float GetPredictedPlayerX()
+    {
+        if (playerTransform == null)
+            return Random.Range(arenaMinX, arenaMaxX);
+
+        float currentX = playerTransform.position.x;
+
+        if (playerRb != null)
+            return currentX + playerRb.linearVelocity.x * predictTime;
+
+        return currentX;
+    }
+
+    /// <summary>
+    /// Cari titik yang berlawanan dari sisi player terhadap tengah arena.
+    /// Jika player di kiri → jatuhkan di kanan, dan sebaliknya.
+    /// Ini memaksa player untuk melintas jangkar agar kabur.
+    /// </summary>
+    private float GetFlankX()
+    {
+        if (playerTransform == null)
+            return Random.Range(arenaMinX, arenaMaxX);
+
+        float arenaCenter = (arenaMinX + arenaMaxX) / 2f;
+        float playerX = playerTransform.position.x;
+
+        // Cari sisi yang berlawanan dengan posisi player
+        bool playerIsLeft = playerX < arenaCenter;
+
+        // Pilih acak di zona berlawanan
+        if (playerIsLeft)
+            return Random.Range(arenaCenter + 0.5f, arenaMaxX);
+        else
+            return Random.Range(arenaMinX, arenaCenter - 0.5f);
+    }
+
+    // ──────────────────────────────────────────
+    // Chain / Rantai — identik dengan versi lama
+    // ──────────────────────────────────────────
+
+    public bool OnChainDashed(Vector2 hitPosition)
+    {
+        if (!chainActive) return false;
+        if (Time.time - lastDashTime < dashCooldown) return false;
+        if (currentChainHits >= maxHitsPerAttack) return false;
+
+        lastDashTime = Time.time;
+        currentChainHits++;
+        bossHealth.TakeDamage(chainDashDamage);
+
+        if (currentChainHits >= maxHitsPerAttack)
+        {
+            chainActive = false;
+            bossVisual?.DestroyCrane();
+            CameraShake.Instance?.Shake(0.6f, 0.4f);
+            if (chainBrokenSound != null) SoundManager.Instance?.PlaySFX(chainBrokenSound);
+            return true;
+        }
+        else
+        {
+            CameraShake.Instance?.Shake(0.3f, 0.2f);
+            if (chainHitSuccessSound != null) SoundManager.Instance?.PlaySFX(chainHitSuccessSound);
+
+            GameObject closestLink = GetClosestChainLink(hitPosition);
+            if (closestLink != null)
+                StartCoroutine(FlashSingleChainRoutine(closestLink));
+
+            return true;
+        }
+    }
+
+    // ──────────────────────────────────────────
+    // Movement helpers — identik dengan versi lama
+    // ──────────────────────────────────────────
+
+    private IEnumerator MoveAnchor(GameObject anchor, Vector3 from, Vector3 to, float speed)
     {
         float distance = Vector3.Distance(from, to);
-        float duration = distance / moveSpeed;
+        float duration = distance / speed;
         float elapsed = 0f;
 
         while (elapsed < duration && anchor != null)
@@ -134,7 +311,6 @@ public class BossAttackAnchor : MonoBehaviour
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             anchor.transform.position = Vector3.Lerp(from, to, t);
-
             DrawChain(dropPoint.position, anchor.transform.position);
             yield return null;
         }
@@ -150,17 +326,13 @@ public class BossAttackAnchor : MonoBehaviour
 
         float distance = Vector3.Distance(startPoint, endPoint);
         Vector3 direction = (endPoint - startPoint).normalized;
-
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        float spriteRotationOffset = -90f;
+        const float spriteRotationOffset = -90f;
 
         int requiredLinks = Mathf.CeilToInt(distance / chainSpriteHeight);
 
         while (activeChainLinks.Count < requiredLinks)
-        {
-            GameObject newLink = Instantiate(anchorChainPrefab);
-            activeChainLinks.Add(newLink);
-        }
+            activeChainLinks.Add(Instantiate(anchorChainPrefab));
 
         for (int i = 0; i < activeChainLinks.Count; i++)
         {
@@ -170,11 +342,12 @@ public class BossAttackAnchor : MonoBehaviour
             {
                 activeChainLinks[i].SetActive(true);
                 float offsetDistance = (i * chainSpriteHeight) + (chainSpriteHeight / 2f);
-
                 if (offsetDistance > distance) offsetDistance = distance;
 
-                activeChainLinks[i].transform.position = startPoint + (direction * offsetDistance);
-                activeChainLinks[i].transform.rotation = Quaternion.Euler(0f, 0f, angle + spriteRotationOffset);
+                activeChainLinks[i].transform.position =
+                    startPoint + direction * offsetDistance;
+                activeChainLinks[i].transform.rotation =
+                    Quaternion.Euler(0f, 0f, angle + spriteRotationOffset);
             }
             else
             {
@@ -183,29 +356,29 @@ public class BossAttackAnchor : MonoBehaviour
         }
     }
 
-    private IEnumerator RetractAnchor(GameObject anchor, Transform targetTransform, float moveSpeed)
+    private IEnumerator RetractAnchor(GameObject anchor, Transform target, float speed)
     {
-        float anchorRotationOffset = -90f;
+        const float anchorRotationOffset = -90f;
 
-        while (anchor != null && targetTransform != null)
+        while (anchor != null && target != null)
         {
-            Vector3 targetPos = targetTransform.position;
+            Vector3 targetPos = target.position;
             Vector3 direction = (targetPos - anchor.transform.position).normalized;
 
             if (direction != Vector3.zero)
             {
                 float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-                anchor.transform.rotation = Quaternion.Euler(0f, 0f, angle + anchorRotationOffset);
+                anchor.transform.rotation =
+                    Quaternion.Euler(0f, 0f, angle + anchorRotationOffset);
             }
 
-            anchor.transform.position = Vector3.MoveTowards(anchor.transform.position, targetPos, moveSpeed * Time.deltaTime);
+            anchor.transform.position = Vector3.MoveTowards(
+                anchor.transform.position, targetPos, speed * Time.deltaTime);
 
-            DrawChain(targetTransform.position, anchor.transform.position);
+            DrawChain(target.position, anchor.transform.position);
 
             if (Vector3.Distance(anchor.transform.position, targetPos) < 0.1f)
-            {
                 break;
-            }
 
             yield return null;
         }
@@ -215,55 +388,9 @@ public class BossAttackAnchor : MonoBehaviour
     {
         foreach (var link in activeChainLinks)
             if (link != null) Destroy(link);
-
         activeChainLinks.Clear();
     }
 
-    // --- DIUBAH: Sekarang mengembalikan nilai bool ---
-    public bool OnChainDashed(Vector2 hitPosition)
-    {
-        // Tolak hit jika rantai tidak aktif, sedang cooldown, atau sudah melewati batas hit
-        if (!chainActive) return false;
-        if (Time.time - lastDashTime < dashCooldown) return false;
-        if (currentChainHits >= maxHitsPerAttack) return false;
-
-        // Catat waktu dan tambah hitungan
-        lastDashTime = Time.time;
-        currentChainHits++;
-
-        bossHealth.TakeDamage(chainDashDamage);
-
-        // --- CEK APAKAH INI HIT TERAKHIR (INTERUPSI) ---
-        if (currentChainHits >= maxHitsPerAttack)
-        {
-            // chainActive = false akan otomatis menghentikan loop di ExecuteAttack, 
-            // sehingga jangkar akan langsung ditarik naik.
-            chainActive = false;
-
-            bossVisual?.DestroyCrane(); // Crane baru hancur di hit terakhir
-            CameraShake.Instance?.Shake(0.6f, 0.4f);
-
-            if (chainBrokenSound != null) SoundManager.Instance?.PlaySFX(chainBrokenSound);
-
-            return true;
-        }
-        else
-        {
-            // Rantai kena hit tapi belum putus
-            CameraShake.Instance?.Shake(0.3f, 0.2f);
-            if (chainHitSuccessSound != null) SoundManager.Instance?.PlaySFX(chainHitSuccessSound);
-
-            GameObject closestLink = GetClosestChainLink(hitPosition);
-            if (closestLink != null)
-            {
-                StartCoroutine(FlashSingleChainRoutine(closestLink));
-            }
-
-            return true;
-        }
-    }
-
-    // --- FUNGSI BARU: Mencari rantai terdekat ---
     private GameObject GetClosestChainLink(Vector2 pos)
     {
         GameObject closest = null;
@@ -271,37 +398,28 @@ public class BossAttackAnchor : MonoBehaviour
 
         foreach (var link in activeChainLinks)
         {
-            if (link != null && link.activeSelf)
-            {
-                // Hitung jarak dari titik tabrakan ke setiap potongan rantai
-                float dist = Vector2.Distance(pos, (Vector2)link.transform.position);
-                if (dist < minDist)
-                {
-                    minDist = dist;
-                    closest = link;
-                }
-            }
+            if (link == null || !link.activeSelf) continue;
+            float dist = Vector2.Distance(pos, (Vector2)link.transform.position);
+            if (dist < minDist) { minDist = dist; closest = link; }
         }
+
         return closest;
     }
 
-    // --- DIUBAH: Coroutine ini sekarang hanya menerima SATU GameObject rantai ---
     private IEnumerator FlashSingleChainRoutine(GameObject link)
     {
         SpriteRenderer sr = link.GetComponent<SpriteRenderer>();
-        if (sr != null)
-        {
-            // Ubah warna ke flash
-            sr.color = chainFlashColor;
+        if (sr == null) yield break;
 
-            // Tunggu selama durasi flash
-            yield return new WaitForSeconds(chainFlashDuration);
+        sr.color = chainFlashColor;
+        yield return new WaitForSeconds(chainFlashDuration);
+        if (sr != null) sr.color = Color.white;
+    }
 
-            // Kembalikan warnanya ke putih (warna default) jika objek belum hancur
-            if (sr != null)
-            {
-                sr.color = Color.white;
-            }
-        }
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawLine(new Vector3(arenaMinX, 0f, 0f),
+                        new Vector3(arenaMaxX, 0f, 0f));
     }
 }

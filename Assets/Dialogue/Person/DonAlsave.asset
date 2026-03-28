@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06f3822c5dcc66e4390517d98470ae9b, type: 3}
+  m_Name: DonAlsave
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterData
+  characterName: DonAlsave
+  nameColor: {r: 1, g: 0.2688679, b: 0.2688679, a: 1}
+  voiceSound: {fileID: 8300000, guid: 6a5c98240b871f74fbd36277a6401bec, type: 3}
+  expressions:
+  - {fileID: 3886590250248498481, guid: ca273779e25a2e74d9132583e2ea3432, type: 3}
+  - {fileID: 7321837443856203244, guid: 3ba05ee5146bc214b94d52d6991815c8, type: 3}
+  - {fileID: 1138009821546635041, guid: 0cc355996acf0d74f924f1a913952bf0, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  idleExpressionIndex: 0
+  talkingExpressionIndex: 1

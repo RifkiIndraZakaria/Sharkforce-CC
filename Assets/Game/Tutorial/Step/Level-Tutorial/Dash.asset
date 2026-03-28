@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Dash
   m_EditorClassIdentifier: Assembly-CSharp::TutorialStep
   showGuide: 1
-  guideSprite: {fileID: -2918787951569850284, guid: 3fbd86bdb8993fe41b4680e0c445bb30, type: 3}
+  guideSprite: {fileID: 3886590250248498481, guid: b3b819212e7a7f34dac49758de3c2991, type: 3}
   guideName: Riska
   tutorialText: Klik Mouse Kanan untuk melakukan dash
   waitForInput: 1
@@ -26,6 +26,8 @@ MonoBehaviour:
     moveDistance: 0
     currentCount: 0
   requireAllObjectives: 1
+  completionDialogue: {fileID: 0}
+  triggerBossOnComplete: 0
   playerInvincible: 1
   objectiveScoreReward: 50
   completionDelay: 2

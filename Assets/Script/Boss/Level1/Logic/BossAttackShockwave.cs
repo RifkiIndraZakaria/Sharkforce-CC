@@ -6,6 +6,7 @@ public class BossAttackShockwave : MonoBehaviour
     [SerializeField] private GameObject shockwaveRingPrefab;
     [SerializeField] private BossCore bossCore;
     [SerializeField] private BossVisual bossVisual;
+    [SerializeField] private GlassShield glassShield;
     [SerializeField] private float chargeDuration = 1.5f;
     [SerializeField] private float expandSpeed = 5f;
 
@@ -51,6 +52,7 @@ public class BossAttackShockwave : MonoBehaviour
 
         isCharging = true;
         bossCore.SetVulnerable(true, phase);
+        glassShield?.SetShieldOpen(true);
 
         visualCoroutine = StartCoroutine(bossVisual.CoreCharging(chargeDuration));
 
@@ -83,6 +85,7 @@ public class BossAttackShockwave : MonoBehaviour
 
         WarningIndicatorManager.Instance?.HideWarning(warning);
         bossCore.SetVulnerable(false);
+        glassShield?.SetShieldOpen(false);
 
         if (isCharging)
             yield return StartCoroutine(ReleaseShockwave(phase));
@@ -94,6 +97,7 @@ public class BossAttackShockwave : MonoBehaviour
     public void InterruptAttack()
     {
         isCharging = false;
+        glassShield?.SetShieldOpen(false);
 
         // Hentikan coroutine visual secara paksa jika sedang berjalan
         if (visualCoroutine != null)

@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class BossManager : MonoBehaviour
@@ -14,7 +13,7 @@ public class BossManager : MonoBehaviour
     [SerializeField] private BossAttackRocket attackRocket;
     [SerializeField] private BossAttackShockwave attackShockwave;
     [SerializeField] private BossHealthBarUI bossUI;
-    [SerializeField] private BossCore bossCore; // tambahkan field ini
+    [SerializeField] private BossCore bossCore;
     [SerializeField] private BossCinematic bossCinematic;
     [SerializeField] private BossAttackBomb attackBomb;
 
@@ -22,22 +21,34 @@ public class BossManager : MonoBehaviour
     [SerializeField] private Transform playerTransform;
 
     [Header("Fase timing")]
-    [SerializeField] private float attackInterval = 3f;  // jeda antar serangan
+    [SerializeField] private float attackInterval = 3f;
     [SerializeField] private float phase2Interval = 2f;
     [SerializeField] private float phase3Interval = 1.5f;
 
-    [Header("Arena Bounds")]
-    [Tooltip("Batas kiri map agar bos boleh menyerang")]
-    [SerializeField] private float attackMinX = -8f;
-    [Tooltip("Batas kanan map agar bos boleh menyerang")]
-    [SerializeField] private float attackMaxX = 8f;
+    [Header("Attack Bounds (Menghadap Kanan)")]
+    [SerializeField] private float attackRightMinX = -8f;
+    [SerializeField] private float attackRightMaxX = 0f;
+
+    [Header("Attack Bounds (Menghadap Kiri)")]
+    [SerializeField] private float attackLeftMinX = 0f;
+    [SerializeField] private float attackLeftMaxX = 8f;
 
     private bool isBattleActive = false;
     private bool isAttacking = false;
-    private int lastAttackIndex = -1;
+
+    // ── FIX BUG 1: flag khusus untuk interrupt serangan yang sedang berjalan ──
+    // Berbeda dengan isBattleActive yang menghentikan loop,
+    // isAttackInterrupted menghentikan serangan yang SUDAH TERLANJUR JALAN.
+    private bool isAttackInterrupted = false;
+
+    private readonly BossAttackPlanner attackPlanner = new BossAttackPlanner();
     private Coroutine battleCoroutine;
+    private Coroutine currentAttackCoroutine;   // simpan referensi serangan aktif
     private Coroutine disruptCoroutine;
     private bool isDisrupting = false;
+
+    // Cache PlayerHealth agar tidak FindAnyObjectByType tiap frame
+    private PlayerHealth playerHealth;
 
     private void Awake()
     {
@@ -46,52 +57,105 @@ public class BossManager : MonoBehaviour
 
     private void Start()
     {
-        // Set player reference ke bomb attack
         attackBomb?.SetPlayer(playerTransform);
+
+        // Cache komponen player
+        if (playerTransform != null)
+            playerHealth = playerTransform.GetComponent<PlayerHealth>();
 
         if (bossCore != null)
         {
             bossCore.onCoreInterrupted.AddListener(attackShockwave.InterruptAttack);
-            // Tambahkan listener baru ini agar tembakan berhenti jika core hancur duluan
             bossCore.onCoreInterrupted.AddListener(StopDisruption);
         }
+
+        // ── FIX BUG 2: Daftarkan listener ke onDeath player ──
+        // Saat player mati, seluruh serangan boss dihentikan.
+        if (playerHealth != null)
+            playerHealth.onDeath.AddListener(OnPlayerDeath);
     }
 
-    // Tambahkan method
+    // ==============================
+    // Battle Control
+    // ==============================
+
     public void PauseBattle()
     {
         isBattleActive = false;
+        // Hentikan serangan yang sedang berjalan juga
+        InterruptCurrentAttack();
     }
 
     public void ResumeBattle()
     {
+        isAttackInterrupted = false;
         isBattleActive = true;
         if (battleCoroutine != null) StopCoroutine(battleCoroutine);
         battleCoroutine = StartCoroutine(BattleLoop());
     }
 
-    // Update StartBattle — lewat cinematic dulu
     public void StartBattle()
     {
         bossUI?.ShowHealthBar();
-
         if (isBattleActive) return;
 
-        Debug.Log("StartBattle — memanggil ShowHealthBar");
         isBattleActive = true;
-
-        if (bossUI == null)
-            Debug.LogError("bossUI null di BossManager!");
+        isAttackInterrupted = false;
 
         if (battleCoroutine != null) StopCoroutine(battleCoroutine);
         battleCoroutine = StartCoroutine(BattleLoop());
     }
 
+    // ── FIX BUG 2: Dipanggil saat player mati ──────────────────
+    private void OnPlayerDeath()
+    {
+        // Hentikan seluruh battle, tidak perlu resume lagi
+        isBattleActive = false;
+        InterruptCurrentAttack();
+        StopDisruption();
+
+        if (battleCoroutine != null)
+        {
+            StopCoroutine(battleCoroutine);
+            battleCoroutine = null;
+        }
+    }
+
+    // ── FIX BUG 1: Hentikan serangan yang sedang berjalan ───────
+    /// <summary>
+    /// Menghentikan serangan yang sedang aktif (shockwave, anchor, dsb).
+    /// Dipanggil saat phase transition mulai ATAU player mati.
+    /// </summary>
+    private void InterruptCurrentAttack()
+    {
+        isAttackInterrupted = true;
+
+        // Hentikan coroutine serangan aktif
+        if (currentAttackCoroutine != null)
+        {
+            StopCoroutine(currentAttackCoroutine);
+            currentAttackCoroutine = null;
+        }
+
+        // Khusus shockwave: panggil InterruptAttack() agar
+        // visual dan state-nya ikut di-reset dengan benar
+        attackShockwave?.InterruptAttack();
+
+        isAttacking = false;
+    }
+
+    // ==============================
+    // Battle Loop
+    // ==============================
 
     private IEnumerator BattleLoop()
     {
         while (isBattleActive && !bossHealth.IsDead)
         {
+            // ── FIX BUG 2: Cek player hidup di setiap iterasi loop ──
+            if (playerHealth != null && playerHealth.IsDead)
+                yield break;
+
             if (!isAttacking)
             {
                 float interval = bossHealth.Phase switch
@@ -101,19 +165,23 @@ public class BossManager : MonoBehaviour
                     _ => attackInterval
                 };
 
-                // 1. Tunggu waktu cooldown jeda antar serangan
                 yield return new WaitForSeconds(interval);
 
-                // --- TAMBAHAN BARU: Tahan serangan jika bos masih di luar layar ---
-                // Loop ini akan terus berputar (menunggu) selama posisi X bos berada di luar batas attackMinX dan attackMaxX
-                while (bossMovement.transform.position.x < attackMinX ||
-                       bossMovement.transform.position.x > attackMaxX)
+                // Cek ulang setelah interval (bisa saja mati saat menunggu)
+                if (!isBattleActive) yield break;
+                if (playerHealth != null && playerHealth.IsDead) yield break;
+
+                // Tunggu boss masuk area serang berdasarkan arah hadapnya
+                while (!IsBossInAttackZone())
                 {
-                    yield return null; // Tunggu frame berikutnya
+                    if (!isBattleActive) yield break;
+                    yield return null;
                 }
 
-                // 2. Jika kode sampai ke sini, berarti bos sudah di dalam layar. Serang!
-                yield return StartCoroutine(ExecuteNextAttack());
+                // Jalankan serangan — simpan referensinya agar bisa di-interrupt
+                currentAttackCoroutine = StartCoroutine(ExecuteNextAttack());
+                yield return currentAttackCoroutine;
+                currentAttackCoroutine = null;
             }
 
             yield return null;
@@ -123,136 +191,102 @@ public class BossManager : MonoBehaviour
     private IEnumerator ExecuteNextAttack()
     {
         isAttacking = true;
+        isAttackInterrupted = false;
 
-        int attackIndex = ChooseAttack();
-        lastAttackIndex = attackIndex;
+        int attackIndex = attackPlanner.ChooseNext(bossHealth.Phase);
 
         switch (attackIndex)
         {
-            case 0:
+            case BossAttackConstants.ANCHOR:
                 yield return StartCoroutine(attackAnchor.ExecuteAttack());
                 break;
-            case 1:
-                yield return StartCoroutine(attackRocket.ExecuteAttack(playerTransform));
-                break;
-            case 2:
-                if (bossHealth.Phase >= 2)
-                {
-                    disruptCoroutine = StartCoroutine(DisruptDuringCharge());
-                }
 
-                // Bos mulai charge
+            case BossAttackConstants.ROCKET:
                 yield return StartCoroutine(
-                    attackShockwave.ExecuteAttack(
-                        playerTransform, bossHealth.Phase));
+                    attackRocket.ExecuteAttack(playerTransform));
+                break;
 
-                // --- PENTING: Hentikan serangan gangguan jika charge selesai (meledak) ---
+            case BossAttackConstants.SHOCKWAVE:
+                if (bossHealth.Phase >= 2)
+                    disruptCoroutine = StartCoroutine(DisruptDuringCharge());
+
+                yield return StartCoroutine(
+                    attackShockwave.ExecuteAttack(playerTransform, bossHealth.Phase));
+
                 StopDisruption();
                 break;
-            case 3:
-                yield return StartCoroutine(attackBomb.ExecuteAttack(bossHealth.Phase));
+
+            case BossAttackConstants.BOMB:
+                yield return StartCoroutine(
+                    attackBomb.ExecuteAttack(bossHealth.Phase));
                 break;
         }
 
-        isAttacking = false;
+        // Hanya set false jika serangan selesai normal (bukan di-interrupt)
+        if (!isAttackInterrupted)
+            isAttacking = false;
     }
 
-    private int ChooseAttack()
-    {
-        switch (bossHealth.Phase)
-        {
-            case 1:
-                // Fase 1 — tidak ada bom
-                return (lastAttackIndex + 1) % 3;
+    // ==============================
+    // Phase Events
+    // ==============================
 
-            case 2:
-                // Fase 2 — tambahkan bom (index 3)
-                int[] phase2Attacks = { 0, 1, 2, 3 };
-                return phase2Attacks[Random.Range(0,
-                       phase2Attacks.Length)];
-
-            case 3:
-                // Fase 3 — tidak ada jangkar, lebih sering bom
-                float roll = Random.value;
-                if (roll < 0.35f) return 1;      // roket 35%
-                else if (roll < 0.65f) return 3; // bom 30%
-                else return 2;                    // shockwave 35%
-
-            default:
-                return 0;
-        }
-    }
-
-    // Dipanggil dari BossHealth.onPhase2
     public void OnPhase2()
     {
         Debug.Log("OnPhase2 dipanggil");
         StartCoroutine(bossVisual.FlashDamage());
         bossVisual.SetHullDamaged();
         attackRocket.SetRocketCount(2);
+
+        // ── FIX BUG 1: Interrupt serangan SEBELUM mulai cinematic ──
+        // Ini memastikan shockwave yang sedang charge langsung berhenti
+        InterruptCurrentAttack();
+        StopDisruption();
+
         StartCoroutine(bossCinematic.PlayPhaseTransition(2));
     }
 
-    // Dipanggil dari BossHealth.onPhase3
     public void OnPhase3()
     {
         StartCoroutine(bossVisual.FlashDamage());
         CameraShake.Instance?.Shake(0.8f, 0.5f);
 
-        // --- MODIFIKASI: Ubah roket menjadi 3 buah dan bentuk jari ayam ---
         if (attackRocket != null)
         {
             attackRocket.SetRocketCount(3);
             attackRocket.SetSpreadMode(true);
         }
 
+        // ── FIX BUG 1: Interrupt serangan SEBELUM mulai cinematic ──
+        InterruptCurrentAttack();
+        StopDisruption();
+
         StartCoroutine(bossCinematic.PlayPhaseTransition(3));
     }
 
-    // Dipanggil dari BossHealth.onDeath
-    // Update OnBossDeath
     public void OnBossDeath()
     {
         isBattleActive = false;
+        InterruptCurrentAttack();
+        StopDisruption();
+
         if (battleCoroutine != null)
+        {
             StopCoroutine(battleCoroutine);
+            battleCoroutine = null;
+        }
 
-        // Report objective boss selesai ke TutorialManager
         TutorialManager.Instance?.ReportCustomObjective("BossDefeated");
-
-        // Cinematic death sequence
         StartCoroutine(bossCinematic.PlayDeathSequence());
     }
 
-    private IEnumerator DeathSequence()
-    {
-        bossMovement.StopPatrol();
-        CameraShake.Instance?.Shake(1f, 0.6f);
-
-        // Flash berulang
-        for (int i = 0; i < 5; i++)
-        {
-            yield return StartCoroutine(bossVisual.FlashDamage());
-            yield return new WaitForSeconds(0.2f);
-        }
-
-        yield return new WaitForSeconds(1f);
-
-        // Tampilkan result
-        GameManager.Instance?.CompleteCurrentLevel();
-        ResultUI.Instance?.Show(new ResultConfig
-        {
-            title = "Boss Dikalahkan!",
-            continueButtonText = "Lanjut",
-            nextSceneName = "Maps",
-            showRetry = true,
-            showContinue = true
-        });
-    }
+    // ==============================
+    // Disruption (serangan sela saat charge)
+    // ==============================
 
     private void StopDisruption()
     {
-        isDisrupting = false; // Matikan loop
+        isDisrupting = false;
         if (disruptCoroutine != null)
         {
             StopCoroutine(disruptCoroutine);
@@ -263,34 +297,57 @@ public class BossManager : MonoBehaviour
     private IEnumerator DisruptDuringCharge()
     {
         isDisrupting = true;
-        // Jeda awal sebelum mulai menembak
         yield return new WaitForSeconds(0.4f);
 
-        // Akan terus berulang selama isDisrupting bernilai true
         while (isDisrupting)
         {
+            // ── FIX BUG 2: Cek player hidup di dalam loop disruption juga ──
+            if (playerHealth != null && playerHealth.IsDead) yield break;
+
             if (bossHealth.Phase == 2)
             {
-                // Tembak roket, lalu tunggu sampai roket selesai ditembakkan
-                yield return StartCoroutine(attackRocket.ExecuteAttack(playerTransform));
-
-                // Jeda setengah detik sebelum tembak roket lagi
+                yield return StartCoroutine(
+                    attackRocket.ExecuteAttack(playerTransform));
                 yield return new WaitForSeconds(0.5f);
             }
             else if (bossHealth.Phase == 3)
             {
-                // Tembak roket jari ayam
-                yield return StartCoroutine(attackRocket.ExecuteAttack(playerTransform));
+                yield return StartCoroutine(
+                    attackRocket.ExecuteAttack(playerTransform));
 
-                // Pastikan belum disela sebelum menjatuhkan bom
                 if (!isDisrupting) break;
 
-                // Jatuhkan bom acak
-                yield return StartCoroutine(attackBomb.ExecuteAttack(bossHealth.Phase));
+                yield return StartCoroutine(
+                    attackBomb.ExecuteAttack(bossHealth.Phase));
 
-                // Jeda sebelum mengulang roket lagi
                 yield return new WaitForSeconds(0.5f);
             }
         }
+    }
+    private bool IsBossInAttackZone()
+    {
+        float currentX = bossMovement.transform.position.x;
+        bool isFacingRight = bossMovement.IsFacingRight();
+
+        if (isFacingRight)
+        {
+            // Jika menghadap kanan, gunakan batas kanan
+            return currentX >= attackRightMinX && currentX <= attackRightMaxX;
+        }
+        else
+        {
+            // Jika menghadap kiri, gunakan batas kiri
+            return currentX >= attackLeftMinX && currentX <= attackLeftMaxX;
+        }
+    }
+    // ==============================
+    // Cleanup
+    // ==============================
+
+    private void OnDestroy()
+    {
+        // Lepas listener agar tidak error saat scene berpindah
+        if (playerHealth != null)
+            playerHealth.onDeath.RemoveListener(OnPlayerDeath);
     }
 }

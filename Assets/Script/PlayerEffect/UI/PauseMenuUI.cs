@@ -33,6 +33,7 @@ public class PauseMenuUI : MonoBehaviour
     private Vector2 panelShowPosition; // posisi saat tampil
     private Vector2 panelHidePosition; // posisi saat tersembunyi (di luar kiri layar)
     private PlayerHealth playerHealth;
+    private PlayerDashCollision playerDashCollision;
 
     public bool IsPaused => isPaused;
 
@@ -56,6 +57,7 @@ public class PauseMenuUI : MonoBehaviour
     private void Start()
     {
         playerHealth = FindAnyObjectByType<PlayerHealth>();
+        playerDashCollision = FindAnyObjectByType<PlayerDashCollision>();
     }
 
     private void Update()
@@ -73,8 +75,7 @@ public class PauseMenuUI : MonoBehaviour
         if (isTutorialBlocking) return;
         // -----------------------
 
-        PlayerDashCollision dashCol = FindAnyObjectByType<PlayerDashCollision>();
-        if (dashCol != null && dashCol.IsStunned) return;
+        if (playerDashCollision != null && playerDashCollision.IsStunned) return;
 
         bool pressedEscape = Keyboard.current.escapeKey.wasPressedThisFrame;
         bool pressedP = Keyboard.current.pKey.wasPressedThisFrame;

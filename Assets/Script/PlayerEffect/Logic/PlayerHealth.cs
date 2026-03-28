@@ -21,7 +21,7 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private float drainPerSecond = 2f;
 
     [Header("Pressure")]
-    [SerializeField] private WaterPressure waterPressure;
+    private WaterPressure waterPressure;
 
     [Header("Dash cost")]
     [SerializeField] private float dashHealthCost = 5f;
@@ -64,7 +64,7 @@ public class PlayerHealth : MonoBehaviour
         movement = GetComponent<PlayerFollowMouse>();
         waterPhysics = GetComponent<PlayerWaterPhysics>();
         rb = GetComponent<Rigidbody2D>();
-        waterPressure = GetComponent<WaterPressure>();
+        waterPressure = GetComponent<WaterPressure>(); // auto-assigned, tidak perlu SerializeField
     }
 
     private void Start()
@@ -165,7 +165,7 @@ public class PlayerHealth : MonoBehaviour
 
         playerAnimator?.SetFearEyes(true);
         playerAnimator?.StopAnimator();
-        playerAnimator.enabled = false;
+        if (playerAnimator != null) playerAnimator.enabled = false;
 
         if (playerLight != null)
             StartCoroutine(FadeOutLight());

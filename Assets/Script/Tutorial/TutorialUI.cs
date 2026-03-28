@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -76,7 +76,7 @@ public class TutorialUI : MonoBehaviour
 
         bool hasObjectives = step.objectives != null && step.objectives.Length > 0;
         confirmButtonText.text = hasObjectives ? "" : "";
-        // Note: You can change the "" strings above if you want different text 
+        // Note: You can change the "" strings above if you want different text
         // when there are objectives vs when there are no objectives.
 
         if (currentAnimation != null) StopCoroutine(currentAnimation);
@@ -107,27 +107,7 @@ public class TutorialUI : MonoBehaviour
             objectiveCanvasGroup.blocksRaycasts = true;
         }
 
-        // Bersihkan entry lama
-        foreach (Transform child in objectiveContainer)
-            Destroy(child.gameObject);
-        objectiveEntries.Clear();
-
-        // Spawn entry baru
-        foreach (var obj in objectives)
-        {
-            GameObject go = Instantiate(objectiveEntryPrefab,
-                            objectiveContainer);
-            ObjectiveEntryUI entry = go.GetComponent<ObjectiveEntryUI>();
-
-            if (entry == null)
-            {
-                Debug.LogError("ObjectiveEntryUI tidak ditemukan!");
-                continue;
-            }
-
-            entry.Setup(obj);
-            objectiveEntries.Add(entry);
-        }
+        SpawnObjectiveEntries(objectives);
 
         if (currentAnimation != null) StopCoroutine(currentAnimation);
         currentAnimation = StartCoroutine(AnimateToObjectiveMode());
@@ -155,6 +135,20 @@ public class TutorialUI : MonoBehaviour
             objectiveCanvasGroup.blocksRaycasts = true;
         }
 
+        SpawnObjectiveEntries(objectives);
+
+        // Animasi fade in objective panel saja
+        if (currentAnimation != null) StopCoroutine(currentAnimation);
+        currentAnimation = StartCoroutine(FadeInObjectiveOnly());
+    }
+
+    /// <summary>
+    /// Menghapus semua entry objective lama dan men-spawn entry baru.
+    /// Dipanggil oleh ShowObjectives dan ShowObjectivesOnly untuk
+    /// menghindari duplikasi kode.
+    /// </summary>
+    private void SpawnObjectiveEntries(ObjectiveData[] objectives)
+    {
         // Bersihkan entry lama
         foreach (Transform child in objectiveContainer)
             Destroy(child.gameObject);
@@ -163,23 +157,18 @@ public class TutorialUI : MonoBehaviour
         // Spawn entry baru
         foreach (var obj in objectives)
         {
-            GameObject go = Instantiate(objectiveEntryPrefab,
-                            objectiveContainer);
+            GameObject go = Instantiate(objectiveEntryPrefab, objectiveContainer);
             ObjectiveEntryUI entry = go.GetComponent<ObjectiveEntryUI>();
 
             if (entry == null)
             {
-                Debug.LogError("ObjectiveEntryUI tidak ditemukan!");
+                Debug.LogError("ObjectiveEntryUI tidak ditemukan di prefab!");
                 continue;
             }
 
             entry.Setup(obj);
             objectiveEntries.Add(entry);
         }
-
-        // Animasi fade in objective panel saja
-        if (currentAnimation != null) StopCoroutine(currentAnimation);
-        currentAnimation = StartCoroutine(FadeInObjectiveOnly());
     }
 
     private IEnumerator FadeInObjectiveOnly()
@@ -329,29 +318,35 @@ public class TutorialUI : MonoBehaviour
         }
 
         float elapsed = 0f;
-        float startAlpha = Mathf.Max(mainCanvasGroup.alpha,
-                           objectiveCanvasGroup?.alpha ?? 0f);
+
+        // --- PERBAIKAN DI SINI ---
+        // Pisahkan nilai start alpha agar tidak meminjam nilai dari panel lain
+        float mainStartAlpha = mainCanvasGroup.alpha;
+        float objStartAlpha = objectiveCanvasGroup != null ? objectiveCanvasGroup.alpha : 0f;
+
         Vector2 startPos = mainPanel.anchoredPosition;
-        Vector2 targetPos = new Vector2(panelOriginalPos.x,
-                            panelOriginalPos.y - (slideOffset / 2f));
+        Vector2 targetPos = new Vector2(panelOriginalPos.x, panelOriginalPos.y - (slideOffset / 2f));
 
         while (elapsed < fadeDuration)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / fadeDuration);
-            float e = t * t;
+            float e = t * t; // Efek ease-in sederhana
 
-            mainPanel.anchoredPosition = Vector2.LerpUnclamped(
-                startPos, targetPos, e);
-            mainCanvasGroup.alpha = Mathf.Lerp(startAlpha, 0f, t);
+            // Animasikan posisi panel utama turun sedikit
+            mainPanel.anchoredPosition = Vector2.LerpUnclamped(startPos, targetPos, e);
+
+            // --- PERBAIKAN DI SINI ---
+            // Fade out masing-masing panel dari nilainya sendiri-sendiri
+            mainCanvasGroup.alpha = Mathf.Lerp(mainStartAlpha, 0f, t);
 
             if (objectiveCanvasGroup != null)
-                objectiveCanvasGroup.alpha = Mathf.Lerp(
-                    objectiveCanvasGroup.alpha, 0f, t);
+                objectiveCanvasGroup.alpha = Mathf.Lerp(objStartAlpha, 0f, t);
 
             yield return null;
         }
 
+        // Pastikan alpha benar-benar 0 di akhir animasi
         mainCanvasGroup.alpha = 0f;
         if (objectiveCanvasGroup != null)
             objectiveCanvasGroup.alpha = 0f;

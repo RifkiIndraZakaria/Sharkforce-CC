@@ -170,4 +170,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d921ea62a4645447af278490ac8d0ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnchorDamage
-  damage: 30
+  damage: 10

@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.TextCore.Text;
-using static UnityEditor.FilePathAttribute;
 
 public class DialogueManager : MonoBehaviour
 {
@@ -31,7 +29,6 @@ public class DialogueManager : MonoBehaviour
     private Coroutine autoCoroutine;
     private Coroutine typeCoroutine;
 
-    // Riwayat dialog untuk log
     private List<(string name, string text, Color color)> dialogueHistory
         = new List<(string, string, Color)>();
 
@@ -51,17 +48,43 @@ public class DialogueManager : MonoBehaviour
     {
         Transition.Instance?.FadeIn();
 
-        // Hanya auto-start kalau bukan scene yang punya TutorialManager
-        // dan currentScene sudah di-assign
         if (TutorialManager.Instance == null && currentScene != null)
             StartDialogue(currentScene);
     }
 
+    // ==============================
+    // Start Dialog
+    // ==============================
+
     public void StartDialogue(DialogueScene scene)
     {
         if (scene == null) return;
+        StartCoroutine(StartDialogueSequence(scene));
+    }
 
-        // Aktifkan canvas saat dialog mulai
+    /// <summary>
+    /// Urutan lengkap:
+    ///   1. Putar introCutscene jika ada
+    ///   2. Tampilkan dialog
+    /// </summary>
+    private IEnumerator StartDialogueSequence(DialogueScene scene)
+    {
+        // ── 1. CUTSCENE INTRO sebelum dialog ──────────────────────
+        if (scene.introCutscene != null)
+        {
+            if (CutscenePlayer.Instance != null)
+            {
+                yield return StartCoroutine(
+                    CutscenePlayer.Instance.PlayCutscene(scene.introCutscene));
+            }
+            else
+            {
+                Debug.LogWarning("[DialogueManager] introCutscene diisi tapi " +
+                                 "CutscenePlayer tidak ada di scene!");
+            }
+        }
+
+        // ── 2. Tampilkan canvas dialog ─────────────────────────────
         if (dialogueCanvasGroup != null)
         {
             dialogueCanvasGroup.alpha = 1f;
@@ -86,9 +109,12 @@ public class DialogueManager : MonoBehaviour
         ShowLine(currentLineIndex);
     }
 
+    // ==============================
+    // Show Line
+    // ==============================
+
     private void ShowLine(int index)
     {
-        // Tambahkan null check di awal
         if (currentScene == null)
         {
             Debug.LogWarning("ShowLine: currentScene null!");
@@ -109,7 +135,6 @@ public class DialogueManager : MonoBehaviour
 
         DialogueLine line = currentScene.lines[index];
 
-        // Null check untuk line
         if (line == null)
         {
             Debug.LogWarning($"ShowLine: line[{index}] null!");
@@ -117,13 +142,11 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
-        // Null check untuk character
         bool leftSpeaking = line.speakerSide ==
                             DialogueLine.CharacterSide.Left;
 
         ClueImageUI.Instance?.Hide();
 
-        // Null check sebelum UpdateCharacter
         if (currentScene.leftCharacters != null)
             leftCharacterUI.UpdateCharacter(
                 currentScene.leftCharacters,
@@ -178,12 +201,18 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
+    // ==============================
+    // Typewriter
+    // ==============================
+
     private IEnumerator TypewriterEffect(DialogueLine line)
     {
         isTyping = true;
 
-        string charName = line.character != null ? line.character.characterName : "";
-        Color nameCol = line.character != null ? line.character.nameColor : Color.white;
+        string charName = line.character != null
+                          ? line.character.characterName : "";
+        Color nameCol = line.character != null
+                          ? line.character.nameColor : Color.white;
 
         dialogueUI.SetSpeaker(charName, nameCol);
         dialogueUI.SetText("");
@@ -202,7 +231,6 @@ public class DialogueManager : MonoBehaviour
 
         isTyping = false;
 
-        // Tampilkan next indicator hanya kalau tidak menunggu clue ditutup
         if (line.clueImage == null || !line.waitForClose)
             dialogueUI.ShowNextIndicator(true);
 
@@ -219,9 +247,12 @@ public class DialogueManager : MonoBehaviour
         NextLine();
     }
 
+    // ==============================
+    // Next Line
+    // ==============================
+
     public void NextLine()
     {
-        // Guard — jangan proses kalau dialog tidak aktif
         if (!IsDialogueActive) return;
         if (currentScene == null) return;
         if (isLog) return;
@@ -250,6 +281,10 @@ public class DialogueManager : MonoBehaviour
         ShowLine(currentLineIndex);
     }
 
+    // ==============================
+    // Auto & Log toggle
+    // ==============================
+
     public void ToggleAuto()
     {
         isAuto = !isAuto;
@@ -273,11 +308,15 @@ public class DialogueManager : MonoBehaviour
         logUI.SetVisible(isLog, dialogueHistory);
     }
 
+    // ==============================
+    // End Dialog
+    // ==============================
+
     private void EndDialogue()
     {
         IsDialogueActive = false;
 
-        // Nonaktifkan canvas saat dialog selesai
+        // Sembunyikan canvas dialog
         if (dialogueCanvasGroup != null)
         {
             dialogueCanvasGroup.alpha = 0f;
@@ -285,25 +324,57 @@ public class DialogueManager : MonoBehaviour
             dialogueCanvasGroup.blocksRaycasts = false;
         }
 
+        // ── Jalankan sequence akhir di coroutine ──
+        // Ini perlu coroutine karena ada kemungkinan outroCutscene
+        // yang butuh yield return sebelum pindah scene/dialog.
+        StartCoroutine(EndDialogueSequence());
+    }
+
+    /// <summary>
+    /// Urutan setelah dialog selesai:
+    ///   1. Putar outroCutscene jika ada
+    ///   2. Lanjut ke nextDialogueScene / nextSceneName
+    /// </summary>
+    private IEnumerator EndDialogueSequence()
+    {
+        // ── 1. CUTSCENE OUTRO setelah dialog ──────────────────────
+        if (currentScene.outroCutscene != null)
+        {
+            if (CutscenePlayer.Instance != null)
+            {
+                yield return StartCoroutine(
+                    CutscenePlayer.Instance.PlayCutscene(
+                        currentScene.outroCutscene));
+            }
+            else
+            {
+                Debug.LogWarning("[DialogueManager] outroCutscene diisi tapi " +
+                                 "CutscenePlayer tidak ada di scene!");
+            }
+        }
+
+        // ── 2. Lanjut ke dialog berikutnya ────────────────────────
         if (currentScene.nextDialogueScene != null)
         {
             Transition.Instance?.TransitionToDialogue(
                 currentScene.nextDialogueScene,
                 currentScene.nextDialogueScene.transitionText,
-                currentScene.nextDialogueScene.subTransitionText
-            );
-            return;
+                currentScene.nextDialogueScene.subTransitionText);
+            yield break;
         }
 
+        // ── 3. Lanjut ke scene Unity berikutnya ───────────────────
         if (!string.IsNullOrEmpty(currentScene.nextSceneName))
         {
             Transition.Instance?.TransitionToScene(
                 currentScene.nextSceneName,
                 currentScene.transitionText,
-                currentScene.subTransitionText
-            );
-            return;
+                currentScene.subTransitionText);
+            yield break;
         }
 
+        // Tidak ada navigasi berikutnya — dialog benar-benar selesai.
+        // IsDialogueActive sudah false, TutorialManager (jika ada)
+        // akan melanjutkan lewat WaitUntil(!IsDialogueActive).
     }
 }

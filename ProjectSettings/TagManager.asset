@@ -8,6 +8,8 @@ TagManager:
   - Trash
   - Border
   - Boss
+  - Projectile
+  - Enemy
   layers:
   - Default
   - TransparentFX
@@ -19,8 +21,8 @@ TagManager:
   - Trash
   - Border
   - Boss
-  - 
-  - 
+  - Enemy
+  - Background
   - 
   - 
   - 
@@ -53,6 +55,9 @@ TagManager:
     locked: 0
   - name: Boss
     uniqueID: 2726969483
+    locked: 0
+  - name: Enemy
+    uniqueID: 1456047485
     locked: 0
   - name: Player
     uniqueID: 2464512261

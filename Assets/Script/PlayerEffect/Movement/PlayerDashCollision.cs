@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections;
 
 public class PlayerDashCollision : MonoBehaviour
@@ -68,7 +68,7 @@ public class PlayerDashCollision : MonoBehaviour
         Vector2 bounceDir = normal + Vector2.up * bounceUpward;
         rb.linearVelocity = bounceDir.normalized * bounceForce;
 
-        // 3. Stun � nonaktifkan kontrol
+        // 3. Stun — nonaktifkan kontrol
         isStunned = true;
         movement.enabled = false;
 
@@ -89,8 +89,9 @@ public class PlayerDashCollision : MonoBehaviour
         // 8. Tunggu stun selesai
         yield return new WaitForSeconds(stunDuration);
 
-        // 9. Pulihkan kontrol
+        // 9. Pulihkan kontrol — HANYA jika player masih hidup
         isStunned = false;
+        if (playerHealth != null && playerHealth.IsDead) yield break;
         movement.enabled = true;
         rb.linearVelocity = Vector2.zero;
     }

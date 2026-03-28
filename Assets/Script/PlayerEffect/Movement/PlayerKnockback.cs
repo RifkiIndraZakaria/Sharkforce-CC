@@ -4,6 +4,7 @@ using System.Collections;
 public class PlayerKnockback : MonoBehaviour
 {
     private PlayerFollowMouse movement;
+    private PlayerHealth playerHealth;
     private PlayerDash dash;
     private Rigidbody2D rb;
     private PlayerStun playerStun; // Referensi ke script stun
@@ -13,6 +14,7 @@ public class PlayerKnockback : MonoBehaviour
     private void Awake()
     {
         movement = GetComponent<PlayerFollowMouse>();
+        playerHealth = GetComponent<PlayerHealth>();
         dash = GetComponent<PlayerDash>();
         rb = GetComponent<Rigidbody2D>();
         playerStun = GetComponent<PlayerStun>();
@@ -47,6 +49,7 @@ public class PlayerKnockback : MonoBehaviour
         // (Mencegah bug dimana knockback selesai lebih dulu lalu membatalkan efek stun)
         if (playerStun == null || !playerStun.IsStunned)
         {
+            if (playerHealth != null && playerHealth.IsDead) yield break;
             if (movement != null) movement.enabled = true;
         }
 

@@ -49,14 +49,20 @@ public class MapProgressData : ScriptableObject
         if (p == null) return;
 
         p.isCompleted = true;
+
+        // Trash selalu diakumulasi tiap run (tiap run memang memungut sampah berbeda)
         totalTrashCollected += trashCount;
 
-        // Hitung coin dari skor
-        int coinEarned = Mathf.FloorToInt(score / 100f);
-        totalCoin += coinEarned;
-
+        // Coin hanya bertambah sebesar DELTA dari peningkatan skor terbaik.
+        // Ini mencegah coin terakumulasi tak terbatas saat player replay level.
+        int oldBestCoin = Mathf.FloorToInt(p.bestScore / 100f);
         if (score > p.bestScore)
+        {
             p.bestScore = score;
+            int newBestCoin = Mathf.FloorToInt(score / 100f);
+            int coinDelta = newBestCoin - oldBestCoin;
+            if (coinDelta > 0) totalCoin += coinDelta;
+        }
 
         foreach (var next in levelProgresses)
             if (next.level.requiredLevel == level)

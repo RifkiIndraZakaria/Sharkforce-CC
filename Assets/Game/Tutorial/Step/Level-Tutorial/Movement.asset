@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Movement
   m_EditorClassIdentifier: Assembly-CSharp::TutorialStep
   showGuide: 1
-  guideSprite: {fileID: -5596244983165256362, guid: 7efc20aae59ac824ebdff07a93106dfa, type: 3}
+  guideSprite: {fileID: 3886590250248498481, guid: b3b819212e7a7f34dac49758de3c2991, type: 3}
   guideName: Riska
   tutorialText: Kamu bisa menggerakkan Mouse untuk menggerakkan Ikan
   waitForInput: 1
@@ -33,6 +33,8 @@ MonoBehaviour:
     moveDistance: 2
     currentCount: 0
   requireAllObjectives: 1
+  completionDialogue: {fileID: 0}
+  triggerBossOnComplete: 0
   playerInvincible: 1
   objectiveScoreReward: 50
   completionDelay: 2

@@ -7,6 +7,7 @@ public class PlayerStun : MonoBehaviour
     [SerializeField] private GameObject stunEffectPrefab; // Misal: ikon bintang di atas kepala
 
     private PlayerFollowMouse movement;
+    private PlayerHealth playerHealth;
     private PlayerDash dash;
     private Rigidbody2D rb;
     private GameObject activeStunEffect;
@@ -16,6 +17,7 @@ public class PlayerStun : MonoBehaviour
     private void Awake()
     {
         movement = GetComponent<PlayerFollowMouse>();
+        playerHealth = GetComponent<PlayerHealth>();
         dash = GetComponent<PlayerDash>();
         rb = GetComponent<Rigidbody2D>();
     }
@@ -51,9 +53,11 @@ public class PlayerStun : MonoBehaviour
         // Tunggu sampai durasi stun habis
         yield return new WaitForSeconds(duration);
 
+
         // 5. Bersihkan efek dan kembalikan kontrol
         if (activeStunEffect != null) Destroy(activeStunEffect);
 
+        if (playerHealth != null && playerHealth.IsDead) yield break;
         if (movement != null) movement.enabled = true;
         if (dash != null) dash.enabled = true;
 

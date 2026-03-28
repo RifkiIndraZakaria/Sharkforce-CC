@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueScene
   locationName: Lab
   background: {fileID: 3060781575486855386, guid: b7db3ace099e8bc49afb9d132ff8cdd7, type: 3}
+  useTransparentBackground: 0
   leftCharacters:
   - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
   rightCharacters:
@@ -24,7 +25,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Profesor, ini data dari buoy sensor yang kita pasang bulan lalu di pesisir
       selatan.
-    expressionIndex: 5
+    expressionIndex: 2
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -35,7 +36,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Yang untuk penelitian kualitas air jangka panjang itu?
-    expressionIndex: 3
+    expressionIndex: 1
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 0
@@ -47,7 +48,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: "Iya. Ada lonjakan aneh di parameter kimia\u2026 terutama di area dekat
       desa nelayan Pantai Kartini."
-    expressionIndex: 5
+    expressionIndex: 2
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -59,7 +60,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: "Hmm\u2026 sepertinya ini bukan pola musiman. Seperti ada sumber masalah
       baru."
-    expressionIndex: 1
+    expressionIndex: 3
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 0
@@ -71,7 +72,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Saya juga cek di laporan lokal. Ada beberapa keluhan nelayan tentang hasil
       tangkapan yang menurun dari bulan lalu.
-    expressionIndex: 5
+    expressionIndex: 2
     speakerSide: 0
     autoDelay: 8
     leftCharacterIndex: 0
@@ -94,7 +95,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: "Jadi apakah kita langsung ke titik sensor saja, atau\u2026?"
-    expressionIndex: 3
+    expressionIndex: 5
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -106,7 +107,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Jangan buru-buru. Kita bisa mulai tanya dulu dari penduduk sekitar apa
       yang sebenarnya terjadi.
-    expressionIndex: 3
+    expressionIndex: 1
     speakerSide: 1
     autoDelay: 8
     leftCharacterIndex: 0
@@ -117,7 +118,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Maksudnya?
-    expressionIndex: 3
+    expressionIndex: 4
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -129,7 +130,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Benar data memberikan statistik, namun penduduk bisa memberikan kejelasan.
       Kita perlu tahu sejak kapan mereka merasakan dampaknya.
-    expressionIndex: 3
+    expressionIndex: 2
     speakerSide: 1
     autoDelay: 8
     leftCharacterIndex: 0
@@ -152,7 +153,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Benar Pantai Kartini. Bukankah kita pernah kerja sama di sana dua atau
       tiga tahun lalu, ingat?
-    expressionIndex: 3
+    expressionIndex: 4
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 0
@@ -163,7 +164,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: "Oh\u2026 program edukasi sampah laut untuk anak remaja itu ya."
-    expressionIndex: 1
+    expressionIndex: 5
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -174,7 +175,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Betul. Jadi setidaknya kita tidak datang sebagai orang asing sepenuhnya.
-    expressionIndex: 5
+    expressionIndex: 4
     speakerSide: 1
     autoDelay: 12
     leftCharacterIndex: 0

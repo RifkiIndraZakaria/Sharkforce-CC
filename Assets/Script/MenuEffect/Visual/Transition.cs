@@ -87,7 +87,7 @@ public class Transition : MonoBehaviour
             yield return StartCoroutine(ShowText(locationText, subLocationText));
 
         // 4. Tahan sebentar
-        yield return new WaitForSeconds(holdDuration);
+        yield return new WaitForSecondsRealtime(holdDuration);
 
         // 5. Sembunyikan teks
         yield return StartCoroutine(HideText());
@@ -114,7 +114,7 @@ public class Transition : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < fadeOutDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             canvasGroup.alpha = Mathf.Lerp(0f, 1f,
                                  elapsed / fadeOutDuration);
             yield return null;
@@ -127,7 +127,7 @@ public class Transition : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < fadeInDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             canvasGroup.alpha = Mathf.Lerp(1f, 0f,
                                  elapsed / fadeInDuration);
             yield return null;
@@ -144,7 +144,7 @@ public class Transition : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < textFadeDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / textFadeDuration);
 
             transitionText.alpha = Mathf.Lerp(0f, 1f, t);
@@ -160,7 +160,7 @@ public class Transition : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < textFadeDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / textFadeDuration);
 
             transitionText.alpha = Mathf.Lerp(1f, 0f, t);

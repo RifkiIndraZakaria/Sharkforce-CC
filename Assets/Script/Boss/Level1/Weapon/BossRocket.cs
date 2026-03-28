@@ -14,6 +14,12 @@ public class BossRocket : MonoBehaviour
     private bool isFired = false;
     private Vector3 startPosition;
     private float angleOffset = 0f;
+    private BossHealth cachedBossHealth;
+
+    private void Start()
+    {
+        cachedBossHealth = FindAnyObjectByType<BossHealth>();
+    }
 
     public void Initialize(Transform playerTarget, float lockDelay, float rocketSpeed, float rocketDamage, float spreadAngle = 0f)
     {
@@ -81,6 +87,10 @@ public class BossRocket : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
+        // Kena border/wall
+        if (other.CompareTag("Border"))
+            Explode();
+
         // CEK DASH DULU — prioritas lebih tinggi dari damage
         PlayerDash dash = other.GetComponent<PlayerDash>();
         if (dash != null && dash.IsDashing)
@@ -98,15 +108,12 @@ public class BossRocket : MonoBehaviour
             return;
         }
 
-        // Kena border/wall
-        if (other.CompareTag("Border"))
-            Explode();
     }
 
     private void ReflectToBoss()
     {
-        BossHealth boss = FindAnyObjectByType<BossHealth>();
-        if (boss == null || boss.IsDead) // ← tambahkan IsDead check
+        BossHealth boss = cachedBossHealth;
+        if (boss == null || boss.IsDead)
         {
             Explode();
             return;
