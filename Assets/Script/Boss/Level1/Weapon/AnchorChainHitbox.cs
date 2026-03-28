@@ -13,6 +13,14 @@ public class AnchorChainHitbox : MonoBehaviour
 
     private Coroutine blinkCoroutine;
 
+    // Cache referensi agar tidak FindAnyObjectByType di dalam physics callback
+    private BossAttackAnchor cachedBossAnchor;
+
+    private void Start()
+    {
+        cachedBossAnchor = FindAnyObjectByType<BossAttackAnchor>();
+    }
+
     private void OnEnable()
     {
         blinkCoroutine = StartCoroutine(BlinkEffect());
@@ -23,7 +31,11 @@ public class AnchorChainHitbox : MonoBehaviour
         PlayerDash dash = other.GetComponent<PlayerDash>();
         if (dash != null && dash.IsDashing)
         {
-            BossAttackAnchor bossAnchor = FindAnyObjectByType<BossAttackAnchor>();
+            // Gunakan cache — jika null, coba fallback sekali saja
+            BossAttackAnchor bossAnchor = cachedBossAnchor != null
+                ? cachedBossAnchor
+                : (cachedBossAnchor = FindAnyObjectByType<BossAttackAnchor>());
+
             if (bossAnchor != null)
             {
                 // Kirim sinyal hit ke BossAttackAnchor.
@@ -38,7 +50,7 @@ public class AnchorChainHitbox : MonoBehaviour
                 }
             }
 
-            // PENTING: Destroy(gameObject) dihapus dari sini! 
+            // PENTING: Destroy(gameObject) dihapus dari sini!
             // Biarkan BossAttackAnchor yang menarik rantainya ketika sudah mencapai 3 hit.
         }
     }

@@ -57,7 +57,7 @@ public class TutorialManager : MonoBehaviour
     // Show Step
     // ==============================
 
-    private void ShowStep(int index)
+private void ShowStep(int index)
     {
         if (index >= tutorialData.steps.Length)
         {
@@ -82,6 +82,12 @@ public class TutorialManager : MonoBehaviour
         if (playerMovement != null)
             playerStartPosition = playerMovement.transform.position;
 
+        // --- TAMBAHKAN BARIS INI ---
+        // Panggil ApplyOverride di sini agar objek (seperti kapal boss) 
+        // langsung aktif saat step ini dimulai, terlepas dari apakah ada objective atau tidak.
+        stepOverride?.ApplyOverride(step);
+        // ---------------------------
+
         // Step dengan waitForInput = false dan ada objective
         if (!step.waitForInput && step.objectives != null
             && step.objectives.Length > 0)
@@ -90,11 +96,9 @@ public class TutorialManager : MonoBehaviour
             isTutorialActive = true;
             isWaitingObjective = true;
 
-            var over = stepOverride?.GetOverride(step);
-            if (over != null && over.objectsToActivate != null)
-                foreach (var obj in over.objectsToActivate)
-                    if (obj != null) obj.SetActive(true);
-
+            // (Opsional) Blok kode override lama di sini bisa Anda hapus 
+            // karena sudah ditangani oleh ApplyOverride di atas.
+            
             tutorialUI.ShowObjectivesOnly(step.objectives);
             return;
         }

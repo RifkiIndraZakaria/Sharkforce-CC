@@ -125,7 +125,7 @@ public class BossMovement : MonoBehaviour
             float pause = Random.Range(patrolPauseMin, patrolPauseMax);
 
             // Log ini akan muncul di Console agar kamu tahu boss tidak nge-bug, tapi sedang menunggu
-            Debug.Log($"<color=cyan>Boss sampai ujung arena. Istirahat selama {pause} detik.</color>");
+            //Debug.Log($"<color=cyan>Boss sampai ujung arena. Istirahat selama {pause} detik.</color>");
 
             yield return new WaitForSeconds(pause);
         }

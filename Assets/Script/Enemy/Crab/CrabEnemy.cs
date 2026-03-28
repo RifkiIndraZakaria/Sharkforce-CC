@@ -442,6 +442,10 @@ public class CrabEnemy : MonoBehaviour
         PlayerHealth ph = col.gameObject.GetComponent<PlayerHealth>();
         if (ph != null)
         {
+            // Jangan damage atau knockback player yang sudah mati —
+            // mencegah kepiting mengganggu animasi kematian player.
+            if (ph.IsDead) return;
+
             ph.TakeDamage(damageToPlayer, DeathCause.EatenByEnemy);
 
             PlayerKnockback knockback = col.gameObject.GetComponent<PlayerKnockback>();

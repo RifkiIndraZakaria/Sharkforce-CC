@@ -8,14 +8,16 @@ public class AnchorDamage : MonoBehaviour
     {
         // Cek apakah yang tertabrak adalah player
         PlayerHealth ph = other.GetComponent<PlayerHealth>();
-        if (ph != null)
-        {
-            // Cek I-Frame — player tidak kena damage jika sedang dash menembus jangkar
-            PlayerDash dash = other.GetComponent<PlayerDash>();
-            if (dash != null && dash.IsDashing) return;
+        if (ph == null) return;
 
-            // Berikan damage
-            ph.TakeDamage(damage, DeathCause.HitObstacle); // Sesuaikan enum DeathCause jika ada yang lebih pas
-        }
+        // Jangan damage player yang sudah mati — mencegah
+        // animasi mati terganggu oleh damage susulan dari jangkar.
+        if (ph.IsDead) return;
+
+        // I-Frame — player tidak kena damage jika sedang dash menembus jangkar
+        PlayerDash dash = other.GetComponent<PlayerDash>();
+        if (dash != null && dash.IsDashing) return;
+
+        ph.TakeDamage(damage, DeathCause.HitObstacle);
     }
 }

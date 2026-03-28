@@ -141,6 +141,11 @@ public class BossBomb : MonoBehaviour
             PlayerHealth ph = hit.GetComponent<PlayerHealth>();
             if (ph == null) continue;
 
+            // Jangan damage player yang sudah mati — mencegah ledakan
+            // susulan mengganggu animasi kematian atau memicu event ganda.
+            if (ph.IsDead) continue;
+
+            // I-Frame: player yang sedang dash tidak terkena ledakan bom
             PlayerDash dash = hit.GetComponent<PlayerDash>();
             if (dash != null && dash.IsDashing) continue;
 

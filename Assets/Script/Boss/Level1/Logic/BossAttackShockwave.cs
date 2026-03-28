@@ -6,9 +6,13 @@ public class BossAttackShockwave : MonoBehaviour
     [SerializeField] private GameObject shockwaveRingPrefab;
     [SerializeField] private BossCore bossCore;
     [SerializeField] private BossVisual bossVisual;
-    [SerializeField] private GlassShield glassShield;
     [SerializeField] private float chargeDuration = 1.5f;
     [SerializeField] private float expandSpeed = 5f;
+
+    [Header("Glass Shield — Opsional")]
+    [Tooltip("Drag GlassShield ke sini. Shield terbuka saat charge dimulai " +
+             "dan menutup saat charge selesai atau diinterupsi.")]
+    [SerializeField] private GlassShield glassShield;
 
     [Header("Phase 3 Settings")]
     [Tooltip("Seberapa dekat player harus berada agar mulai tersedot")]
@@ -52,6 +56,8 @@ public class BossAttackShockwave : MonoBehaviour
 
         isCharging = true;
         bossCore.SetVulnerable(true, phase);
+
+        // Buka shield saat core mulai charge — player bisa menyerang core
         glassShield?.SetShieldOpen(true);
 
         visualCoroutine = StartCoroutine(bossVisual.CoreCharging(chargeDuration));
@@ -67,7 +73,7 @@ public class BossAttackShockwave : MonoBehaviour
                 // Jika player sudah mati, jangan tarik lagi
                 if (playerHealth != null && playerHealth.IsDead)
                 {
-                    playerRb.linearVelocity = Vector2.zero; 
+                    playerRb.linearVelocity = Vector2.zero;
                 }
                 else
                 {
@@ -85,6 +91,8 @@ public class BossAttackShockwave : MonoBehaviour
 
         WarningIndicatorManager.Instance?.HideWarning(warning);
         bossCore.SetVulnerable(false);
+
+        // Tutup shield kembali setelah charge selesai (baik meledak maupun diinterupsi)
         glassShield?.SetShieldOpen(false);
 
         if (isCharging)
@@ -97,7 +105,6 @@ public class BossAttackShockwave : MonoBehaviour
     public void InterruptAttack()
     {
         isCharging = false;
-        glassShield?.SetShieldOpen(false);
 
         // Hentikan coroutine visual secara paksa jika sedang berjalan
         if (visualCoroutine != null)
@@ -106,7 +113,11 @@ public class BossAttackShockwave : MonoBehaviour
             visualCoroutine = null;
         }
 
-        // Pindahkan fungsi reset ke LUAR dari pengecekan if, 
+        // Pastikan shield SELALU tertutup saat serangan diinterupsi
+        // (misalnya saat core berhasil dipukul atau saat phase transition)
+        glassShield?.SetShieldOpen(false);
+
+        // Pindahkan fungsi reset ke LUAR dari pengecekan if,
         // agar dipastikan SELALU tereksekusi (menghancurkan partikel dengan aman).
         if (bossVisual != null)
         {

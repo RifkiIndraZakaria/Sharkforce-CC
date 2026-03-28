@@ -123,14 +123,21 @@ public class BossDrone : MonoBehaviour
             return;
         }
 
-        // --- KODE YANG DIUBAH ---
         // Cek jarak ledakan dengan target saat ini (bisa player, bisa kepiting)
         if (currentTarget != null)
         {
-            float dist = Vector2.Distance(transform.position, currentTarget.position);
-            if (dist <= proximityBlastRadius)
+            // Jika target adalah player yang sudah mati, kosongkan target agar drone
+            // tidak terus mengejar dan mencegah ledakan yang tidak perlu.
+            PlayerHealth targetHealth = currentTarget.GetComponent<PlayerHealth>();
+            if (targetHealth != null && targetHealth.IsDead)
             {
-                Explode();
+                currentTarget = null;
+            }
+            else
+            {
+                float dist = Vector2.Distance(transform.position, currentTarget.position);
+                if (dist <= proximityBlastRadius)
+                    Explode();
             }
         }
     }
@@ -146,7 +153,7 @@ public class BossDrone : MonoBehaviour
 
         Vector3 startPos = transform.position;
 
-        // Tentukan arah menyebar secara acak. 
+        // Tentukan arah menyebar secara acak.
         // Y dibuat dominan ke atas/samping (-0.2f ke 1f) agar tidak langsung menabrak lantai arena
         Vector2 scatterDir = new Vector2(
             Random.Range(-1f, 1f),
@@ -194,9 +201,21 @@ public class BossDrone : MonoBehaviour
                 continue;
             }
 
-            // Kejar target saat ini (Kepiting ATAU Player)
-            Vector2 dir = ((Vector2)currentTarget.position - (Vector2)transform.position).normalized;
-            rb.linearVelocity = dir * chaseSpeed;
+            // Kejar target hanya jika berada di dalam chaseRadius.
+            // Di luar radius, drone melayang diam — sesuai deskripsi field
+            // "Di luar radius ini drone melayang diam".
+            float distToTarget = Vector2.Distance(transform.position, currentTarget.position);
+            if (distToTarget <= chaseRadius)
+            {
+                Vector2 dir = ((Vector2)currentTarget.position - (Vector2)transform.position).normalized;
+                rb.linearVelocity = dir * chaseSpeed;
+            }
+            else
+            {
+                // Hover di tempat — perlahan kurangi kecepatan
+                rb.linearVelocity = Vector2.Lerp(
+                    rb.linearVelocity, Vector2.zero, Time.deltaTime * 2f);
+            }
 
             yield return null;
         }
@@ -218,10 +237,16 @@ public class BossDrone : MonoBehaviour
             return;
         }
 
-        // Menyentuh player tapi tidak dash → meledak
+        // Menyentuh player tapi tidak sedang dash
         PlayerHealth ph = other.GetComponent<PlayerHealth>();
-        if (ph != null && !ph.IsDead)
-            Explode();
+        if (ph == null) return;
+
+        // Jangan meledak pada player yang sudah mati — mencegah
+        // efek ledakan dan damage yang tidak perlu setelah player
+        // mati oleh sebab lain (misal ditabrak kapal atau kehabisan HP).
+        if (ph.IsDead) return;
+
+        Explode();
     }
 
     // ──────────────────────────────────────────

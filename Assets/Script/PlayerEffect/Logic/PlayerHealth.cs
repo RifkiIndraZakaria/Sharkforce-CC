@@ -163,8 +163,21 @@ public class PlayerHealth : MonoBehaviour
         movement.enabled = false;
         playerDash.enabled = false;
         waterPhysics.enabled = false;
-        rb.gravityScale = deathGravity;
+
+        // ── BUG FIX "Terjun Bebas" ────────────────────────────────────────
+        // Matikan SEMUA Collider2D pada player dan seluruh child-nya.
+        // Tanpa ini, boss yang bergerak via transform.position akan terus
+        // mendorong Rigidbody player lewat physics overlap resolution,
+        // sehingga velocity yang sudah di-zero-kan langsung ter-override
+        // lagi di frame berikutnya → player terpental/terjun bebas.
+        foreach (var col in GetComponentsInChildren<Collider2D>())
+            col.enabled = false;
+
         rb.linearVelocity = Vector2.zero;
+        // Tambah sedikit linear damping agar tidak melayang liar
+        // jika ada residual force yang sempat masuk sebelum collider dimatikan.
+        rb.linearDamping = 3f;
+        rb.gravityScale = deathGravity;  // drift pelan ke bawah sebagai efek visual
 
         playerAnimator?.SetFearEyes(true);
         playerAnimator?.StopAnimator();
@@ -212,13 +225,17 @@ public class PlayerHealth : MonoBehaviour
             CameraShake.Instance?.Shake(0.5f, 0.5f); // Opsional: Beri getaran kamera keras
         }
 
-        // 2. Sembunyikan visual player agar terlihat hancur lebur
-        SpriteRenderer sr = GetComponent<SpriteRenderer>();
-        if (sr != null) sr.enabled = false;
+        // 2. Sembunyikan SEMUA SpriteRenderer (root + children) agar
+        //    tidak ada bagian tubuh yang masih terlihat setelah ledakan.
+        foreach (var sr in GetComponentsInChildren<SpriteRenderer>())
+            sr.enabled = false;
 
-        // 3. Matikan collider agar tidak memicu trigger lain saat sedang proses mati
-        Collider2D col = GetComponent<Collider2D>();
-        if (col != null) col.enabled = false;
+        // 3. Matikan SEMUA Collider2D (root + children) — penting agar
+        //    Die() tidak menerima lagi dorongan fisika dari boss.
+        //    Menggunakan GetComponentsInChildren agar child collider
+        //    (misal hitbox terpisah) ikut dimatikan.
+        foreach (var col in GetComponentsInChildren<Collider2D>())
+            col.enabled = false;
 
         // 4. Set HP jadi 0 dan panggil fungsi Die bawaanmu dengan penyebab spesifik
         currentHealth = 0f;
