@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "TrashObjectData",
-                 menuName = "Game/Trash Object Data")]
+                 menuName = "Game/Object Data/Trash")]
 public class TrashObjectData : ScriptableObject
 {
     [Header("Info")]

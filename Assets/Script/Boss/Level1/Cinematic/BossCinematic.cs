@@ -22,6 +22,10 @@ public class BossCinematic : MonoBehaviour
     [SerializeField] private string bossName = "Kapal Tua";
     [SerializeField] private string bossSubtitle = "Penjaga Laut Hitam";
 
+    [Header("UI Hiding")]
+    [SerializeField] private CanvasGroup gameplayHUDGroup; // Drag GameObject 'GameplayHUD' ke sini
+    [SerializeField] private float uiFadeDuration = 0.5f;
+
     [Header("Player Cinematic")]
     [SerializeField] private PlayerCinematicMovement playerCinematicMovement;
     [SerializeField] private Transform stageCenter;
@@ -58,6 +62,8 @@ public class BossCinematic : MonoBehaviour
         isPlayingCinematic = true;
         FreezeGameplay();
 
+        yield return StartCoroutine(FadeHUD(0f));
+
         // 1, 2, & 3. Fokus ke Boss -> Tunggu Sebentar -> Pindah ke Tengah Stage sambil Zoom Out
         // (Fungsi ini sudah menangani ketiganya berkat update di BossCameraZoom sebelumnya)
         yield return StartCoroutine(
@@ -89,6 +95,8 @@ public class BossCinematic : MonoBehaviour
         // Tambahan: Tunggu sebentar (misal 0.8 detik) agar animasi kamera 
         // yang bergerak kembali ke Player selesai sebelum control dikembalikan
         yield return new WaitForSecondsRealtime(0.8f);
+
+        yield return StartCoroutine(FadeHUD(1f));
 
         // Unfreeze dan mulai battle
         UnfreezeGameplay();
@@ -309,5 +317,26 @@ public class BossCinematic : MonoBehaviour
 
         bossMovement?.ResumePatrol();
         if (bossManager != null) bossManager.ResumeBattle();
+    }
+
+    // Fungsi untuk menyembunyikan/menampilkan HUD
+    private IEnumerator FadeHUD(float targetAlpha)
+    {
+        if (gameplayHUDGroup == null) yield break;
+
+        float startAlpha = gameplayHUDGroup.alpha;
+        float elapsed = 0f;
+
+        while (elapsed < uiFadeDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            gameplayHUDGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, elapsed / uiFadeDuration);
+            yield return null;
+        }
+
+        gameplayHUDGroup.alpha = targetAlpha;
+
+        // Matikan raycast agar UI tidak bisa diklik saat transparan
+        gameplayHUDGroup.blocksRaycasts = (targetAlpha > 0.5f);
     }
 }

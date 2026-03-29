@@ -1076,7 +1076,7 @@ MonoBehaviour:
   - sceneName: MainMenu
     sceneType: 0
   - sceneName: Archive
-    sceneType: 2
+    sceneType: 3
   - sceneName: Option
     sceneType: 8
   - sceneName: Credit

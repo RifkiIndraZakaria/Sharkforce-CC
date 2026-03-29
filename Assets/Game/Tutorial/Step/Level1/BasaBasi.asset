@@ -15,9 +15,21 @@ MonoBehaviour:
   showGuide: 1
   guideSprite: {fileID: 0}
   guideName: 
-  tutorialText: 
+  tutorialText: ini basa basi dulu
   waitForInput: 1
-  objectives: []
+  objectives:
+  - objectiveDescription: Destroy 2 Crab
+    objectiveType: 4
+    requiredCount: 2
+    objectiveId: 1
+    targetTag: 
+    moveDirection: {x: 0, y: 0}
+    moveDistance: 0
+    targetPosition: {fileID: 0}
+    reachRadius: 1.5
+    surviveSeconds: 10
+    currentCount: 0
+    surviveTimer: 0
   requireAllObjectives: 1
   triggerBossOnComplete: 0
   playerInvincible: 0

@@ -20,50 +20,53 @@ public class TutorialUI : MonoBehaviour
     [SerializeField] private TMP_Text confirmButtonText;
 
     [Header("Objective")]
-    [SerializeField] private CanvasGroup objectiveCanvasGroup; // Tambahkan ini di Inspector
+    [SerializeField] private CanvasGroup objectiveCanvasGroup;
     [SerializeField] private GameObject objectivePanel;
-    [SerializeField] private Transform objectiveContainer; // parent semua entry
-    [SerializeField] private GameObject objectiveEntryPrefab; // prefab satu baris
+    [SerializeField] private Transform objectiveContainer;
+    [SerializeField] private GameObject objectiveEntryPrefab;
     [SerializeField] private GameObject objectiveCompleteEffect;
 
     [Header("Animasi")]
-    [SerializeField] private float fadeDuration = 0.4f; // Sedikit dilamakan agar lebih smooth
-    [SerializeField] private float slideDuration = 0.5f; // Durasi slide terpisah
-    [SerializeField] private float slideOffset = 250f; // Jarak slide diperjauh agar lebih terasa
+    [SerializeField] private float fadeDuration = 0.4f;
+    [SerializeField] private float slideDuration = 0.5f;
+    [SerializeField] private float slideOffset = 250f;
 
     private Vector2 panelOriginalPos;
     private Coroutine currentAnimation;
     private List<ObjectiveEntryUI> objectiveEntries = new List<ObjectiveEntryUI>();
+    private bool isShowingObjectiveOnly = false;
 
     private void Awake()
     {
         panelOriginalPos = mainPanel.anchoredPosition;
 
-        // Reset awal
         mainCanvasGroup.alpha = 0f;
         mainCanvasGroup.interactable = false;
         mainCanvasGroup.blocksRaycasts = false;
 
         if (objectiveCanvasGroup != null)
-        {
-            objectiveCanvasGroup.alpha = 1f; // Pastikan objective selalu solid
-        }
+            objectiveCanvasGroup.alpha = 0f;
 
         objectivePanel.SetActive(false);
         objectiveCompleteEffect.SetActive(false);
 
-        // Pastikan tidak add listener berkali-kali jika Awake dipanggil lagi
         confirmButton.onClick.RemoveAllListeners();
         confirmButton.onClick.AddListener(
-            () => TutorialManager.Instance?.OnPlayerConfirm()
-        );
+            () => TutorialManager.Instance?.OnPlayerConfirm());
     }
+
+    // ==============================
+    // Show
+    // ==============================
 
     public void ShowStep(TutorialStep step)
     {
-        // Tampilkan atau sembunyikan guide
-        guideImage.gameObject.SetActive(step.showGuide && step.guideSprite != null);
-        guideNameText.gameObject.SetActive(step.showGuide && !string.IsNullOrEmpty(step.guideName));
+        isShowingObjectiveOnly = false;
+
+        guideImage.gameObject.SetActive(
+            step.showGuide && step.guideSprite != null);
+        guideNameText.gameObject.SetActive(
+            step.showGuide && !string.IsNullOrEmpty(step.guideName));
 
         if (step.showGuide)
         {
@@ -74,10 +77,9 @@ public class TutorialUI : MonoBehaviour
         tutorialText.text = step.tutorialText;
         objectivePanel.SetActive(false);
 
-        bool hasObjectives = step.objectives != null && step.objectives.Length > 0;
+        bool hasObjectives = step.objectives != null &&
+                             step.objectives.Length > 0;
         confirmButtonText.text = hasObjectives ? "" : "";
-        // Note: You can change the "" strings above if you want different text
-        // when there are objectives vs when there are no objectives.
 
         if (currentAnimation != null) StopCoroutine(currentAnimation);
         currentAnimation = StartCoroutine(AnimateShowPanel());
@@ -85,21 +87,15 @@ public class TutorialUI : MonoBehaviour
 
     public void ShowObjectives(ObjectiveData[] objectives)
     {
-        if (objectiveContainer == null)
+        if (objectiveContainer == null || objectiveEntryPrefab == null)
         {
-            Debug.LogError("objectiveContainer NULL!");
+            Debug.LogError("objectiveContainer atau objectiveEntryPrefab NULL!");
             return;
         }
 
-        if (objectiveEntryPrefab == null)
-        {
-            Debug.LogError("objectiveEntryPrefab NULL!");
-            return;
-        }
-
+        isShowingObjectiveOnly = false;
         objectivePanel.SetActive(true);
 
-        // Pastikan objective terlihat sejak awal
         if (objectiveCanvasGroup != null)
         {
             objectiveCanvasGroup.alpha = 1f;
@@ -117,16 +113,16 @@ public class TutorialUI : MonoBehaviour
     {
         if (objectiveContainer == null || objectiveEntryPrefab == null)
         {
-            Debug.LogError("ObjectiveContainer atau Prefab null!");
+            Debug.LogError("objectiveContainer atau objectiveEntryPrefab NULL!");
             return;
         }
 
-        // Pastikan main panel tidak tampil
+        isShowingObjectiveOnly = true;
+
         mainCanvasGroup.alpha = 0f;
         mainCanvasGroup.interactable = false;
         mainCanvasGroup.blocksRaycasts = false;
 
-        // Aktifkan objective panel
         objectivePanel.SetActive(true);
         if (objectiveCanvasGroup != null)
         {
@@ -137,27 +133,24 @@ public class TutorialUI : MonoBehaviour
 
         SpawnObjectiveEntries(objectives);
 
-        // Animasi fade in objective panel saja
         if (currentAnimation != null) StopCoroutine(currentAnimation);
         currentAnimation = StartCoroutine(FadeInObjectiveOnly());
     }
 
-    /// <summary>
-    /// Menghapus semua entry objective lama dan men-spawn entry baru.
-    /// Dipanggil oleh ShowObjectives dan ShowObjectivesOnly untuk
-    /// menghindari duplikasi kode.
-    /// </summary>
+    // ==============================
+    // Spawn entries
+    // ==============================
+
     private void SpawnObjectiveEntries(ObjectiveData[] objectives)
     {
-        // Bersihkan entry lama
         foreach (Transform child in objectiveContainer)
             Destroy(child.gameObject);
         objectiveEntries.Clear();
 
-        // Spawn entry baru
         foreach (var obj in objectives)
         {
-            GameObject go = Instantiate(objectiveEntryPrefab, objectiveContainer);
+            GameObject go = Instantiate(objectiveEntryPrefab,
+                            objectiveContainer);
             ObjectiveEntryUI entry = go.GetComponent<ObjectiveEntryUI>();
 
             if (entry == null)
@@ -171,41 +164,51 @@ public class TutorialUI : MonoBehaviour
         }
     }
 
-    private IEnumerator FadeInObjectiveOnly()
-    {
-        if (objectiveCanvasGroup == null) yield break;
+    // ==============================
+    // Update progress
+    // ==============================
 
-        // Paksa panel utama mati total agar tidak menutupi layar
-        mainCanvasGroup.alpha = 0f;
-        mainCanvasGroup.interactable = false;
-        mainCanvasGroup.blocksRaycasts = false;
-
-        objectiveCanvasGroup.alpha = 0f;
-        float elapsed = 0f;
-
-        while (elapsed < fadeDuration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            objectiveCanvasGroup.alpha = Mathf.Lerp(0f, 1f, elapsed / fadeDuration);
-            yield return null;
-        }
-
-        objectiveCanvasGroup.alpha = 1f;
-        objectiveCanvasGroup.interactable = true;
-        objectiveCanvasGroup.blocksRaycasts = true;
-    }
-
+    /// <summary>
+    /// Update progress berdasarkan ObjectiveData.
+    /// Otomatis pilih format teks yang sesuai dengan tipe objective.
+    /// </summary>
     public void UpdateObjectiveProgress(ObjectiveData obj)
     {
-        // Update hanya entry yang sesuai
         foreach (var entry in objectiveEntries)
-            if (entry.ObjectiveData == obj)
+        {
+            if (entry.ObjectiveData != obj) continue;
+
+            // SurviveTime menampilkan detik, bukan count
+            if (obj.objectiveType == TutorialObjectiveType.SurviveTime)
+            {
+                int elapsed = Mathf.RoundToInt(obj.surviveTimer);
+                int total = Mathf.RoundToInt(obj.surviveSeconds);
+                entry.UpdateProgressText($"{elapsed} / {total} detik");
+            }
+            else
+            {
                 entry.UpdateProgress(obj.currentCount, obj.requiredCount);
+            }
+            break;
+        }
+    }
+
+    /// <summary>
+    /// Update progress SurviveTime secara eksplisit dari TutorialManager.
+    /// </summary>
+    public void UpdateSurviveProgress(ObjectiveData obj,
+                                       int elapsed, int total)
+    {
+        foreach (var entry in objectiveEntries)
+        {
+            if (entry.ObjectiveData != obj) continue;
+            entry.UpdateProgressText($"{elapsed} / {total} detik");
+            break;
+        }
     }
 
     public void ShowSingleObjectiveComplete(ObjectiveData obj)
     {
-        // Tandai objective ini selesai tapi tidak hilangkan
         foreach (var entry in objectiveEntries)
             if (entry.ObjectiveData == obj)
                 entry.SetCompleted();
@@ -228,25 +231,34 @@ public class TutorialUI : MonoBehaviour
         StartCoroutine(ObjectiveCompleteEffect());
     }
 
+    // ==============================
+    // Hide
+    // ==============================
+
     public void HidePanel()
     {
         if (currentAnimation != null) StopCoroutine(currentAnimation);
-        currentAnimation = StartCoroutine(AnimateHidePanel());
 
-        // Nonaktifkan tombol saat panel disembunyikan
+        if (isShowingObjectiveOnly)
+            currentAnimation = StartCoroutine(AnimateHideObjectiveOnly());
+        else
+            currentAnimation = StartCoroutine(AnimateHidePanel());
+
         confirmButton.interactable = false;
+        isShowingObjectiveOnly = false;
     }
 
-    // ==========================================
-    // Coroutine Animasi
-    // ==========================================
+    // ==============================
+    // Animasi
+    // ==============================
 
     private IEnumerator AnimateShowPanel()
     {
         mainCanvasGroup.blocksRaycasts = true;
-        confirmButton.interactable = false; // nonaktif selama animasi
+        confirmButton.interactable = false;
 
-        Vector2 startPos = new Vector2(panelOriginalPos.x, panelOriginalPos.y - slideOffset);
+        Vector2 startPos = new Vector2(
+            panelOriginalPos.x, panelOriginalPos.y - slideOffset);
         mainPanel.anchoredPosition = startPos;
 
         float elapsed = 0f;
@@ -254,35 +266,30 @@ public class TutorialUI : MonoBehaviour
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / slideDuration);
-
-            // Rumus Ease Out Back (Membuat efek memantul/bouncy sedikit di akhir)
             float c1 = 1.70158f;
             float c3 = c1 + 1f;
-            float easeT = 1f + c3 * Mathf.Pow(t - 1f, 3f) + c1 * Mathf.Pow(t - 1f, 2f);
+            float easeT = 1f + c3 * Mathf.Pow(t - 1f, 3f)
+                              + c1 * Mathf.Pow(t - 1f, 2f);
 
-            // Pergerakan Slide
-            mainPanel.anchoredPosition = Vector2.LerpUnclamped(startPos, panelOriginalPos, easeT);
+            mainPanel.anchoredPosition = Vector2.LerpUnclamped(
+                startPos, panelOriginalPos, easeT);
 
-            // Fade In (menggunakan durasi terpisah agar fade lebih cepat dari slide)
             float fadeT = Mathf.Clamp01(elapsed / fadeDuration);
             mainCanvasGroup.alpha = Mathf.Lerp(0f, 1f, fadeT);
-
             yield return null;
         }
 
         mainPanel.anchoredPosition = panelOriginalPos;
         mainCanvasGroup.alpha = 1f;
         mainCanvasGroup.interactable = true;
-        confirmButton.interactable = true; // aktif setelah animasi selesai
+        confirmButton.interactable = true;
     }
 
     private IEnumerator AnimateToObjectiveMode()
     {
-        // Langsung matikan interaksi panel utama agar tidak double klik
         mainCanvasGroup.interactable = false;
         mainCanvasGroup.blocksRaycasts = false;
 
-        // PASTIKAN panel objective langsung tampil 100% dan bisa interaksi
         if (objectiveCanvasGroup != null)
         {
             objectiveCanvasGroup.alpha = 1f;
@@ -293,7 +300,6 @@ public class TutorialUI : MonoBehaviour
         float elapsed = 0f;
         float startAlpha = mainCanvasGroup.alpha;
 
-        // Fade out panel utama sepenuhnya
         while (elapsed < fadeDuration)
         {
             elapsed += Time.unscaledDeltaTime;
@@ -301,16 +307,35 @@ public class TutorialUI : MonoBehaviour
             mainCanvasGroup.alpha = Mathf.Lerp(startAlpha, 0f, t);
             yield return null;
         }
-
         mainCanvasGroup.alpha = 0f;
     }
 
-    private IEnumerator AnimateHidePanel()
+    private IEnumerator FadeInObjectiveOnly()
     {
+        if (objectiveCanvasGroup == null) yield break;
+
+        mainCanvasGroup.alpha = 0f;
         mainCanvasGroup.interactable = false;
         mainCanvasGroup.blocksRaycasts = false;
 
-        // Sembunyikan objective panel juga
+        objectiveCanvasGroup.alpha = 0f;
+        float elapsed = 0f;
+
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            objectiveCanvasGroup.alpha = Mathf.Lerp(0f, 1f,
+                elapsed / fadeDuration);
+            yield return null;
+        }
+
+        objectiveCanvasGroup.alpha = 1f;
+        objectiveCanvasGroup.interactable = true;
+        objectiveCanvasGroup.blocksRaycasts = true;
+    }
+
+    private IEnumerator AnimateHideObjectiveOnly()
+    {
         if (objectiveCanvasGroup != null)
         {
             objectiveCanvasGroup.interactable = false;
@@ -318,39 +343,60 @@ public class TutorialUI : MonoBehaviour
         }
 
         float elapsed = 0f;
-
-        // --- PERBAIKAN DI SINI ---
-        // Pisahkan nilai start alpha agar tidak meminjam nilai dari panel lain
-        float mainStartAlpha = mainCanvasGroup.alpha;
-        float objStartAlpha = objectiveCanvasGroup != null ? objectiveCanvasGroup.alpha : 0f;
-
-        Vector2 startPos = mainPanel.anchoredPosition;
-        Vector2 targetPos = new Vector2(panelOriginalPos.x, panelOriginalPos.y - (slideOffset / 2f));
+        float startAlpha = objectiveCanvasGroup?.alpha ?? 0f;
 
         while (elapsed < fadeDuration)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / fadeDuration);
-            float e = t * t; // Efek ease-in sederhana
+            if (objectiveCanvasGroup != null)
+                objectiveCanvasGroup.alpha = Mathf.Lerp(startAlpha, 0f, t);
+            yield return null;
+        }
 
-            // Animasikan posisi panel utama turun sedikit
-            mainPanel.anchoredPosition = Vector2.LerpUnclamped(startPos, targetPos, e);
+        if (objectiveCanvasGroup != null)
+            objectiveCanvasGroup.alpha = 0f;
+        objectivePanel.SetActive(false);
+    }
 
-            // --- PERBAIKAN DI SINI ---
-            // Fade out masing-masing panel dari nilainya sendiri-sendiri
-            mainCanvasGroup.alpha = Mathf.Lerp(mainStartAlpha, 0f, t);
+    private IEnumerator AnimateHidePanel()
+    {
+        mainCanvasGroup.interactable = false;
+        mainCanvasGroup.blocksRaycasts = false;
+
+        if (objectiveCanvasGroup != null)
+        {
+            objectiveCanvasGroup.interactable = false;
+            objectiveCanvasGroup.blocksRaycasts = false;
+        }
+
+        float elapsed = 0f;
+        float startAlphaMain = mainCanvasGroup.alpha;
+        float startAlphaObj = objectiveCanvasGroup?.alpha ?? 0f;
+        Vector2 startPos = mainPanel.anchoredPosition;
+        Vector2 targetPos = new Vector2(
+            panelOriginalPos.x,
+            panelOriginalPos.y - slideOffset / 2f);
+
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / fadeDuration);
+            float e = t * t;
+
+            mainPanel.anchoredPosition = Vector2.LerpUnclamped(
+                startPos, targetPos, e);
+            mainCanvasGroup.alpha = Mathf.Lerp(startAlphaMain, 0f, t);
 
             if (objectiveCanvasGroup != null)
-                objectiveCanvasGroup.alpha = Mathf.Lerp(objStartAlpha, 0f, t);
+                objectiveCanvasGroup.alpha = Mathf.Lerp(startAlphaObj, 0f, t);
 
             yield return null;
         }
 
-        // Pastikan alpha benar-benar 0 di akhir animasi
         mainCanvasGroup.alpha = 0f;
         if (objectiveCanvasGroup != null)
             objectiveCanvasGroup.alpha = 0f;
-
         objectivePanel.SetActive(false);
     }
 

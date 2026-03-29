@@ -18,10 +18,8 @@ MonoBehaviour:
   totalScore: 180
   coin: 1
   deathCause: Tutorial Selesai
-  discoveredTrash:
-  - Glass Bottle
-  destroyedTrash:
-  - Glass Bottle
+  discoveredTrash: []
+  destroyedTrash: []
   discoveredEnemies: []
   defeatedEnemies: []
   scorePerCoin: 100

@@ -1,16 +1,10 @@
 ﻿using UnityEngine;
+using System.Collections.Generic;
 
 /// <summary>
 /// Perilaku ikan individual dalam kawanan.
-///
-/// ┌─ STATE MACHINE ──────────────────────────────────────┐
-/// │  Schooling  → Cohesion + Separation + Wander noise  │
-/// │  Scattering → Kabur dari ancaman                    │
-/// │  Returning  → Kembali ke pusat kawanan              │
-/// └──────────────────────────────────────────────────────┘
-///
-/// Tidak menggunakan Rigidbody2D — posisi diatur manual
-/// lewat transform untuk performa dan kontrol lebih baik.
+/// Menggabungkan logika Boids (Cohesion, Separation) dengan 
+/// sistem visual animasi Normal/Flip.
 /// </summary>
 public class Fish : MonoBehaviour
 {
@@ -19,24 +13,31 @@ public class Fish : MonoBehaviour
     // ── Referensi ─────────────────────────────────────────────
     private FishSchool school;
     private FishSchoolData data;
-    private SpriteRenderer spriteRenderer;
+
+    [Header("Visuals & Animation")]
+    [SerializeField] private Animator animator;
+    [SerializeField] private GameObject normalRoot; // Masukkan child "Normal" ke sini
+    [SerializeField] private GameObject flipRoot;   // Masukkan child "Flip" ke sini
 
     // ── State ─────────────────────────────────────────────────
     private FishState state = FishState.Schooling;
-    private Vector2 logicalPosition; // posisi murni tanpa efek visual
+    private Vector2 logicalPosition; // posisi murni tanpa efek visual bobbing
     private Vector2 velocity;
     private Vector2 scatterDirection;
     private float bobTimer;
 
+    // Status animasi
+    private bool isFacingRight = false; // Jika sprite asli menghadap KIRI, biarkan false
+    private bool isFlipping = false;
+
     // ── Public ────────────────────────────────────────────────
-    // Dibaca ikan lain untuk perhitungan separation
     public Vector2 LogicalPosition => logicalPosition;
 
-    // ─────────────────────────────────────────────────────────
-
-    private void Awake()
+    private void Start()
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        // Pastikan visual awal diset dengan benar
+        if (normalRoot != null) normalRoot.SetActive(true);
+        if (flipRoot != null) flipRoot.SetActive(false);
     }
 
     public void Initialize(FishSchool school, FishSchoolData data)
@@ -45,173 +46,180 @@ public class Fish : MonoBehaviour
         this.data = data;
         logicalPosition = transform.position;
 
-        // Offset acak agar tiap ikan berbeda fase naik-turunnya
-        // Kalau semua mulai dari 0, mereka semua gerak serentak = terlihat aneh
-        bobTimer = Random.Range(0f, Mathf.PI * 2f);
+        // Randomize awal bobbing agar ikan tidak naik turun secara serempak
+        bobTimer = Random.Range(0f, 10f);
     }
 
     private void Update()
     {
         if (school == null || data == null) return;
 
-        bobTimer += Time.deltaTime * data.swimBobFrequency;
+        CalculateVelocity();
 
-        // Update kecepatan berdasarkan state
-        switch (state)
-        {
-            case FishState.Schooling: UpdateSchooling(); break;
-            case FishState.Scattering: UpdateScattering(); break;
-            case FishState.Returning: UpdateReturning(); break;
-        }
-
-        // Gerakkan posisi logis
+        // Update posisi secara logika
         logicalPosition += velocity * Time.deltaTime;
 
-        // Terapkan posisi ke transform + efek bob
-        // KONSEP: logicalPosition = posisi "beneran"
-        //         bobY = lapisan visual naik-turun di atas posisi beneran
-        float bobY = Mathf.Sin(bobTimer) * data.swimBobAmplitude;
-        transform.position = new Vector3(logicalPosition.x,
-                                         logicalPosition.y + bobY,
-                                         transform.position.z);
-        UpdateFacingDirection();
+        // Tambahkan efek bobbing (naik-turun sedikit di air)
+        bobTimer += Time.deltaTime * 2f;
+        float bobOffset = Mathf.Sin(bobTimer) * 0.05f;
+
+        // Terapkan ke Transform sesungguhnya
+        transform.position = logicalPosition + new Vector2(0f, bobOffset);
+
+        // Update arah hadap dan animasi
+        UpdateVisuals();
     }
 
-    // ── State: Schooling ──────────────────────────────────────
-
-    private void UpdateSchooling()
+    // ── Logika Kawanan (Boids) ────────────────────────────────
+    private void CalculateVelocity()
     {
-        // ──────────────────────────────────────────────────────
-        // ATURAN 1: COHESION — Tarik ke pusat kawanan
-        // Ini yang membuat kawanan tetap bersatu.
-        // ──────────────────────────────────────────────────────
-        Vector2 toCenter = school.SchoolCenter - logicalPosition;
-        float distToCenter = toCenter.magnitude;
-        Vector2 cohesionForce = distToCenter > 0.05f
-            ? toCenter.normalized * data.followSpeed
-            : Vector2.zero;
+        switch (state)
+        {
+            case FishState.Schooling:
+                // 1. Menuju pusat (Cohesion)
+                Vector2 toCenter = school.SchoolCenter - logicalPosition;
+                Vector2 cohesion = toCenter.normalized * data.followSpeed;
 
-        // ──────────────────────────────────────────────────────
-        // ATURAN 2: SEPARATION — Hindari ikan yang terlalu dekat
-        // Ini yang membuat ikan tidak semua menumpuk di satu titik.
-        // ──────────────────────────────────────────────────────
-        Vector2 separationForce = CalculateSeparation();
+                // 2. Menjauhi teman (Separation)
+                Vector2 separation = Vector2.zero;
+                int separateCount = 0;
 
-        // ──────────────────────────────────────────────────────
-        // ATURAN 3: WANDER NOISE — Gerakan acak kecil
-        // Membuat kawanan terlihat "hidup" dan tidak robotik.
-        // ──────────────────────────────────────────────────────
-        Vector2 wanderNoise = Random.insideUnitCircle * 0.15f;
+                foreach (Fish other in school.Fishes)
+                {
+                    if (other == this || other == null) continue;
 
-        // Gabungkan semua gaya
-        Vector2 targetVelocity = cohesionForce
-                               + (separationForce * data.separationForce)
-                               + wanderNoise;
+                    float dist = Vector2.Distance(logicalPosition, other.LogicalPosition);
+                    if (dist < data.separationRadius && dist > 0.001f)
+                    {
+                        Vector2 away = (logicalPosition - other.LogicalPosition).normalized;
+                        separation += away / dist; // Semakin dekat, gaya menolak semakin kuat
+                        separateCount++;
+                    }
+                }
 
-        // Lerp = akselerasi halus menuju target velocity
-        // Tanpa Lerp, ikan akan snap langsung → terlihat kaku
-        velocity = Vector2.Lerp(velocity, targetVelocity, Time.deltaTime * 4f);
+                if (separateCount > 0)
+                {
+                    separation = (separation / separateCount).normalized * data.separationForce;
+                }
+
+                // Gabungkan gaya
+                Vector2 targetVelocity = cohesion + separation;
+                velocity = Vector2.Lerp(velocity, targetVelocity, Time.deltaTime * 2f);
+
+                // Batasi kecepatan maksimal saat santai
+                if (velocity.magnitude > data.wanderSpeed)
+                    velocity = velocity.normalized * data.wanderSpeed;
+                break;
+
+            case FishState.Scattering:
+                // Bergerak lurus cepat menjauh saat player mendekat
+                velocity = scatterDirection * data.scatterSpeed;
+                break;
+
+            case FishState.Returning:
+                // Kembali perlahan ke pusat kawanan
+                Vector2 returnDir = (school.SchoolCenter - logicalPosition).normalized;
+                velocity = Vector2.Lerp(velocity, returnDir * data.returnSpeed, Time.deltaTime * 3f);
+
+                // Jika sudah cukup dekat dengan pusat, kembali ke mode normal (Schooling)
+                if (Vector2.Distance(logicalPosition, school.SchoolCenter) < data.schoolRadius)
+                {
+                    state = FishState.Schooling;
+                }
+                break;
+        }
+    }
+
+    // ── Logika Visual & Animasi (Flip) ────────────────────────
+    private void UpdateVisuals()
+    {
+        // Jika sedang dalam proses animasi balik badan, abaikan input arah baru
+        if (isFlipping) return;
+
+        // Cek arah gerak ikan berdasarkan velocity
+        if (Mathf.Abs(velocity.x) > 0.1f)
+        {
+            bool movingRight = velocity.x > 0f;
+
+            // Jika arah gerak BERBEDA dengan arah hadap saat ini, mulai putar!
+            if (movingRight != isFacingRight)
+            {
+                StartFlip(movingRight);
+            }
+        }
+    }
+
+    private void StartFlip(bool movingRight)
+    {
+        isFlipping = true;
+        isFacingRight = movingRight;
+
+        // 1. Matikan visual normal, nyalakan visual flip
+        if (normalRoot != null) normalRoot.SetActive(false);
+        if (flipRoot != null) flipRoot.SetActive(true);
+
+        // 2. Mainkan animasi
+        if (animator != null)
+        {
+            animator.SetTrigger("Flip");
+        }
+        else
+        {
+            // Fallback instan: Jika tidak sengaja lupa pasang Animator
+            OnFlipFinished();
+        }
     }
 
     /// <summary>
-    /// Hitung gaya menjauh dari semua ikan tetangga yang terlalu dekat.
-    /// KONSEP: Semakin dekat jaraknya, semakin besar gaya tolaknya.
-    /// Ini disebut "inverse distance weighting".
+    /// FUNGSI INI HARUS DIPANGGIL LEWAT ANIMATION EVENT
+    /// Letakkan event ini di FRAME TERAKHIR pada Animation Clip "Flip"
     /// </summary>
-    private Vector2 CalculateSeparation()
+    public void OnFlipFinished()
     {
-        Vector2 avoidance = Vector2.zero;
-        int neighbors = 0;
+        // 1. Matikan visual flip, kembalikan ke visual normal
+        if (flipRoot != null) flipRoot.SetActive(false);
+        if (normalRoot != null) normalRoot.SetActive(true);
 
-        foreach (Fish other in school.Fishes)
+        // 2. Balik arah menggunakan Local Scale X pada NormalRoot
+        // PENTING: Jika sprite asli menghadap KIRI, rumusnya: isFacingRight ? -1f : 1f;
+        // PENTING: Jika sprite asli menghadap KANAN, rumusnya: isFacingRight ? 1f : -1f;
+        float scaleX = isFacingRight ? -1f : 1f;
+
+        if (normalRoot != null)
         {
-            if (other == this || other == null) continue;
-
-            float dist = Vector2.Distance(logicalPosition, other.LogicalPosition);
-
-            if (dist < data.separationRadius && dist > 0.001f)
-            {
-                Vector2 awayDir = (logicalPosition - other.LogicalPosition).normalized;
-                // strength: 1.0 ketika sangat dekat → 0.0 tepat di batas radius
-                float strength = 1f - (dist / data.separationRadius);
-                avoidance += awayDir * strength;
-                neighbors++;
-            }
+            normalRoot.transform.localScale = new Vector3(scaleX, 1f, 1f);
         }
 
-        return neighbors > 0 ? avoidance / neighbors : Vector2.zero;
+        // 3. Status selesai
+        isFlipping = false;
     }
 
-    // ── State: Scattering ─────────────────────────────────────
+    // ── Public API (Dipanggil oleh FishSchool) ────────────────
 
-    private void UpdateScattering()
-    {
-        velocity = Vector2.Lerp(velocity,
-                                scatterDirection * data.scatterSpeed,
-                                Time.deltaTime * 8f);
-
-        // Kalau sudah cukup jauh, perlahan berhenti
-        float dist = Vector2.Distance(logicalPosition, school.SchoolCenter);
-        if (dist >= data.scatterDistance)
-            velocity = Vector2.Lerp(velocity, Vector2.zero, Time.deltaTime * 3f);
-    }
-
-    // ── State: Returning ─────────────────────────────────────
-
-    private void UpdateReturning()
-    {
-        Vector2 toCenter = school.SchoolCenter - logicalPosition;
-        float dist = toCenter.magnitude;
-
-        if (dist > data.schoolRadius * 0.6f)
-            velocity = Vector2.Lerp(velocity,
-                                    toCenter.normalized * data.returnSpeed,
-                                    Time.deltaTime * 4f);
-        else
-            state = FishState.Schooling; // Sudah kembali → mode normal
-    }
-
-    // ── Visual ────────────────────────────────────────────────
-
-    private void UpdateFacingDirection()
-    {
-        if (spriteRenderer == null) return;
-        if (Mathf.Abs(velocity.x) > 0.1f)
-            spriteRenderer.flipX = velocity.x < 0f;
-    }
-
-    // ── Public API ────────────────────────────────────────────
-
-    /// <summary>Dipanggil oleh FishSchool saat player mendekat.</summary>
     public void OnScatter(Vector2 threatPosition)
     {
         state = FishState.Scattering;
 
         // Arah dasar: menjauhi ancaman
         Vector2 awayDir = (logicalPosition - threatPosition).normalized;
-        // Tambah variasi sudut → efek kipas berpencar
-        float randomAngle = Random.Range(-data.scatterAngleVariation,
-                                            data.scatterAngleVariation);
+
+        // Tambah variasi sudut agar menyebar seperti kipas
+        float randomAngle = Random.Range(-data.scatterAngleVariation, data.scatterAngleVariation);
         scatterDirection = RotateVector(awayDir, randomAngle);
     }
 
-    /// <summary>Dipanggil oleh FishSchool setelah returnDelay berlalu.</summary>
-    public void OnReturn() => state = FishState.Returning;
+    public void OnReturn()
+    {
+        state = FishState.Returning;
+    }
 
     // ── Utility ───────────────────────────────────────────────
 
-    /// <summary>
-    /// Rotasi Vector2 sebesar 'degrees' derajat.
-    /// Pakai rumus matriks rotasi 2D:
-    ///   x' = x·cos(θ) - y·sin(θ)
-    ///   y' = x·sin(θ) + y·cos(θ)
-    /// </summary>
     private static Vector2 RotateVector(Vector2 v, float degrees)
     {
         float rad = degrees * Mathf.Deg2Rad;
         float cos = Mathf.Cos(rad);
         float sin = Mathf.Sin(rad);
-        return new Vector2(cos * v.x - sin * v.y,
-                           sin * v.x + cos * v.y);
+        return new Vector2(v.x * cos - v.y * sin, v.x * sin + v.y * cos);
     }
 }

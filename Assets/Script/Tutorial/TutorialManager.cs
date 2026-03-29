@@ -57,7 +57,7 @@ public class TutorialManager : MonoBehaviour
     // Show Step
     // ==============================
 
-private void ShowStep(int index)
+    private void ShowStep(int index)
     {
         if (index >= tutorialData.steps.Length)
         {
@@ -82,28 +82,18 @@ private void ShowStep(int index)
         if (playerMovement != null)
             playerStartPosition = playerMovement.transform.position;
 
-        // --- TAMBAHKAN BARIS INI ---
-        // Panggil ApplyOverride di sini agar objek (seperti kapal boss) 
-        // langsung aktif saat step ini dimulai, terlepas dari apakah ada objective atau tidak.
         stepOverride?.ApplyOverride(step);
-        // ---------------------------
 
-        // Step dengan waitForInput = false dan ada objective
         if (!step.waitForInput && step.objectives != null
             && step.objectives.Length > 0)
         {
             Time.timeScale = 1f;
             isTutorialActive = true;
             isWaitingObjective = true;
-
-            // (Opsional) Blok kode override lama di sini bisa Anda hapus 
-            // karena sudah ditangani oleh ApplyOverride di atas.
-            
             tutorialUI.ShowObjectivesOnly(step.objectives);
             return;
         }
 
-        // Normal — pause dan tampilkan panel teks
         Time.timeScale = 0f;
         tutorialUI.ShowStep(step);
     }
@@ -134,7 +124,6 @@ private void ShowStep(int index)
                 StartCoroutine(TriggerBossWithDelay());
                 return;
             }
-
             NextStep();
             return;
         }
@@ -170,7 +159,7 @@ private void ShowStep(int index)
     }
 
     // ==============================
-    // Update — cek objective Move
+    // Update — cek objective berbasis frame
     // ==============================
 
     private void Update()
@@ -181,56 +170,150 @@ private void ShowStep(int index)
         foreach (var obj in CurrentObjectives)
         {
             if (obj.IsCompleted) continue;
-            if (obj.objectiveType != TutorialObjectiveType.Move) continue;
-            if (playerMovement == null) continue;
 
-            Vector2 moved = (Vector2)playerMovement.transform.position
-                            - playerStartPosition;
-            float dot = Vector2.Dot(moved.normalized,
-                            obj.moveDirection.normalized);
+            switch (obj.objectiveType)
+            {
+                // ── Move: gerak ke arah tertentu ──────────────────
+                case TutorialObjectiveType.Move:
+                    CheckMoveObjective(obj);
+                    break;
 
-            if (dot > 0.5f && moved.magnitude >= obj.moveDistance)
-                IncrementObjective(obj);
+                // ── ReachPosition: dekati Transform target ─────────
+                case TutorialObjectiveType.ReachPosition:
+                    CheckReachPositionObjective(obj);
+                    break;
+
+                // ── SurviveTime: bertahan selama N detik ───────────
+                case TutorialObjectiveType.SurviveTime:
+                    CheckSurviveTimeObjective(obj);
+                    break;
+            }
         }
 
         CheckAllObjectivesComplete();
     }
 
+    // ── Move ──────────────────────────────────────────────────────
+    private void CheckMoveObjective(ObjectiveData obj)
+    {
+        if (playerMovement == null) return;
+
+        Vector2 moved = (Vector2)playerMovement.transform.position
+                        - playerStartPosition;
+        float dot = Vector2.Dot(moved.normalized,
+                        obj.moveDirection.normalized);
+
+        if (dot > 0.5f && moved.magnitude >= obj.moveDistance)
+            IncrementObjective(obj);
+    }
+
+    // ── ReachPosition ─────────────────────────────────────────────
+    private void CheckReachPositionObjective(ObjectiveData obj)
+    {
+        if (playerMovement == null) return;
+        if (obj.targetPosition == null)
+        {
+            Debug.LogWarning($"[TutorialManager] Objective '{obj.objectiveDescription}' " +
+                             "tipe ReachPosition tapi targetPosition belum di-assign!");
+            return;
+        }
+
+        float dist = Vector2.Distance(
+            (Vector2)playerMovement.transform.position,
+            (Vector2)obj.targetPosition.position);
+
+        if (dist <= obj.reachRadius)
+            IncrementObjective(obj);
+    }
+
+    // ── SurviveTime ───────────────────────────────────────────────
+    private void CheckSurviveTimeObjective(ObjectiveData obj)
+    {
+        if (playerHealth != null && playerHealth.IsDead)
+        {
+            obj.surviveTimer = 0f;
+            tutorialUI.UpdateSurviveProgress(obj, 0,
+                Mathf.RoundToInt(obj.surviveSeconds)); // ← BENAR
+            return;
+        }
+
+        obj.surviveTimer += Time.deltaTime;
+        // Update progress bar dengan nilai detik, bukan count
+        int secondsLeft = Mathf.CeilToInt(
+            obj.surviveSeconds - obj.surviveTimer);
+        tutorialUI.UpdateSurviveProgress(obj,
+            Mathf.RoundToInt(obj.surviveTimer),
+            Mathf.RoundToInt(obj.surviveSeconds));
+
+        if (obj.surviveTimer >= obj.surviveSeconds)
+            IncrementObjective(obj);
+    }
+
     // ==============================
-    // Report methods
+    // Report methods — dipanggil dari script lain
     // ==============================
 
+    // ── Dash ──────────────────────────────────────────────────────
     public void ReportDash()
     {
         if (!isWaitingObjective) return;
-        ReportObjective(TutorialObjectiveType.Dash, "");
+        ReportObjective(TutorialObjectiveType.Dash, "", "");
     }
 
+    // ── DestroyByTag (sistem lama, tetap kompatibel) ──────────────
     public void ReportDestroyObject(string tag)
     {
         if (!isWaitingObjective) return;
-        ReportObjective(TutorialObjectiveType.DestroyObject, tag);
+        ReportObjective(TutorialObjectiveType.DestroyByTag, tag, "");
     }
 
+    // ── DestroyObject by ID (BARU) ────────────────────────────────
+    // Dipanggil oleh ObjectiveTarget.OnDestroy()
+    public void ReportDestroyById(string id)
+    {
+        if (!isWaitingObjective) return;
+        ReportObjective(TutorialObjectiveType.DestroyObject, "", id);
+    }
+
+    // ── CollectItem ───────────────────────────────────────────────
     public void ReportCollectItem(string tag)
     {
         if (!isWaitingObjective) return;
-        ReportObjective(TutorialObjectiveType.CollectItem, tag);
+        ReportObjective(TutorialObjectiveType.CollectItem, tag, "");
     }
 
+    // ── EnterWater ────────────────────────────────────────────────
     public void ReportEnterWater()
     {
         if (!isWaitingObjective) return;
-        ReportObjective(TutorialObjectiveType.EnterWater, "");
+        ReportObjective(TutorialObjectiveType.EnterWater, "", "");
     }
 
-    public void ReportCustomObjective(string objectiveId)
+    // ── EnterZone by ID (BARU) ────────────────────────────────────
+    // Dipanggil oleh ObjectiveTarget.OnTriggerEnter2D()
+    public void ReportEnterZone(string id)
     {
         if (!isWaitingObjective) return;
-        ReportObjective(TutorialObjectiveType.Custom, objectiveId);
+        ReportObjective(TutorialObjectiveType.EnterZone, "", id);
     }
 
-    private void ReportObjective(TutorialObjectiveType type, string tag)
+    // ── Custom ────────────────────────────────────────────────────
+    public void ReportCustomObjective(string id)
+    {
+        if (!isWaitingObjective) return;
+        ReportObjective(TutorialObjectiveType.Custom, "", id);
+    }
+
+    // ── Core matching logic ───────────────────────────────────────
+    /// <summary>
+    /// Cocokkan laporan dengan objective yang belum selesai.
+    /// Matching priority:
+    ///   1. objectiveType harus sama
+    ///   2. Jika tipe pakai tag → targetTag harus cocok
+    ///   3. Jika tipe pakai id  → objectiveId harus cocok
+    /// </summary>
+    private void ReportObjective(TutorialObjectiveType type,
+                                  string tag, string id)
     {
         if (CurrentObjectives == null) return;
 
@@ -238,13 +321,23 @@ private void ShowStep(int index)
         {
             if (obj.IsCompleted) continue;
             if (obj.objectiveType != type) continue;
+
+            // Cocokkan tag jika relevan
             if (!string.IsNullOrEmpty(obj.targetTag) &&
                 obj.targetTag != tag) continue;
 
+            // Cocokkan id jika relevan
+            if (!string.IsNullOrEmpty(obj.objectiveId) &&
+                obj.objectiveId != id) continue;
+
             IncrementObjective(obj);
-            break;
+            break; // satu laporan = satu objective
         }
     }
+
+    // ==============================
+    // Increment & Check
+    // ==============================
 
     private void IncrementObjective(ObjectiveData obj)
     {
@@ -288,9 +381,10 @@ private void ShowStep(int index)
 
         yield return new WaitForSecondsRealtime(CurrentStep.completionDelay);
 
-        // ── Cek boss step ──
         bool isBossStep = CurrentObjectives != null &&
-                          CurrentObjectives.Any(o => o.targetTag == "BossDefeated");
+                          CurrentObjectives.Any(o =>
+                              o.objectiveId == "BossDefeated" ||
+                              o.targetTag == "BossDefeated");
         if (isBossStep)
         {
             yield return StartCoroutine(PlayCutsceneIfAny(CurrentStep));
@@ -300,7 +394,6 @@ private void ShowStep(int index)
             yield break;
         }
 
-        // ── Step dengan triggerBossOnComplete ──
         if (CurrentStep.triggerBossOnComplete)
         {
             Time.timeScale = 1f;
@@ -318,23 +411,16 @@ private void ShowStep(int index)
             yield break;
         }
 
-        // ── CUTSCENE setelah step selesai ──────────────────────────
-        // Diputar sebelum dialog dan sebelum panel baru muncul.
         yield return StartCoroutine(PlayCutsceneIfAny(CurrentStep));
-
-        // ── DIALOG setelah cutscene ────────────────────────────────
         yield return StartCoroutine(PlayDialogueIfAny(CurrentStep));
 
-        // ── Putuskan apakah perlu HidePanel ──
         bool isLastStep = currentStepIndex >= tutorialData.steps.Length - 1;
-
         if (!isLastStep)
         {
             TutorialStep nextStep = tutorialData.steps[currentStepIndex + 1];
             bool nextNeedsPanel = nextStep.waitForInput ||
                                   nextStep.objectives == null ||
                                   nextStep.objectives.Length == 0;
-
             if (nextNeedsPanel)
             {
                 tutorialUI.HidePanel();
@@ -352,52 +438,34 @@ private void ShowStep(int index)
     }
 
     // ==============================
-    // Helper — Cutscene & Dialog
+    // Cutscene & Dialog helpers
     // ==============================
 
-    /// <summary>
-    /// Putar cutscene dari step jika ada.
-    /// Jika CutscenePlayer tidak ada di scene, warning dan skip.
-    /// </summary>
     private IEnumerator PlayCutsceneIfAny(TutorialStep step)
     {
         if (step.cutsceneClip == null) yield break;
-
         if (CutscenePlayer.Instance == null)
         {
-            Debug.LogWarning("[TutorialManager] cutsceneClip diisi tapi " +
-                             "CutscenePlayer tidak ada di scene! " +
-                             "Tambahkan GameObject CutscenePlayer ke scene.");
+            Debug.LogWarning("[TutorialManager] cutsceneClip ada tapi " +
+                             "CutscenePlayer tidak ada di scene!");
             yield break;
         }
-
-        // Sembunyikan UI tutorial selama cutscene berjalan
         tutorialUI.HidePanel();
-
         yield return StartCoroutine(
             CutscenePlayer.Instance.PlayCutscene(step.cutsceneClip));
     }
 
-    /// <summary>
-    /// Putar dialog dari step jika ada.
-    /// Coroutine selesai saat dialog selesai.
-    /// </summary>
     private IEnumerator PlayDialogueIfAny(TutorialStep step)
     {
         if (step.completionDialogue == null) yield break;
-
         if (DialogueManager.Instance == null)
         {
-            Debug.LogWarning("[TutorialManager] completionDialogue diisi tapi " +
+            Debug.LogWarning("[TutorialManager] completionDialogue ada tapi " +
                              "DialogueManager tidak ada di scene!");
             yield break;
         }
-
-        // Pastikan game tidak pause saat dialog
         Time.timeScale = 1f;
-
         DialogueManager.Instance.StartDialogue(step.completionDialogue);
-
         yield return new WaitUntil(() =>
             DialogueManager.Instance != null &&
             !DialogueManager.Instance.IsDialogueActive);
@@ -427,8 +495,7 @@ private void ShowStep(int index)
         if (showResultOnComplete)
             StartCoroutine(ShowResultSequence());
         else
-            Debug.Log("Semua step selesai. " +
-                      "Menunggu aksi dari BossCinematic/Sistem Lain.");
+            Debug.Log("Semua step selesai. Menunggu sistem lain.");
     }
 
     private IEnumerator ShowResultSequence()

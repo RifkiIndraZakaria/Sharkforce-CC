@@ -19,17 +19,23 @@ MonoBehaviour:
   waitForInput: 1
   objectives:
   - objectiveDescription: Klik kanan untuk Dash
-    objectiveType: 2
+    objectiveType: 3
     requiredCount: 3
+    objectiveId: 
     targetTag: 
     moveDirection: {x: 0, y: 0}
     moveDistance: 0
-    currentCount: 0
+    targetPosition: {fileID: 0}
+    reachRadius: 1.5
+    surviveSeconds: 10
+    currentCount: 3
+    surviveTimer: 0
   requireAllObjectives: 1
-  completionDialogue: {fileID: 0}
   triggerBossOnComplete: 0
   playerInvincible: 1
   objectiveScoreReward: 50
+  cutsceneClip: {fileID: 0}
+  completionDialogue: {fileID: 0}
   completionDelay: 2
   delayBeforeNextStep: 2
   completionSound: {fileID: 0}

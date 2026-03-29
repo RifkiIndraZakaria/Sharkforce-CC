@@ -43,6 +43,14 @@ public class BossDrone : MonoBehaviour
     [SerializeField] private GameObject trailEffectPrefab;     // partikel ekor saat terbang
     [SerializeField] private Color warningColor = new Color(1f, 0.3f, 0.1f);
 
+    [Header("Eye Tracking Visual")]
+    [Tooltip("Drag child GameObject 'Eye' ke sini")]
+    [SerializeField] private Transform eyeTransform;
+    [Tooltip("Batas maksimal mata bisa bergeser dari tengah (unit)")]
+    [SerializeField] private float eyeTrackingRadius = 0.12f;
+    [Tooltip("Seberapa cepat mata bergerak menatap target")]
+    [SerializeField] private float eyeTrackingSpeed = 15f;
+
     [Tooltip("Drone berputar saat terbang (derajat/detik).")]
     [SerializeField] private float rotationSpeed = 180f;
 
@@ -70,6 +78,7 @@ public class BossDrone : MonoBehaviour
     private float originalChaseSpeed;
     private bool isEnraged = false;
     private Transform currentTarget;
+    private Vector2 initialEyeLocalPos;
 
     // ──────────────────────────────────────────
     // Unity Lifecycle
@@ -87,6 +96,11 @@ public class BossDrone : MonoBehaviour
     private void Start()
     {
         lifetimeTimer = lifetime;
+
+        if (eyeTransform != null)
+        {
+            initialEyeLocalPos = eyeTransform.localPosition;
+        }
 
         // Cari player
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
@@ -140,6 +154,8 @@ public class BossDrone : MonoBehaviour
                     Explode();
             }
         }
+
+        UpdateEyeTracking();
     }
 
     // ──────────────────────────────────────────
@@ -292,6 +308,13 @@ public class BossDrone : MonoBehaviour
             Instantiate(explosionEffectPrefab, transform.position,
                         Quaternion.identity);
 
+        if (BossCinematic.Instance != null && BossCinematic.Instance.IsPlayingCinematic)
+        {
+            // Langsung hancurkan objek tanpa memberikan damage atau efek ledakan besar
+            Destroy(gameObject);
+            return;
+        }
+
         // Area damage — cek semua collider dalam radius
         Collider2D[] hits = Physics2D.OverlapCircleAll(
             transform.position, explosionRadius);
@@ -349,7 +372,7 @@ public class BossDrone : MonoBehaviour
         if (enraged)
         {
             // Mode marah: Kecepatan 2x lipat dan warna jadi merah bata
-            chaseSpeed = originalChaseSpeed * 2.5f;
+            chaseSpeed = originalChaseSpeed * 1.5f;
             if (droneSprite != null) droneSprite.color = new Color(1f, 0.3f, 0.3f);
         }
         else
@@ -392,6 +415,41 @@ public class BossDrone : MonoBehaviour
             currentTarget = closestCrab;
         }
     }
+
+    // ── LOGIKA PERGERAKAN MATA YANG DIPERBARUI ────────────────
+    private void UpdateEyeTracking()
+    {
+        // Jika belum masukin referensi Eye di inspector, abaikan
+        if (eyeTransform == null) return;
+
+        // Default: Mata kembali ke posisi awal lokal jika tidak ada target
+        Vector2 targetEyePos = initialEyeLocalPos;
+
+        if (currentTarget != null)
+        {
+            // 1. Cari arah dari drone menuju target (Ini masih World Space / Global)
+            Vector2 worldDirection = (currentTarget.position - transform.position).normalized;
+
+            // 2. PERBAIKAN: Konversi arah Global menjadi arah Lokal si Drone
+            // Ini memastikan mata tetap bergeser ke arah player yang benar meski drone jungkir balik
+            Vector2 localDirection = transform.InverseTransformDirection(worldDirection);
+
+            // 3. Tentukan posisi tujuan mata menggunakan arah Lokal
+            targetEyePos = initialEyeLocalPos + (localDirection * eyeTrackingRadius);
+        }
+
+        // 4. Gerakkan mata dengan mulus menggunakan Lerp
+        eyeTransform.localPosition = Vector2.Lerp(
+            eyeTransform.localPosition,
+            targetEyePos,
+            Time.deltaTime * eyeTrackingSpeed
+        );
+
+        // 5. PERBAIKAN: Kunci rotasi mata agar tidak ikut berputar
+        // Quaternion.identity memaksa rotasi global mata selalu 0 (tegak)
+        eyeTransform.rotation = Quaternion.identity;
+    }
+    // ──────────────────────────────────────────────────────────
 
     private void OnDrawGizmosSelected()
     {

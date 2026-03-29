@@ -5,18 +5,17 @@ public class PlayerAnimator : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Animator animator;
-    [SerializeField] private GameObject normalRoot;   // GameObject "Normal"
-    [SerializeField] private GameObject flipRoot;     // GameObject "Flip"
+    [SerializeField] private GameObject normalRoot;
+    [SerializeField] private GameObject flipRoot;
     [SerializeField] private SpriteRenderer eyeRenderer;
     [SerializeField] private Sprite eyeNormal;
     [SerializeField] private Sprite eyeFear;
 
     [Header("Tilt")]
-    [SerializeField] private float maxTiltAngle = 25f;  // maksimal kemiringan dalam derajat
-    [SerializeField] private float tiltSpeed = 5f;       // kecepatan transisi tilt
-    [SerializeField] private Transform normalTiltRoot;   // drag GameObject "Normal"
-    [SerializeField] private Transform flipTiltRoot;     // drag GameObject "Flip"
-
+    [SerializeField] private float maxTiltAngle = 25f;
+    [SerializeField] private float tiltSpeed = 5f;
+    [SerializeField] private Transform normalTiltRoot;
+    [SerializeField] private Transform flipTiltRoot;
 
     private PlayerFollowMouse movement;
     private bool isFacingRight = false;
@@ -32,8 +31,6 @@ public class PlayerAnimator : MonoBehaviour
     {
         flipRoot.SetActive(false);
         normalRoot.SetActive(true);
-
-        // Sprite asli hadap kiri → scaleX = 1 sudah benar (tidak perlu mirror)
         normalRoot.transform.localScale = new Vector3(1f, 1f, 1f);
     }
 
@@ -41,7 +38,7 @@ public class PlayerAnimator : MonoBehaviour
     {
         HandleMovementAnim();
         HandleFlip();
-        HandleTilt(); // tambahkan ini
+        HandleTilt();
     }
 
     private void HandleMovementAnim()
@@ -54,29 +51,50 @@ public class PlayerAnimator : MonoBehaviour
     {
         if (isFlipping) return;
 
-        Vector2 vel = movement.GetCurrentVelocity();
+        // ── FIX: Gunakan posisi mouse sebagai sumber kebenaran ─────
+        //
+        // SEBELUM: flip berdasarkan velocity.x
+        //   → Masalah 1: velocity = 0 saat mouse di deadzone
+        //     → sprite tidak flip walaupun mouse sudah di sisi lain
+        //   → Masalah 2: saat dash, velocity baru berubah SETELAH
+        //     movement.enabled = false, sehingga flip terlambat
+        //
+        // SESUDAH: flip berdasarkan posisi mouse relatif ke player
+        //   → Mouse di kiri player  → player hadap kiri
+        //   → Mouse di kanan player → player hadap kanan
+        //   → Berlaku SELALU, termasuk saat deadzone dan saat dash
+        // ──────────────────────────────────────────────────────────
 
-        bool shouldFlipRight = vel.x > 0.1f && !isFacingRight;
-        bool shouldFlipLeft = vel.x < -0.1f && isFacingRight;
+        Vector2 mouseWorld = movement.GetMouseWorldPosition();
+        float deltaX = mouseWorld.x - transform.position.x;
 
-        if (shouldFlipRight || shouldFlipLeft)
-        {
-            isFlipping = true;
-            animator.ResetTrigger("isFlipping");
+        // Threshold kecil agar tidak flip-flop saat mouse tepat
+        // di atas player (deltaX ≈ 0).
+        // Nilai 0.05f cukup untuk menghindari flicker.
+        const float flipThreshold = 0.05f;
 
-            normalRoot.SetActive(false);
-            flipRoot.SetActive(true);
+        bool mouseIsRight = deltaX > flipThreshold;
+        bool mouseIsLeft = deltaX < -flipThreshold;
 
-            // Mirror flipRoot sesuai arah tujuan
-            // Sprite asli hadap kiri:
-            // tujuan kanan (shouldFlipRight) → perlu mirror → scaleX = -1
-            // tujuan kiri  (shouldFlipLeft)  → tidak perlu  → scaleX =  1
-            float flipScaleX = shouldFlipRight ? 1f : -1f;
-            flipRoot.transform.localScale = new Vector3(flipScaleX, 1f, 1f);
+        bool shouldFlipRight = mouseIsRight && !isFacingRight;
+        bool shouldFlipLeft = mouseIsLeft && isFacingRight;
 
-            animator.SetTrigger("isFlipping");
-            isFacingRight = !isFacingRight;
-        }
+        if (!shouldFlipRight && !shouldFlipLeft) return;
+
+        isFlipping = true;
+        animator.ResetTrigger("isFlipping");
+
+        normalRoot.SetActive(false);
+        flipRoot.SetActive(true);
+
+        // Sprite asli hadap kiri:
+        // tujuan kanan (shouldFlipRight) → mirror → scaleX = 1
+        // tujuan kiri  (shouldFlipLeft)  → tidak  → scaleX = -1
+        float flipScaleX = shouldFlipRight ? 1f : -1f;
+        flipRoot.transform.localScale = new Vector3(flipScaleX, 1f, 1f);
+
+        animator.SetTrigger("isFlipping");
+        isFacingRight = !isFacingRight;
     }
 
     // Dipanggil dari Animation Event di akhir clip Flip_Anim
@@ -85,9 +103,6 @@ public class PlayerAnimator : MonoBehaviour
         flipRoot.SetActive(false);
         normalRoot.SetActive(true);
 
-        // Sprite asli hadap kiri:
-        // isFacingRight = true  → perlu mirror  → scaleX = -1
-        // isFacingRight = false → tidak perlu   → scaleX =  1
         float scaleX = isFacingRight ? -1f : 1f;
         normalRoot.transform.localScale = new Vector3(scaleX, 1f, 1f);
 
@@ -106,33 +121,20 @@ public class PlayerAnimator : MonoBehaviour
 
     private void HandleTilt()
     {
-        // Ambil posisi mouse di world space
         Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(
-            Mouse.current.position.ReadValue()
-        );
+            Mouse.current.position.ReadValue());
 
-        // Hitung selisih Y antara mouse dan player
         float deltaY = mouseWorld.y - transform.position.y;
-
-        // Normalisasi deltaY ke range -1 sampai 1
-        // clampRange menentukan seberapa jauh jarak Y sebelum mencapai tilt maksimal
         float clampRange = 3f;
         float normalizedY = Mathf.Clamp(deltaY / clampRange, -1f, 1f);
-
-        // Hitung target tilt
-        // Mouse di atas → tilt positif (miring ke atas)
-        // Mouse di bawah → tilt negatif (miring ke bawah)
         float targetTilt = -normalizedY * maxTiltAngle;
 
-        // Flip kanan: tilt normal
-        // Flip kiri (scale -1): tilt perlu dibalik supaya arah miringnya benar
         bool facingLeft = normalRoot.transform.localScale.x < 0f;
         if (facingLeft) targetTilt = -targetTilt;
 
-        // Lerp untuk transisi halus
-        currentTilt = Mathf.Lerp(currentTilt, targetTilt, Time.deltaTime * tiltSpeed);
+        currentTilt = Mathf.Lerp(currentTilt, targetTilt,
+                      Time.deltaTime * tiltSpeed);
 
-        // Apply rotasi ke Normal dan Flip
         if (normalRoot.activeSelf)
             normalTiltRoot.localRotation = Quaternion.Euler(0f, 0f, currentTilt);
 

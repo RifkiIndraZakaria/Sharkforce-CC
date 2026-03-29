@@ -15,7 +15,7 @@ public class TutorialStep : ScriptableObject
     public string tutorialText;
     public bool waitForInput = true;
 
-    [Header("Objectives — bisa lebih dari satu")]
+    [Header("Objectives")]
     public ObjectiveData[] objectives;
 
     [Header("Selesai saat")]
@@ -28,20 +28,11 @@ public class TutorialStep : ScriptableObject
     public bool playerInvincible = false;
     public int objectiveScoreReward = 50;
 
-    // ── BARU: Cutscene & Dialog setelah step selesai ──────────────
-
     [Header("Cutscene setelah selesai (opsional)")]
-    [Tooltip("Video yang diputar setelah objective/panel step ini selesai. " +
-             "Kosongkan jika tidak ada cutscene.")]
-
     public VideoClip cutsceneClip;
 
     [Header("Dialog setelah selesai (opsional)")]
-    [Tooltip("Dialog yang diputar setelah cutscene (atau langsung setelah " +
-             "step selesai jika tidak ada cutscene). Kosongkan jika tidak perlu.")]
     public DialogueScene completionDialogue;
-
-    // ─────────────────────────────────────────────────────────────
 
     [Header("Setelah selesai")]
     public float completionDelay = 0.5f;
@@ -49,20 +40,61 @@ public class TutorialStep : ScriptableObject
     public AudioClip completionSound;
 }
 
+// ════════════════════════════════════════════════════════════════
+// ObjectiveData
+// ════════════════════════════════════════════════════════════════
+
 [System.Serializable]
 public class ObjectiveData
 {
+    [Tooltip("Teks yang tampil di panel objective.")]
     public string objectiveDescription;
+
     public TutorialObjectiveType objectiveType;
+
+    [Tooltip("Berapa kali objective harus terpenuhi.")]
     public int requiredCount = 1;
+
+    // ── DestroyObject / EnterZone / Custom ───────────────────────
+    [Header("ID — untuk DestroyObject / EnterZone / Custom")]
+    [Tooltip("ID unik yang cocok dengan ObjectiveTarget.objectiveId di scene,\n" +
+             "atau string di ReportCustomObjective().\n" +
+             "Contoh: 'sampah_kaleng_1', 'zona_air', 'boss_defeated'")]
+    public string objectiveId;
+
+    // ── DestroyByTag / CollectItem ────────────────────────────────
+    [Header("Tag — untuk DestroyByTag / CollectItem")]
+    [Tooltip("Tag Unity dari target.\nContoh: 'Trash', 'Collectible'")]
     public string targetTag;
+
+    // ── Move ──────────────────────────────────────────────────────
+    [Header("Move")]
+    [Tooltip("Arah gerak yang harus dituju. Contoh: (1,0) = kanan.")]
     public Vector2 moveDirection;
+    [Tooltip("Jarak minimum ke arah moveDirection.")]
     public float moveDistance = 3f;
 
-    [HideInInspector]
-    public int currentCount = 0;
+    // ── ReachPosition ─────────────────────────────────────────────
+    [Header("ReachPosition")]
+    [Tooltip("Transform tujuan. Drag GameObject dari scene ke sini.")]
+    public Transform targetPosition;
+    [Tooltip("Radius agar dianggap sudah sampai.")]
+    public float reachRadius = 1.5f;
+
+    // ── SurviveTime ───────────────────────────────────────────────
+    [Header("SurviveTime")]
+    [Tooltip("Berapa detik player harus bertahan.")]
+    public float surviveSeconds = 10f;
+
+    // ── Runtime (disembunyikan dari Inspector) ────────────────────
+    [HideInInspector] public int currentCount = 0;
+    [HideInInspector] public float surviveTimer = 0f;
 
     public bool IsCompleted => currentCount >= requiredCount;
 
-    public void Reset() { currentCount = 0; }
+    public void Reset()
+    {
+        currentCount = 0;
+        surviveTimer = 0f;
+    }
 }

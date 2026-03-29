@@ -148,7 +148,7 @@ TextureImporter:
       name: 3-2. right-wall_0
       rect:
         serializedVersion: 2
-        x: 1698
+        x: 1699
         y: 0
         width: 221
         height: 1080
@@ -170,7 +170,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: c4b5c768c05f1d849b6867215330fbfd
+    spriteID: 9e1e961b97657384fac663000ce23cc9
     internalID: 0
     vertices: []
     indices: 

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TutorialData
   tutorialName: Level1
   steps:
+  - {fileID: 11400000, guid: 0c828121b4ddc1744b959d1313d83770, type: 2}
   - {fileID: 11400000, guid: 083b2617ee29f1f4d976119bd3ee2b62, type: 2}
   - {fileID: 11400000, guid: 0ebfe87aa28fe7642a07e16ecb05101a, type: 2}
   showResult: 1

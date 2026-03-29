@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6864b832765a604499269a5789b5de32, type: 3}
   m_Name: BlueFish
   m_EditorClassIdentifier: Assembly-CSharp::FishSchoolData
-  fishPrefab: {fileID: 0}
+  fishPrefab: {fileID: 3852131779197581070, guid: ce2d48dae120b814ea8c82af632e28ba, type: 3}
   fishCount: 10
   wanderSpeed: 1.2
   wanderRadius: 8

@@ -537,6 +537,7 @@ GameObject:
   - component: {fileID: 8530808906589770772}
   - component: {fileID: 6766853243642466286}
   - component: {fileID: 5811757587585177999}
+  - component: {fileID: 2344315383366997559}
   m_Layer: 10
   m_Name: Crab
   m_TagString: Enemy
@@ -689,6 +690,20 @@ MonoBehaviour:
   groundCheckPoint: {fileID: 8873440577868232350}
   flipRecoveryTime: 1.5
   flipJumpForce: 5
+--- !u!114 &2344315383366997559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4438588679888049041}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 579732d75f78362468395c1d213de400, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectiveTarget
+  objectiveId: 1
+  reportMode: 0
 --- !u!1 &5403291579224988974
 GameObject:
   m_ObjectHideFlags: 0

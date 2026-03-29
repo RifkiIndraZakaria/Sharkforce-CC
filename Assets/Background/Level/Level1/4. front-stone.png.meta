@@ -179,7 +179,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 9d15db6bb4f0b0947877671cd21ea9b1
+    spriteID: 04d308cedc7dd75459f47b812bb9da91
     internalID: 0
     vertices: []
     indices: 
@@ -195,6 +195,7 @@ TextureImporter:
       4. front-stone_3: -5330555214301417239
       4. front-stone_4: 1896184455960320399
       4. front-stone_5: 4077621039191859169
+      4. front-stone_6: 65866353
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
