@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4c5231db7ab2cd42853ce29adebc2ad, type: 3}
+  m_Name: BossLevel1
+  m_EditorClassIdentifier: Assembly-CSharp::ArchiveEntryData
+  entryId: BossLevel1
+  displayName: TheMinion
+  thumbnail: {fileID: 0}
+  pointValue: 5000
+  variant: Boss
+  whereToFind: Level1
+  description: LoremIpsum

@@ -21,6 +21,9 @@ public class CrabEnemy : MonoBehaviour
     // Inspector Fields
     // =============================================
 
+    [Header("Data Musuh")]
+    [SerializeField] private EnemyObjectData data;
+
     [Header("Movement")]
     [SerializeField] private float patrolSpeed = 2f;
     [SerializeField] private float patrolRange = 3f;        // jarak patroli kiri-kanan dari spawn
@@ -39,8 +42,6 @@ public class CrabEnemy : MonoBehaviour
     [SerializeField] private float knockbackForce = 8f;
     [SerializeField] private float knockbackDuration = 0.4f;
 
-    [Header("Health")]
-    [SerializeField] private int maxHealth = 1; // 1 = mati sekali kena
 
     [Header("Retreat (kembali ke pipa)")]
     [SerializeField] private float retreatAfterSeconds = 8f;  // waktu sebelum kembali ke pipa
@@ -77,7 +78,7 @@ public class CrabEnemy : MonoBehaviour
     private Vector2 spawnPosition;     // posisi awal (mulut pipa)
     private Vector2 patrolOrigin;      // pusat patroli (setelah emerge)
     private bool movingRight = true;
-    private int currentHealth;
+    private float currentHealth;
     private bool isDead = false;
 
     private float jumpCooldownTimer = 0f;
@@ -96,12 +97,13 @@ public class CrabEnemy : MonoBehaviour
             spriteRenderer = GetComponent<SpriteRenderer>();
 
         originalColor = spriteRenderer.color;
-        currentHealth = maxHealth;
     }
 
     private void Start()
     {
         spawnPosition = transform.position;
+
+        if (data != null) currentHealth = data.maxHealth;
 
         // Cari player otomatis
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
@@ -372,6 +374,7 @@ public class CrabEnemy : MonoBehaviour
     public void TakeHit(int damage = 1)
     {
         if (isDead) return;
+        if (currentState == CrabState.Dying || currentState == CrabState.Dead) return;
 
         currentHealth -= damage;
         SoundManager.Instance?.PlaySFX(sfxHit);
@@ -434,7 +437,7 @@ public class CrabEnemy : MonoBehaviour
         PlayerDash dash = col.gameObject.GetComponent<PlayerDash>();
         if (dash != null && dash.IsDashing)
         {
-            TakeHit(maxHealth); // langsung mati kena dash
+            TakeHit(currentHealth); // langsung mati kena dash
             return;
         }
 
@@ -469,21 +472,21 @@ public class CrabEnemy : MonoBehaviour
         // Kena Rocket boss
         if (other.GetComponent<BossRocket>() != null)
         {
-            TakeHit(maxHealth);
+            TakeHit(currentHealth);
             return;
         }
 
         // Kena ShockwaveDamage (dari BossAttackShockwave)
         if (other.GetComponent<ShockwaveDamage>() != null)
         {
-            TakeHit(maxHealth);
+            TakeHit(currentHealth);
             return;
         }
 
         // Kena rantai jangkar boss
         if (other.GetComponent<AnchorChainHitbox>() != null)
         {
-            TakeHit(maxHealth);
+            TakeHit(currentHealth);
             return;
         }
     }
@@ -492,6 +495,41 @@ public class CrabEnemy : MonoBehaviour
     public void SetInitialDirection(bool moveRight)
     {
         movingRight = moveRight;
+    }
+
+    public void TakeHit(float damage)
+    {
+        if (currentState == CrabState.Dying || currentState == CrabState.Dead) return;
+
+        currentHealth -= damage;
+
+        // Mainkan efek dari data
+        if (data.hitParticlePrefab != null) Instantiate(data.hitParticlePrefab, transform.position, Quaternion.identity);
+        if (data.hitSound != null) SoundManager.Instance?.PlaySFX(data.hitSound);
+
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
+
+    private void Die()
+    {
+        currentState = CrabState.Dying;
+
+        // Mainkan efek mati dari data
+        if (data.deathParticlePrefab != null) Instantiate(data.deathParticlePrefab, transform.position, Quaternion.identity);
+        if (data.deathSound != null) SoundManager.Instance?.PlaySFX(data.deathSound);
+
+        // Tambah skor ke GameData
+        GameManager.Instance?.Data.AddScore(data.scoreValue);
+
+        // Catat di Archive (Discover & Defeat)
+        GameManager.Instance?.Data.DiscoverEnemy(data.enemyID);
+        // GameManager.Instance?.Data.DefeatEnemy(data.enemyID); // (Buat fungsi ini di GameData jika belum ada)
+
+        // Hancurkan / Mainkan animasi mati
+        Destroy(gameObject, 0.1f);
     }
 
     // =============================================

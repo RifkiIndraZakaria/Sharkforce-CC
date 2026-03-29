@@ -17648,10 +17648,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f20961090fb91c47b03ebf5e9bc86e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHealth
-  maxHP: 500
-  currentHP: 0
-  phase2At: 0.6
-  phase3At: 0.3
+  bossData: {fileID: 11400000, guid: 12f795ba96c66784b99d7b9b3dcef803, type: 2}
   onPhase2:
     m_PersistentCalls:
       m_Calls:

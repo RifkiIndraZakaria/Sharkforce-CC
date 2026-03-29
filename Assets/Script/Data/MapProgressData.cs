@@ -49,24 +49,31 @@ public class MapProgressData : ScriptableObject
         if (p == null) return;
 
         p.isCompleted = true;
-
-        // Trash selalu diakumulasi tiap run (tiap run memang memungut sampah berbeda)
         totalTrashCollected += trashCount;
 
-        // Coin hanya bertambah sebesar DELTA dari peningkatan skor terbaik.
-        // Ini mencegah coin terakumulasi tak terbatas saat player replay level.
-        int oldBestCoin = Mathf.FloorToInt(p.bestScore / 100f);
+        // 1. Simpan rekor skor tertinggi (Hanya untuk UI Bintang/Highscore)
         if (score > p.bestScore)
         {
             p.bestScore = score;
-            int newBestCoin = Mathf.FloorToInt(score / 100f);
-            int coinDelta = newBestCoin - oldBestCoin;
-            if (coinDelta > 0) totalCoin += coinDelta;
         }
 
+        // 2. SISTEM KOIN BARU: Selalu tambahkan koin setiap kali selesai bermain
+        // Asumsi nilai konversi: 100 skor = 1 koin (Sesuaikan dengan di GameData)
+        int earnedCoins = Mathf.FloorToInt(score / 100f);
+
+        if (earnedCoins > 0)
+        {
+            totalCoin += earnedCoins;
+        }
+
+        // 3. Unlock level berikutnya
         foreach (var next in levelProgresses)
+        {
             if (next.level.requiredLevel == level)
+            {
                 next.isUnlocked = true;
+            }
+        }
     }
 
 
@@ -79,6 +86,9 @@ public class MapProgressData : ScriptableObject
             p.bestScore = 0;
             p.isUnlocked = p.level.requiredLevel == null;
         }
+
+        totalCoin = 0;
+        totalTrashCollected = 0;
     }
 
     // Cari progress berdasarkan nama level (untuk load dari JSON)

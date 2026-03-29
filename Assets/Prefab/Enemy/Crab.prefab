@@ -660,6 +660,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c47dff6f66462614389a19af8cf3fcb1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrabEnemy
+  data: {fileID: 11400000, guid: 23a60cd28f7859d4486f9070133b4741, type: 2}
   patrolSpeed: 3
   patrolRange: 18
   emergeSpeed: 1
@@ -672,7 +673,6 @@ MonoBehaviour:
   damageToPlayer: 15
   knockbackForce: 8
   knockbackDuration: 0.4
-  maxHealth: 1
   retreatAfterSeconds: 8
   retreatSpeed: 0.5
   spriteRenderer: {fileID: 9072993918064072930}

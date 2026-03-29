@@ -13,8 +13,22 @@ public class MapHUD : MonoBehaviour
 
     public void UpdateCoinCount()
     {
-        // Baca coin dari GameManager
-        int coin = GameManager.Instance?.Data.coin ?? 0;
-        coinText.text = $"Coin: {coin:D5}";
+        // 1. Pastikan MapManager tersedia
+        if (MapManager.Instance != null && MapManager.Instance.Progress != null)
+        {
+            // 2. Ambil koin dari Progress Data (Persistent), bukan Session Data
+            int persistentCoin = MapManager.Instance.Progress.totalCoin;
+
+            // 3. Update teks dengan format 5 digit (contoh: 00150)
+            if (coinText != null)
+            {
+                coinText.text = $"Coin: {persistentCoin:D5}";
+            }
+        }
+        else
+        {
+            // Fallback jika MapManager tidak ditemukan (misal di scene lain)
+            coinText.text = "Coin: 00000";
+        }
     }
 }

@@ -9,7 +9,7 @@
 ///                                atau Game/Archive/Enemy Entry
 /// </summary>
 [CreateAssetMenu(fileName = "ArchiveEntry",
-                 menuName = "Game/Archive/Trash Entry")]
+                 menuName = "Game/Archive/Entry Enemy or Trash")]
 public class ArchiveEntryData : ScriptableObject
 {
     [Header("Identifikasi")]

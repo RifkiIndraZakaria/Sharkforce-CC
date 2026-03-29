@@ -659,6 +659,8 @@ MonoBehaviour:
     sceneType: 4
   - sceneName: StoryPrologue
     sceneType: 1
+  - sceneName: Map
+    sceneType: 2
 --- !u!4 &273847860
 Transform:
   m_ObjectHideFlags: 0

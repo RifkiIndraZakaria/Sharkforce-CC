@@ -1085,6 +1085,8 @@ MonoBehaviour:
     sceneType: 1
   - sceneName: LevelTutorial
     sceneType: 4
+  - sceneName: Map
+    sceneType: 2
 --- !u!4 &527545370
 Transform:
   m_ObjectHideFlags: 0

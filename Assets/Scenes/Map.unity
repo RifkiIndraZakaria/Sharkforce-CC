@@ -3322,6 +3322,8 @@ MonoBehaviour:
     sceneType: 4
   - sceneName: Map
     sceneType: 2
+  - sceneName: Level1
+    sceneType: 5
 --- !u!4 &1078013588
 Transform:
   m_ObjectHideFlags: 0
@@ -4300,7 +4302,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Coin: 00000'
+  m_text: 'Coin: 00001'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 42cbd41422da62e43ae72e8345d9225d, type: 2}
   m_sharedMaterial: {fileID: 3592114447570466581, guid: 42cbd41422da62e43ae72e8345d9225d, type: 2}
