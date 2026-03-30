@@ -4594,7 +4594,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d48520caf5cf33b4ba0b5d07e9a86f86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  maxHealth: 500
+  maxHealth: 1000
   currentHealth: 0
   drainPerSecond: 1
   dashHealthCost: 2
@@ -17503,8 +17503,8 @@ RectTransform:
   - {fileID: 1346072972}
   - {fileID: 354302421}
   - {fileID: 488517155}
-  - {fileID: 1983696963}
   - {fileID: 712399711}
+  - {fileID: 1983696963}
   - {fileID: 1231946299}
   - {fileID: 878912194}
   - {fileID: 1053025156}
@@ -26944,7 +26944,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1138009821546635041, guid: 0cc355996acf0d74f924f1a913952bf0, type: 3}
+  m_Sprite: {fileID: 594318413343068850, guid: cae5ea077d62d754ab9f144f668225e4, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -41837,7 +41837,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 8009621995238077271, guid: ca123a009cacb5c42bf7b0d93db87e70, type: 3}
+  m_Sprite: {fileID: 8856216966041429326, guid: 3835807fd5927ef4a8bd778542680ea6, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

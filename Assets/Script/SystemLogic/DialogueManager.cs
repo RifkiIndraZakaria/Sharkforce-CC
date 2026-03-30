@@ -28,6 +28,7 @@ public class DialogueManager : MonoBehaviour
     private bool isLog = false;
     private Coroutine autoCoroutine;
     private Coroutine typeCoroutine;
+    private AudioClip sceneMusic;
 
     private List<(string name, string text, Color color)> dialogueHistory
         = new List<(string, string, Color)>();
@@ -46,7 +47,7 @@ public class DialogueManager : MonoBehaviour
 
     private void Start()
     {
-        Transition.Instance?.FadeIn();
+        //Transition.Instance?.FadeIn();
 
         if (TutorialManager.Instance == null && currentScene != null)
             StartDialogue(currentScene);
@@ -82,6 +83,12 @@ public class DialogueManager : MonoBehaviour
                 Debug.LogWarning("[DialogueManager] introCutscene diisi tapi " +
                                  "CutscenePlayer tidak ada di scene!");
             }
+        }
+
+        if (scene.musicClip != null)
+        {
+            sceneMusic = scene.musicClip; // simpan referensi
+            SoundManager.Instance?.PlayMusic(scene.musicClip, 1f, scene.forceRestartMusic);
         }
 
         // ── 2. Tampilkan canvas dialog ─────────────────────────────
@@ -142,6 +149,7 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
+
         bool leftSpeaking = line.speakerSide ==
                             DialogueLine.CharacterSide.Left;
 
@@ -176,6 +184,7 @@ public class DialogueManager : MonoBehaviour
         }
 
         if (typeCoroutine != null) StopCoroutine(typeCoroutine);
+        StartCoroutine(LineSequenceRoutine(line));
         typeCoroutine = StartCoroutine(TypewriterEffect(line));
 
         string charName = line.character != null
@@ -197,6 +206,39 @@ public class DialogueManager : MonoBehaviour
             {
                 ClueImageUI.Instance?.Show(line.clueImage,
                     line.clueCaption, line.clueSound);
+            }
+        }
+    }
+
+    private IEnumerator LineSequenceRoutine(DialogueLine line)
+    {
+        // 1. CEK VIDEO: Jika ada video di baris ini
+        if (line.midCutscene != null && CutscenePlayer.Instance != null)
+        {
+            // Simpan musik yang sedang berjalan sebelum cutscene
+            AudioClip currentMusic = SoundManager.Instance?.GetCurrentMusic();
+
+            dialogueCanvasGroup.alpha = 0f;
+            yield return StartCoroutine(CutscenePlayer.Instance.PlayCutscene(line.midCutscene));
+            dialogueCanvasGroup.alpha = 1f;
+
+            // Resume musik setelah cutscene selesai
+            if (line.overrideMusic != null)
+            {
+                SoundManager.Instance?.PlayMusic(line.overrideMusic, 1f, false);
+            }
+            else if (currentMusic != null)
+            {
+                // Resume musik scene yang tadi (tanpa restart dari awal)
+                SoundManager.Instance?.PlayMusic(currentMusic, 1f, false);
+            }
+        }
+        else
+        {
+            // Tidak ada cutscene, cek override music saja
+            if (line.overrideMusic != null)
+            {
+                SoundManager.Instance?.PlayMusic(line.overrideMusic, 1f, false);
             }
         }
     }
@@ -316,35 +358,38 @@ public class DialogueManager : MonoBehaviour
     {
         IsDialogueActive = false;
 
-        // Sembunyikan canvas dialog
+        // Cukup matikan interaksi saja agar player tidak bisa klik next lagi.
+        // JANGAN set alpha ke 0f di sini, biarkan UI tetap terlihat sampai tertutup transisi hitam.
         if (dialogueCanvasGroup != null)
         {
-            dialogueCanvasGroup.alpha = 0f;
             dialogueCanvasGroup.interactable = false;
             dialogueCanvasGroup.blocksRaycasts = false;
         }
 
         // ── Jalankan sequence akhir di coroutine ──
-        // Ini perlu coroutine karena ada kemungkinan outroCutscene
-        // yang butuh yield return sebelum pindah scene/dialog.
         StartCoroutine(EndDialogueSequence());
     }
 
-    /// <summary>
-    /// Urutan setelah dialog selesai:
-    ///   1. Putar outroCutscene jika ada
-    ///   2. Lanjut ke nextDialogueScene / nextSceneName
-    /// </summary>
     private IEnumerator EndDialogueSequence()
     {
         // ── 1. CUTSCENE OUTRO setelah dialog ──────────────────────
         if (currentScene.outroCutscene != null)
         {
+            // Sembunyikan UI dialog tepat SEBELUM cutscene diputar
+            if (dialogueCanvasGroup != null) dialogueCanvasGroup.alpha = 0f;
+
             if (CutscenePlayer.Instance != null)
             {
                 yield return StartCoroutine(
                     CutscenePlayer.Instance.PlayCutscene(
                         currentScene.outroCutscene));
+
+                // --- TAMBAHAN BARU DI SINI ---
+                // Tepat setelah cutscene selesai mematikan layar hitamnya,
+                // kita paksa Transition untuk langsung menjadi hitam penuh
+                // di frame yang sama agar layar di belakang tidak terekspos.
+                Transition.Instance?.SnapToBlack();
+                // -----------------------------
             }
             else
             {
@@ -373,8 +418,10 @@ public class DialogueManager : MonoBehaviour
             yield break;
         }
 
-        // Tidak ada navigasi berikutnya — dialog benar-benar selesai.
-        // IsDialogueActive sudah false, TutorialManager (jika ada)
-        // akan melanjutkan lewat WaitUntil(!IsDialogueActive).
+        // ── 4. Jika tidak ada navigasi berikutnya (kembali ke gameplay) ──
+        if (dialogueCanvasGroup != null)
+        {
+            dialogueCanvasGroup.alpha = 0f;
+        }
     }
 }

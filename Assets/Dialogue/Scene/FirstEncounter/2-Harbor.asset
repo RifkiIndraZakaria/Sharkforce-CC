@@ -1,0 +1,205 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93f347f5170fe624ab3d2cfeded628f9, type: 3}
+  m_Name: 2-Harbor
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueScene
+  locationName: Harbor
+  background: {fileID: -5431683531270377519, guid: 37769decb911a0a4185190ff727722e1, type: 3}
+  useTransparentBackground: 0
+  leftCharacters:
+  - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+  - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+  - {fileID: 11400000, guid: 1170da70fe3125b44bde71dd4ea2775c, type: 2}
+  rightCharacters:
+  - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+  - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+  - {fileID: 11400000, guid: 1170da70fe3125b44bde71dd4ea2775c, type: 2}
+  - {fileID: 11400000, guid: 1ad03eb44a3e0174eb3a0eb4d48e81ad, type: 2}
+  musicClip: {fileID: 8300000, guid: dc2ffb5378985e847bc19338b34322e6, type: 3}
+  forceRestartMusic: 0
+  introCutscene: {fileID: 0}
+  lines:
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Ternyata Pelabuhan disini sedang ramai ya
+    expressionIndex: 12
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Kemungkinan karena jalur distribusi dan lokasinya dekat dengan muara
+    expressionIndex: 2
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 1170da70fe3125b44bde71dd4ea2775c, type: 2}
+    text: Wah selamat pagi, sepertinya kalian bukan orang sekitar sini
+    expressionIndex: 3
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 2
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 8300000, guid: 3058a61e4b6033846ae38ac39d437024, type: 3}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Pagi, Kami dari tim peneliti pengawasan lingkungan mau melakukan uji coba
+      di sekitar sini
+    expressionIndex: 3
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 2
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 1170da70fe3125b44bde71dd4ea2775c, type: 2}
+    text: Alat apa itu yang sedang kalian bawa?
+    expressionIndex: 3
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 2
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Oh, ini hanya unit untuk monitoring kualitas air
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 0
+    rightCharacterIndex: 2
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 1170da70fe3125b44bde71dd4ea2775c, type: 2}
+    text: Ahahaha menarik. Laut di sekitar sini memang sedang berubah
+    expressionIndex: 2
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 2
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Apakah anda sering berlayar di sekitar sini pak?
+    expressionIndex: 1
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 2
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 1170da70fe3125b44bde71dd4ea2775c, type: 2}
+    text: Cukup sering saya melewati pelabuhan ini
+    expressionIndex: 0
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 2
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Jadi apakah anda tau mengenai perubahan air di daerah timur?
+    expressionIndex: 6
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 2
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 1170da70fe3125b44bde71dd4ea2775c, type: 2}
+    text: 'Aah... arus laut terkadang senang membawa hal-hal yang tidak kita ketahui '
+    expressionIndex: 0
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 0
+    rightCharacterIndex: 2
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: 'Baik terimakasih informasinya, akan kami cek hari ini juga,  '
+    expressionIndex: 3
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 2
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 1170da70fe3125b44bde71dd4ea2775c, type: 2}
+    text: Hati-hati diluar sana, laut tak selalu ramah
+    expressionIndex: 4
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 2
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  outroCutscene: {fileID: 0}
+  transitionText: Pier
+  subTransitionText: 8.00 AM
+  nextSceneName: 
+  nextDialogueScene: {fileID: 0}

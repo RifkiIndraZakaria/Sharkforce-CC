@@ -21,10 +21,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
   musicClip: {fileID: 8300000, guid: 6a4d5f654360c1a4e85d6acc70b82cd4, type: 3}
   forceRestartMusic: 0
+  introCutscene: {fileID: 0}
   lines:
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Jika ini berhasil, dampaknya bisa langsung dirasakan oleh warga.
-    expressionIndex: 1
+    expressionIndex: 3
     speakerSide: 1
     autoDelay: 8
     leftCharacterIndex: 0
@@ -36,7 +37,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: "Kita belum tahu seberapa efektifnya\u2026 tapi ini langkah yang masuk
       akal untuk dicoba."
-    expressionIndex: 2
+    expressionIndex: 4
     speakerSide: 0
     autoDelay: 8
     leftCharacterIndex: 0
@@ -47,7 +48,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: "Yah setidaknya\u2026 lebih baik daripada diam saja kan."
-    expressionIndex: 1
+    expressionIndex: 0
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 0
@@ -56,6 +57,7 @@ MonoBehaviour:
     clueCaption: 
     waitForClose: 0
     clueSound: {fileID: 0}
+  outroCutscene: {fileID: 0}
   transitionText: Lab-Front
   subTransitionText: 7.00 AM
   nextSceneName: LevelTutorial

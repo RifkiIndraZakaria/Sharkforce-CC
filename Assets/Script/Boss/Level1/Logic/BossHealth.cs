@@ -25,7 +25,7 @@ public class BossHealth : MonoBehaviour
         onHealthChanged?.Invoke(HPPercent);
 
         // Daftarkan boss ini di Archive karena player sudah melihatnya
-        GameManager.Instance?.Data.DiscoverEnemy(bossData.enemyID);
+        GameManager.Instance?.Data.DiscoverEnemy(bossData.enemyId);
     }
 
     public void TakeDamage(float amount)

@@ -16,10 +16,22 @@ MonoBehaviour:
   nameColor: {r: 0.9056604, g: 0.9056604, b: 0.9056604, a: 1}
   voiceSound: {fileID: 8300000, guid: 6a5c98240b871f74fbd36277a6401bec, type: 3}
   expressions:
-  - {fileID: 3886590250248498481, guid: 3044bb84d54d7ac4aba15b6743a42101, type: 3}
-  - {fileID: 7321837443856203244, guid: 468956c132672c249bd85f67011db5d8, type: 3}
-  - {fileID: 8009621995238077271, guid: ca123a009cacb5c42bf7b0d93db87e70, type: 3}
-  - {fileID: -3011527165646354325, guid: f496b153235bc37478f2cf075b861d53, type: 3}
-  - {fileID: 947427779304998863, guid: dceb80d107292034197cf1010a050efb, type: 3}
+  - {fileID: 4723107735738678597, guid: a6c12c298eec8a140b9aff0bde8c8b90, type: 3}
+  - {fileID: 9095174931793314820, guid: befd5e6bc109ce5499fee371876543a0, type: 3}
+  - {fileID: 145224789600472403, guid: b6481923a6baf6e4aa87bc21606a2d8f, type: 3}
+  - {fileID: -4053995565117579500, guid: 0282fa426340f5443bb773877f56e2f0, type: 3}
+  - {fileID: 5034282583614132872, guid: 6c98d80731b55eb42a4b5dffd90a5a8d, type: 3}
+  - {fileID: 621222158458474870, guid: 4c9febd927664f84681ad714c5cf5c3e, type: 3}
+  - {fileID: 21300000, guid: 0e0cd90819c45a544b8ec3124b137f18, type: 3}
+  - {fileID: 6217520884255543542, guid: 8b6622938399fc84da41850deda2708d, type: 3}
+  - {fileID: 4867938714710562655, guid: 79ec20e8160745f438fe88514398e348, type: 3}
+  - {fileID: -5186189575332060169, guid: 73e5361c0fdaa7d4b8f4a661792e2596, type: 3}
+  - {fileID: 21300000, guid: fe9ba20883ea5c5459b8c63d0ef8cede, type: 3}
+  - {fileID: 594318413343068850, guid: cae5ea077d62d754ab9f144f668225e4, type: 3}
+  - {fileID: 8769671225681072700, guid: 88745917e4095ad46b785baab2521cef, type: 3}
+  - {fileID: 21300000, guid: ccecacaf5ef27c740b6952b390308da1, type: 3}
+  - {fileID: -6009198046271197863, guid: c1bd229f6bff6a541a4fec53b3d5263c, type: 3}
+  - {fileID: -3091384449371316034, guid: eab9c76b1e423f14e8520e628830f603, type: 3}
+  - {fileID: 8856216966041429326, guid: 3835807fd5927ef4a8bd778542680ea6, type: 3}
   idleExpressionIndex: 0
   talkingExpressionIndex: 1

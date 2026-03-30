@@ -16,11 +16,25 @@ MonoBehaviour:
   nameColor: {r: 0.9811321, g: 0.5970096, b: 0.94634783, a: 1}
   voiceSound: {fileID: 8300000, guid: 6a5c98240b871f74fbd36277a6401bec, type: 3}
   expressions:
-  - {fileID: 3886590250248498481, guid: b3b819212e7a7f34dac49758de3c2991, type: 3}
-  - {fileID: 1760116275136316724, guid: 2e73991c0c1051a4b9c9e8dfc7457e8d, type: 3}
-  - {fileID: 5026842397715749858, guid: 626ae3fab7019cd428d6546474bc49b8, type: 3}
-  - {fileID: -2642942925678462834, guid: c9631645cecca5549941efe60e9da1f7, type: 3}
-  - {fileID: -7934823010035553740, guid: 829f7ea0593ca604bb76d076a4a3077d, type: 3}
-  - {fileID: 1913146130073891505, guid: ecdf6c3392b574a41897c3c44805b3e8, type: 3}
+  - {fileID: 21300000, guid: 8355425b6135e9b4dbafebf21dd17512, type: 3}
+  - {fileID: 21300000, guid: 693ca06ac5f9d4a47b8769759b54f626, type: 3}
+  - {fileID: 21300000, guid: 63b8a4ecb88292442b2c2908dd879c60, type: 3}
+  - {fileID: 21300000, guid: 06f4ebec1d025114f9718abd68af308d, type: 3}
+  - {fileID: 21300000, guid: 977e6aaebdc06d340b3c212b6e91ae79, type: 3}
+  - {fileID: 21300000, guid: cef1aa56d1d460742a98d72bbdd4034b, type: 3}
+  - {fileID: 21300000, guid: cc5e68025f887904ca42aa014d6d2b72, type: 3}
+  - {fileID: 21300000, guid: ca90aee0e19a31945a4e112ae86f2f56, type: 3}
+  - {fileID: 21300000, guid: a695c06f0ef5797469b2da566d15ad2c, type: 3}
+  - {fileID: 21300000, guid: f58604d277bd67041b3e316f32c7fb36, type: 3}
+  - {fileID: 21300000, guid: dcf98fded09eb1d46b241e869f4c2621, type: 3}
+  - {fileID: 21300000, guid: 2adbea632df31774fb34440dec76d1b7, type: 3}
+  - {fileID: 21300000, guid: 2956261883097184686760de7f4002ed, type: 3}
+  - {fileID: 21300000, guid: e46c913ea567dbc4eb5a5a370e5421ae, type: 3}
+  - {fileID: 21300000, guid: 39c18720ee41a99489625f2798e5f57c, type: 3}
+  - {fileID: 21300000, guid: f4d01584bae10ad46a46e28abd8ce96a, type: 3}
+  - {fileID: 21300000, guid: 886832e46313e5a4d97af52c5fe292f9, type: 3}
+  - {fileID: 21300000, guid: bae47b0b106e83c4b85402a82db6fade, type: 3}
+  - {fileID: 21300000, guid: 991b0cbc6aa588f4f8f45fdee282fd2b, type: 3}
+  - {fileID: 21300000, guid: 49dd29e559b231c4badd74885887aad1, type: 3}
   idleExpressionIndex: 0
   talkingExpressionIndex: 1

@@ -21,11 +21,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
   musicClip: {fileID: 8300000, guid: 1c63409a456e65843a61e85034031b66, type: 3}
   forceRestartMusic: 0
+  introCutscene: {fileID: 0}
   lines:
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Saya sudah siapkan beberapa alat sampling portabel, drone kecil, dan kit
       analisis cepat untuk kita analisis di lokasi.
-    expressionIndex: 3
+    expressionIndex: 16
     speakerSide: 0
     autoDelay: 8
     leftCharacterIndex: 0
@@ -37,7 +38,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Bagus. Kita disana bisa mulai dari observasi dulu, jangan terlalu invasif
       dengan penduduk disana.
-    expressionIndex: 4
+    expressionIndex: 13
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 0
@@ -48,7 +49,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Ngomong-ngomong Profesor, apakah menurut Anda ini dari limbah industri?
-    expressionIndex: 4
+    expressionIndex: 6
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -60,7 +61,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Kamu terlalu cepat untuk menyimpulkan. Banyak faktor bisa terjadi dari
       banyak hal misal aliran sungai, aktivitas kapal, atau kebocoran.
-    expressionIndex: 1
+    expressionIndex: 2
     speakerSide: 1
     autoDelay: 8
     leftCharacterIndex: 0
@@ -91,6 +92,7 @@ MonoBehaviour:
     clueCaption: 
     waitForClose: 0
     clueSound: {fileID: 0}
+  outroCutscene: {fileID: 0}
   transitionText: 'Lab [Front]'
   subTransitionText: 6.00 AM
   nextSceneName: 

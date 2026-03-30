@@ -8,13 +8,13 @@ public class CrabEnemy : MonoBehaviour
     // =============================================
     private enum CrabState
     {
-        Emerging,       // Keluar dari pipa (animasi muncul)
-        Patrolling,     // Jalan kiri-kanan di atas pipa
-        PreparingJump,  // Berdiam sejenak sebelum melompat
-        Jumping,        // Sedang melompat ke arah player
-        Stunned,        // Setelah mendarat, kembali ke normal
-        Dying,          // Sedang mati (animasi death)
-        Dead            // Sudah mati
+        Emerging,
+        Patrolling,
+        PreparingJump,
+        Jumping,
+        Stunned,
+        Dying,
+        Dead
     }
 
     // =============================================
@@ -26,25 +26,23 @@ public class CrabEnemy : MonoBehaviour
 
     [Header("Movement")]
     [SerializeField] private float patrolSpeed = 2f;
-    [SerializeField] private float patrolRange = 3f;        // jarak patroli kiri-kanan dari spawn
-    [SerializeField] private float emergeSpeed = 2f;        // kecepatan keluar dari pipa
-    [SerializeField] private float emergeDistance = 1.2f;   // seberapa jauh keluar dari pipa
+    [SerializeField] private float patrolRange = 3f;
+    [SerializeField] private float emergeSpeed = 2f;
+    [SerializeField] private float emergeDistance = 1.2f;
 
     [Header("Jump Attack")]
-    [SerializeField] private float jumpForce = 10f;         // kekuatan lompatan
-    [SerializeField] private float jumpHorizontalForce = 5f;// komponen horizontal
-    [SerializeField] private float detectionRange = 6f;     // jarak deteksi player
-    [SerializeField] private float jumpCooldown = 3f;       // jeda antar lompatan
-    [SerializeField] private float prepareDuration = 0.6f;  // durasi animasi ancang-ancang
+    [SerializeField] private float jumpForce = 10f;
+    [SerializeField] private float jumpHorizontalForce = 5f;
+    [SerializeField] private float detectionRange = 6f;
+    [SerializeField] private float jumpCooldown = 3f;
+    [SerializeField] private float prepareDuration = 0.6f;
 
-    [Header("Damage & Knockback ke Player")]
-    [SerializeField] private float damageToPlayer = 15f;
-    [SerializeField] private float knockbackForce = 8f;
-    [SerializeField] private float knockbackDuration = 0.4f;
+    // ── BUG 3 FIX: Field damageToPlayer, knockbackForce, knockbackDuration
+    // dihapus dari sini. Nilainya sekarang dibaca dari EnemyObjectData
+    // agar tidak ada dua sumber kebenaran yang bisa tidak sinkron.
 
-
-    [Header("Retreat (kembali ke pipa)")]
-    [SerializeField] private float retreatAfterSeconds = 8f;  // waktu sebelum kembali ke pipa
+    [Header("Retreat")]
+    [SerializeField] private float retreatAfterSeconds = 8f;
     [SerializeField] private float retreatSpeed = 3f;
 
     [Header("Visual")]
@@ -52,21 +50,20 @@ public class CrabEnemy : MonoBehaviour
     [SerializeField] private Color flashHitColor = Color.red;
     [SerializeField] private float flashDuration = 0.1f;
 
-    [Header("Particles & Sound")]
-    [SerializeField] private GameObject hitParticlePrefab;
-    [SerializeField] private GameObject deathParticlePrefab;
-    [SerializeField] private AudioClip sfxHit;
-    [SerializeField] private AudioClip sfxDeath;
+    // ── BUG 3 FIX: sfxHit, sfxDeath, hitParticlePrefab, deathParticlePrefab
+    // dihapus dari sini, sekarang dibaca dari data.sfxHit, data.sfxDeath, dsb.
+
+    [Header("Audio — sfxJump tidak ada di EnemyObjectData")]
     [SerializeField] private AudioClip sfxJump;
 
     [Header("Ground Detection")]
-    [SerializeField] private LayerMask groundLayer;         // layer "Ground"
+    [SerializeField] private LayerMask groundLayer;
     [SerializeField] private float groundCheckDistance = 0.3f;
-    [SerializeField] private Transform groundCheckPoint;    // titik di bawah kepiting
+    [SerializeField] private Transform groundCheckPoint;
 
     [Header("Flipped / Stunned State")]
-    [SerializeField] private float flipRecoveryTime = 1.5f; // Lama kepiting meronta saat terbalik
-    [SerializeField] private float flipJumpForce = 5f;      // Kekuatan lompatan untuk membalikkan badan
+    [SerializeField] private float flipRecoveryTime = 1.5f;
+    [SerializeField] private float flipJumpForce = 5f;
 
     // =============================================
     // Private State
@@ -75,8 +72,8 @@ public class CrabEnemy : MonoBehaviour
     private Rigidbody2D rb;
     private Transform playerTransform;
 
-    private Vector2 spawnPosition;     // posisi awal (mulut pipa)
-    private Vector2 patrolOrigin;      // pusat patroli (setelah emerge)
+    private Vector2 spawnPosition;
+    private Vector2 patrolOrigin;
     private bool movingRight = true;
     private float currentHealth;
     private bool isDead = false;
@@ -103,12 +100,19 @@ public class CrabEnemy : MonoBehaviour
     {
         spawnPosition = transform.position;
 
-        if (data != null) currentHealth = data.maxHealth;
+        if (data != null)
+            currentHealth = data.maxHealth;
+        else
+            Debug.LogWarning($"[CrabEnemy] {gameObject.name}: " +
+                             "EnemyObjectData belum di-assign di Inspector!");
 
-        // Cari player otomatis
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
             playerTransform = playerObj.transform;
+
+        // Catat musuh ini di archive saat pertama kali muncul
+        if (data != null)
+            GameManager.Instance?.Data.DiscoverEnemy(data.enemyId);
 
         StartCoroutine(EmergeRoutine());
     }
@@ -117,27 +121,18 @@ public class CrabEnemy : MonoBehaviour
     {
         if (isDead) return;
 
-        // Hitung cooldown lompatan
         if (jumpCooldownTimer > 0f)
             jumpCooldownTimer -= Time.deltaTime;
 
-        // --- SENSOR KESEIMBANGAN MULAI DI SINI ---
-        // Hanya cek keseimbangan jika sedang patroli atau siap melompat
-        if (currentState == CrabState.Patrolling || currentState == CrabState.PreparingJump)
+        if (currentState == CrabState.Patrolling ||
+            currentState == CrabState.PreparingJump)
         {
-            // Ambil nilai rotasi Z saat ini
             float zRot = transform.eulerAngles.z;
-
-            // Normalisasi sudut agar selalu berada di kisaran 0-360 derajat
             zRot = (zRot % 360 + 360) % 360;
 
-            // Jika miring lebih dari 60 derajat atau kurang dari 300 derajat (terbalik/terguling)
             if (zRot > 60f && zRot < 300f)
-            {
                 StartCoroutine(RecoverFromFlipRoutine());
-            }
         }
-        // --- SENSOR KESEIMBANGAN SELESAI ---
 
         switch (currentState)
         {
@@ -148,23 +143,18 @@ public class CrabEnemy : MonoBehaviour
                 break;
 
             case CrabState.Jumping:
-                // Cek apakah sudah mendarat kembali
                 CheckLanding();
                 break;
-
-                // (State Stunned ditangani oleh Coroutine RecoverFromFlipRoutine)
         }
     }
 
     // =============================================
-    // State: Emerge (Keluar dari pipa)
+    // State: Emerge
     // =============================================
 
     private IEnumerator EmergeRoutine()
     {
         currentState = CrabState.Emerging;
-
-        // Nonaktifkan gravity saat emerge supaya tidak jatuh
         rb.gravityScale = 0f;
         rb.linearVelocity = Vector2.zero;
 
@@ -182,8 +172,6 @@ public class CrabEnemy : MonoBehaviour
 
         transform.position = targetPos;
         patrolOrigin = transform.position;
-
-        // Aktifkan gravity setelah keluar pipa
         rb.gravityScale = 3f;
 
         retreatTimer = retreatAfterSeconds;
@@ -197,20 +185,16 @@ public class CrabEnemy : MonoBehaviour
     private void HandlePatrol()
     {
         float direction = movingRight ? 1f : -1f;
-        rb.linearVelocity = new Vector2(direction * patrolSpeed, rb.linearVelocity.y);
-
-        // Flip sprite
+        rb.linearVelocity = new Vector2(direction * patrolSpeed,
+                            rb.linearVelocity.y);
         spriteRenderer.flipX = !movingRight;
 
-        // Logika pembalikan arah yang jauh lebih aman dan anti-bablas
-        if (movingRight && transform.position.x >= patrolOrigin.x + patrolRange)
-        {
+        if (movingRight &&
+            transform.position.x >= patrolOrigin.x + patrolRange)
             movingRight = false;
-        }
-        else if (!movingRight && transform.position.x <= patrolOrigin.x - patrolRange)
-        {
+        else if (!movingRight &&
+                 transform.position.x <= patrolOrigin.x - patrolRange)
             movingRight = true;
-        }
     }
 
     private void HandleRetreatTimer()
@@ -225,7 +209,8 @@ public class CrabEnemy : MonoBehaviour
         if (playerTransform == null) return;
         if (jumpCooldownTimer > 0f) return;
 
-        float dist = Vector2.Distance(transform.position, playerTransform.position);
+        float dist = Vector2.Distance(transform.position,
+                     playerTransform.position);
         if (dist <= detectionRange)
             StartCoroutine(PrepareAndJump());
     }
@@ -237,9 +222,8 @@ public class CrabEnemy : MonoBehaviour
     private IEnumerator PrepareAndJump()
     {
         currentState = CrabState.PreparingJump;
-        rb.linearVelocity = Vector2.zero; // berhenti patroli
+        rb.linearVelocity = Vector2.zero;
 
-        // Animasi ancang-ancang: sedikit merunduk (scale Y mengecil)
         float elapsed = 0f;
         while (elapsed < prepareDuration)
         {
@@ -250,17 +234,12 @@ public class CrabEnemy : MonoBehaviour
         }
         transform.localScale = Vector3.one;
 
-        // Lompat ke arah player
         if (playerTransform != null && !isDead)
         {
             Vector2 dirToPlayer = ((Vector2)playerTransform.position
                                   - (Vector2)transform.position).normalized;
-
-            // Hitung velocity lompat: gabungkan arah ke player dengan gaya ke atas
             Vector2 jumpVel = new Vector2(
-                dirToPlayer.x * jumpHorizontalForce,
-                jumpForce
-            );
+                dirToPlayer.x * jumpHorizontalForce, jumpForce);
 
             rb.linearVelocity = jumpVel;
             SoundManager.Instance?.PlaySFX(sfxJump);
@@ -275,52 +254,38 @@ public class CrabEnemy : MonoBehaviour
     }
 
     // =============================================
-    // State: Jumping - Cek mendarat
+    // State: Jumping
     // =============================================
 
     private void CheckLanding()
     {
         if (!IsGrounded()) return;
 
-        // Sudah mendarat kembali
         rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
         currentState = CrabState.Patrolling;
-        retreatTimer = retreatAfterSeconds; // reset timer retreat setelah lompat
+        retreatTimer = retreatAfterSeconds;
     }
 
     private IEnumerator RecoverFromFlipRoutine()
     {
-        // 1. Ubah state agar kepiting berhenti berpatroli/menyerang
         currentState = CrabState.Stunned;
-
-        // 2. Hentikan gerakan geser horizontal agar tidak meluncur terus
         rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-        // 3. Tunggu sejenak (kepiting seolah sedang pusing/meronta)
         yield return new WaitForSeconds(flipRecoveryTime);
 
-        // 4. Lakukan lompatan kecil ke atas untuk bangkit
         rb.linearVelocity = new Vector2(0f, flipJumpForce);
-        SoundManager.Instance?.PlaySFX(sfxJump); // Opsional: mainkan suara lompat
+        SoundManager.Instance?.PlaySFX(sfxJump);
 
-        // 5. Putar paksa rotasinya kembali ke 0 (berdiri tegak)
         transform.rotation = Quaternion.identity;
-
-        // 6. Matikan gaya putar sisa agar tidak terguling lagi di udara
         rb.angularVelocity = 0f;
 
-        // 7. Beri jeda sangat singkat agar tubuhnya sempat lepas dari tanah
         yield return new WaitForSeconds(0.1f);
 
-        // 8. Tunggu di udara sampai tubuhnya menginjak tanah lagi
         while (!IsGrounded())
-        {
             yield return null;
-        }
 
-        // 9. Setelah mendarat dengan selamat, kembali rutinitas awal
         currentState = CrabState.Patrolling;
-        retreatTimer = retreatAfterSeconds; // Reset timer pulang
+        retreatTimer = retreatAfterSeconds;
     }
 
     private bool IsGrounded()
@@ -335,13 +300,12 @@ public class CrabEnemy : MonoBehaviour
     }
 
     // =============================================
-    // State: Retreat (kembali ke pipa)
+    // State: Retreat
     // =============================================
 
     private IEnumerator RetreatRoutine()
     {
-        currentState = CrabState.Dying; // gunakan Dying state agar tidak di-interrupt
-
+        currentState = CrabState.Dying;
         rb.gravityScale = 0f;
         rb.linearVelocity = Vector2.zero;
 
@@ -358,7 +322,6 @@ public class CrabEnemy : MonoBehaviour
             yield return null;
         }
 
-        // Kembali dan muncul lagi
         transform.position = spawnPosition;
         rb.gravityScale = 3f;
         StartCoroutine(EmergeRoutine());
@@ -368,23 +331,41 @@ public class CrabEnemy : MonoBehaviour
     // Damage & Death
     // =============================================
 
-    /// <summary>
-    /// Dipanggil dari luar (player dash, boss attack, dll)
-    /// </summary>
-    public void TakeHit(int damage = 1)
+    // ── BUG 2 FIX: Sebelumnya ada DUA method TakeHit ─────────────
+    //
+    //   TakeHit(int)   → dipanggil OnCollisionEnter2D, memanggil DieRoutine()
+    //   TakeHit(float) → dipanggil OnTriggerEnter2D,  memanggil Die()
+    //
+    // Dua jalur berbeda menyebabkan:
+    //   - DieRoutine() punya animasi mengecil + cek isDead
+    //   - Die() langsung Destroy(0.1f) tanpa animasi, tanpa cek isDead
+    //   - Keduanya tidak saling tahu → potensi double-destroy
+    //
+    // Diperbaiki: hanya ada SATU TakeHit(float) dan SATU DieRoutine().
+    // ─────────────────────────────────────────────────────────────
+
+    public void TakeHit(float damage = 1f)
     {
         if (isDead) return;
-        if (currentState == CrabState.Dying || currentState == CrabState.Dead) return;
+        if (currentState == CrabState.Dying ||
+            currentState == CrabState.Dead) return;
 
         currentHealth -= damage;
-        SoundManager.Instance?.PlaySFX(sfxHit);
 
-        if (hitParticlePrefab != null)
-            Instantiate(hitParticlePrefab, transform.position, Quaternion.identity);
+        if (data != null)
+        {
+            if (data.hitParticlePrefab != null)
+                Instantiate(data.hitParticlePrefab,
+                            transform.position, Quaternion.identity);
+
+            // ── BUG 1 FIX: data.sfxHit bukan data.hitSound ────────
+            // Field di EnemyObjectData bernama sfxHit, bukan hitSound.
+            SoundManager.Instance?.PlaySFX(data.sfxHit);
+        }
 
         StartCoroutine(FlashRoutine());
 
-        if (currentHealth <= 0)
+        if (currentHealth <= 0f)
             StartCoroutine(DieRoutine());
     }
 
@@ -394,23 +375,34 @@ public class CrabEnemy : MonoBehaviour
         isDead = true;
         currentState = CrabState.Dead;
 
-        //StopAllCoroutines(); // hentikan semua coroutine lain
+        if (data != null)
+        {
+            if (data.deathParticlePrefab != null)
+                Instantiate(data.deathParticlePrefab,
+                            transform.position, Quaternion.identity);
 
-        // Restart coroutine die karena StopAllCoroutines ikut menghentikannya
-        SoundManager.Instance?.PlaySFX(sfxDeath);
+            // ── BUG 1 FIX: data.sfxDeath bukan data.deathSound ────
+            SoundManager.Instance?.PlaySFX(data.sfxDeath);
+
+            // Tambah skor
+            GameManager.Instance?.Data.AddScore(data.scoreValue);
+
+            // ── BUG 1 FIX: data.enemyId bukan data.enemyID ────────
+            // EnemyObjectData pakai camelCase "enemyId" (d kecil).
+            // Kode lama memakai "enemyID" (D kapital) → CS1061 error.
+            GameManager.Instance?.Data.DefeatEnemy(data.enemyId);
+        }
+
         CameraShake.Instance?.Shake(0.2f, 0.1f);
 
-        if (deathParticlePrefab != null)
-            Instantiate(deathParticlePrefab, transform.position, Quaternion.identity);
-
-        // Animasi mati: kecil lalu hilang
+        // Animasi mengecil
         float elapsed = 0f;
         float duration = 0.3f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float t = elapsed / duration;
-            transform.localScale = Vector3.Lerp(Vector3.one, Vector3.zero, t);
+            transform.localScale = Vector3.Lerp(
+                Vector3.one, Vector3.zero, elapsed / duration);
             yield return null;
         }
 
@@ -433,126 +425,86 @@ public class CrabEnemy : MonoBehaviour
     {
         if (isDead) return;
 
-        // Cek apakah player menabrak dalam keadaan dash
         PlayerDash dash = col.gameObject.GetComponent<PlayerDash>();
         if (dash != null && dash.IsDashing)
         {
-            TakeHit(currentHealth); // langsung mati kena dash
+            TakeHit(currentHealth);
             return;
         }
 
-        // Cek apakah kepiting menabrak player (beri damage + knockback)
         PlayerHealth ph = col.gameObject.GetComponent<PlayerHealth>();
         if (ph != null)
         {
-            // Jangan damage atau knockback player yang sudah mati —
-            // mencegah kepiting mengganggu animasi kematian player.
             if (ph.IsDead) return;
 
-            ph.TakeDamage(damageToPlayer, DeathCause.EatenByEnemy);
+            // ── BUG 3 FIX: Baca dari data, bukan field lokal ───────
+            // Sebelumnya damageToPlayer, knockbackForce, knockbackDuration
+            // dibaca dari field SerializeField lokal di CrabEnemy,
+            // sehingga nilai di EnemyObjectData tidak berpengaruh sama sekali.
+            float dmg = data != null ? data.damageToPlayer : 15f;
+            float kbForce = data != null ? data.knockbackForce : 8f;
+            float kbDur = data != null ? data.knockbackDuration : 0.4f;
 
-            PlayerKnockback knockback = col.gameObject.GetComponent<PlayerKnockback>();
+            ph.TakeDamage(dmg, DeathCause.EatenByEnemy);
+
+            PlayerKnockback knockback =
+                col.gameObject.GetComponent<PlayerKnockback>();
             if (knockback != null)
             {
                 Vector2 dir = (col.transform.position
                               - transform.position).normalized;
-                knockback.ApplyKnockback(dir, knockbackForce, knockbackDuration);
+                knockback.ApplyKnockback(dir, kbForce, kbDur);
             }
         }
     }
 
     // =============================================
-    // Trigger (untuk serangan boss yang pakai OverlapCircle / Trigger collider)
+    // Trigger (rocket, shockwave, anchor)
     // =============================================
 
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (isDead) return;
 
-        // Kena Rocket boss
         if (other.GetComponent<BossRocket>() != null)
-        {
-            TakeHit(currentHealth);
-            return;
-        }
+        { TakeHit(currentHealth); return; }
 
-        // Kena ShockwaveDamage (dari BossAttackShockwave)
         if (other.GetComponent<ShockwaveDamage>() != null)
-        {
-            TakeHit(currentHealth);
-            return;
-        }
+        { TakeHit(currentHealth); return; }
 
-        // Kena rantai jangkar boss
         if (other.GetComponent<AnchorChainHitbox>() != null)
-        {
-            TakeHit(currentHealth);
-            return;
-        }
+        { TakeHit(currentHealth); return; }
     }
 
-    // Fungsi baru untuk menerima perintah arah dari Spawner
+    // =============================================
+    // Public API
+    // =============================================
+
     public void SetInitialDirection(bool moveRight)
     {
         movingRight = moveRight;
     }
 
-    public void TakeHit(float damage)
-    {
-        if (currentState == CrabState.Dying || currentState == CrabState.Dead) return;
-
-        currentHealth -= damage;
-
-        // Mainkan efek dari data
-        if (data.hitParticlePrefab != null) Instantiate(data.hitParticlePrefab, transform.position, Quaternion.identity);
-        if (data.hitSound != null) SoundManager.Instance?.PlaySFX(data.hitSound);
-
-        if (currentHealth <= 0)
-        {
-            Die();
-        }
-    }
-
-    private void Die()
-    {
-        currentState = CrabState.Dying;
-
-        // Mainkan efek mati dari data
-        if (data.deathParticlePrefab != null) Instantiate(data.deathParticlePrefab, transform.position, Quaternion.identity);
-        if (data.deathSound != null) SoundManager.Instance?.PlaySFX(data.deathSound);
-
-        // Tambah skor ke GameData
-        GameManager.Instance?.Data.AddScore(data.scoreValue);
-
-        // Catat di Archive (Discover & Defeat)
-        GameManager.Instance?.Data.DiscoverEnemy(data.enemyID);
-        // GameManager.Instance?.Data.DefeatEnemy(data.enemyID); // (Buat fungsi ini di GameData jika belum ada)
-
-        // Hancurkan / Mainkan animasi mati
-        Destroy(gameObject, 0.1f);
-    }
-
     // =============================================
-    // Gizmos debug
+    // Gizmos
     // =============================================
 
     private void OnDrawGizmosSelected()
     {
-        // Rentang patroli
         Gizmos.color = Color.yellow;
-        Vector2 origin = Application.isPlaying ? patrolOrigin : (Vector2)transform.position;
+        Vector2 origin = Application.isPlaying
+            ? patrolOrigin : (Vector2)transform.position;
         Gizmos.DrawLine(origin + Vector2.left * patrolRange,
                         origin + Vector2.right * patrolRange);
 
-        // Rentang deteksi
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, detectionRange);
 
-        // Ground check
         Gizmos.color = Color.green;
         Vector2 checkOrigin = groundCheckPoint != null
             ? (Vector2)groundCheckPoint.position
             : (Vector2)transform.position + Vector2.down * 0.4f;
-        Gizmos.DrawLine(checkOrigin, checkOrigin + Vector2.down * groundCheckDistance);
+        Gizmos.DrawLine(checkOrigin,
+                        checkOrigin + Vector2.down * groundCheckDistance);
     }
 }

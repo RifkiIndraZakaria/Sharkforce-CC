@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: DonAlsave
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
   characterName: DonAlsave
-  nameColor: {r: 1, g: 0.2688679, b: 0.2688679, a: 1}
+  nameColor: {r: 0.39186543, g: 0.58468807, b: 0.6981132, a: 1}
   voiceSound: {fileID: 8300000, guid: 6a5c98240b871f74fbd36277a6401bec, type: 3}
   expressions:
   - {fileID: 3886590250248498481, guid: ca273779e25a2e74d9132583e2ea3432, type: 3}
   - {fileID: 7321837443856203244, guid: 3ba05ee5146bc214b94d52d6991815c8, type: 3}
+  - {fileID: -5991011655014542876, guid: bd6193c0b5198ed47954dde52d281294, type: 3}
+  - {fileID: -1864390858102615543, guid: e725b8412f63a0a4a9b9406490671b9c, type: 3}
+  - {fileID: 8236586081947796517, guid: cd648fc33ea0469458a48362842125d9, type: 3}
   - {fileID: 1138009821546635041, guid: 0cc355996acf0d74f924f1a913952bf0, type: 3}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: -6087356383046095242, guid: e29436205ec2b7b489eb60458cbb7880, type: 3}
+  - {fileID: -4165688794397336732, guid: db5822e22fa1d7b4994c9117a4b41100, type: 3}
   idleExpressionIndex: 0
   talkingExpressionIndex: 1

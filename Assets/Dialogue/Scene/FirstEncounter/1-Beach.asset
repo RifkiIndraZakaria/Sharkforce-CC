@@ -15,12 +15,99 @@ MonoBehaviour:
   locationName: Beach
   background: {fileID: 5589255697952308480, guid: 02ac0c93f4388d444af7377614e8671c, type: 3}
   useTransparentBackground: 0
-  leftCharacters: []
-  rightCharacters: []
-  musicClip: {fileID: 0}
+  leftCharacters:
+  - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+  - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+  rightCharacters:
+  - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+  - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+  musicClip: {fileID: 8300000, guid: be3b522ec3227a746b72ddf75e6aab74, type: 3}
   forceRestartMusic: 0
-  lines: []
-  transitionText: 
-  subTransitionText: 
+  introCutscene: {fileID: 0}
+  lines:
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Unit awal sudah bisa digunakan prof. Sistem filtrasi dan sensor sudah saya
+      sinkronkan dengan data kita sebelumnya
+    expressionIndex: 3
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Bagaimana dengan stabilitas arus sedang unit?
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Sudah dilakukan pengujian saat simulasi. Namun tetap memerlukan pengujian
+      secara langsung
+    expressionIndex: 8
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Baiklah mari kita uji langsung, ke area laut terdekat disana kondisi lebih
+      representatif
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Apa prahu kita cukup untuk membawa unit ini prof?
+    expressionIndex: 6
+    speakerSide: 0
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Seharusnya cukup, yang kita butuhkan adalah mobilitas
+    expressionIndex: 1
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  outroCutscene: {fileID: 0}
+  transitionText: Beach
+  subTransitionText: 7.00AM
   nextSceneName: 
-  nextDialogueScene: {fileID: 0}
+  nextDialogueScene: {fileID: 11400000, guid: d45dad962969e8540a95dd2140dbb076, type: 2}

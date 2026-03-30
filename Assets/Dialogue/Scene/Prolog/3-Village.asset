@@ -24,10 +24,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
   musicClip: {fileID: 8300000, guid: f8b3f3205edde704ea44afaeb4995fa9, type: 3}
   forceRestartMusic: 0
+  introCutscene: {fileID: 0}
   lines:
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Jadi, kita mau mulai dari siapa?
-    expressionIndex: 1
+    expressionIndex: 3
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -38,7 +39,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Hmm... Coba kita tanya Orang tua yang di sana.
-    expressionIndex: 1
+    expressionIndex: 6
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 0
@@ -61,7 +62,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
     text: Penelitian apa ya?
-    expressionIndex: 1
+    expressionIndex: 3
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 1
@@ -84,7 +85,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
     text: "Oh\u2026 yang mengajari anak-anak merawat lingkungan pantai itu ya?"
-    expressionIndex: 1
+    expressionIndex: 0
     speakerSide: 1
     autoDelay: 8
     leftCharacterIndex: 0
@@ -107,7 +108,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
     text: "Ahh\u2026 iya, saya ingat sedikit. Saya Pak Somat warga biasa penduduk
       sini, jadi ada perlu apa kalian berkunjung kesini?"
-    expressionIndex: 1
+    expressionIndex: 0
     speakerSide: 1
     autoDelay: 8
     leftCharacterIndex: 1
@@ -119,7 +120,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Pak Somat, sebenarnya kami ingin bertanya soal kondisi laut yang dialami
       para nelayan belakangan ini.
-    expressionIndex: 2
+    expressionIndex: 10
     speakerSide: 0
     autoDelay: 8
     leftCharacterIndex: 0
@@ -140,10 +141,10 @@ MonoBehaviour:
     waitForClose: 0
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
-    text: Kejadian apa yang sedang dialami saat ini pak?
-    expressionIndex: 2
+    text: Memangnya kejadian apa yang sedang menimpa saat ini pak?
+    expressionIndex: 1
     speakerSide: 0
-    autoDelay: 5
+    autoDelay: 8
     leftCharacterIndex: 1
     rightCharacterIndex: 1
     clueImage: {fileID: 0}
@@ -164,7 +165,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Memang sejak kapan kira-kira mulai terasa musibah ini muncul pak?
-    expressionIndex: 1
+    expressionIndex: 10
     speakerSide: 0
     autoDelay: 8
     leftCharacterIndex: 0
@@ -187,7 +188,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Bagaimana dengan yang sekarang pak?
-    expressionIndex: 3
+    expressionIndex: 2
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 1
@@ -210,7 +211,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Apakah para nelayan juga merasakan hal yang sama?
-    expressionIndex: 2
+    expressionIndex: 10
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -222,7 +223,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
     text: Iya. Bahkan ada beberapa yang mulai cari kerja lain untuk  sementara waktu
       hingga bau aneh itu pudar.
-    expressionIndex: 1
+    expressionIndex: 0
     speakerSide: 1
     autoDelay: 8
     leftCharacterIndex: 0
@@ -245,7 +246,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 1c2549e9ecedb8f449c0eeb7091b6a9e, type: 2}
     text: "Kalau dibilang pasti sih tidak\u2026 tapi\u2026"
-    expressionIndex: 1
+    expressionIndex: 0
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 1
@@ -256,7 +257,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Tidak apa-apa, Pak. Informasi kecil juga penting.
-    expressionIndex: 1
+    expressionIndex: 10
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -279,7 +280,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Apakah Air itu mengalir setiap hari pak?
-    expressionIndex: 1
+    expressionIndex: 10
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 1
@@ -301,7 +302,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Lokasi Itu bukanya dekat dengan titik sensor kita ya?
-    expressionIndex: 4
+    expressionIndex: 6
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 1
@@ -321,6 +322,7 @@ MonoBehaviour:
     clueCaption: 
     waitForClose: 0
     clueSound: {fileID: 0}
+  outroCutscene: {fileID: 0}
   transitionText: Kartini Village
   subTransitionText: 8.00 AM
   nextSceneName: 

@@ -156,4 +156,9 @@ public class SoundManager : MonoBehaviour
         musicSource.volume = MusicVolume;
         currentMusicClip = null;
     }
+
+    public AudioClip GetCurrentMusic()
+    {
+        return currentMusicClip;
+    }
 }

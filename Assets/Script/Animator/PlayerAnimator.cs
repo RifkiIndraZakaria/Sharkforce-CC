@@ -36,6 +36,12 @@ public class PlayerAnimator : MonoBehaviour
 
     private void Update()
     {
+        if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive)
+        {
+            animator.SetBool("isMoving", false); // Paksa animasi berenang berhenti
+            return; // Abaikan kode di bawahnya agar hiu tidak flip atau tilt
+        }
+
         HandleMovementAnim();
         HandleFlip();
         HandleTilt();

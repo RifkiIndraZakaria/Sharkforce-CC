@@ -28,15 +28,22 @@ public class Transition : MonoBehaviour
         }
 
         Instance = this;
-        //DontDestroyOnLoad(gameObject);
 
-        // Transparan di awal
+        // UBAH ALPHA MENJADI 1f (Bukan 0f)
+        // Agar saat scene baru dimuat, layarnya langsung start dalam kondisi hitam penuh.
+        // Nanti otomatis dibuat transparan kembali oleh metode FadeIn() dari DialogueManager.
         canvasGroup.alpha = 0f;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
 
         if (transitionText != null) transitionText.alpha = 0f;
         if (subText != null) subText.alpha = 0f;
+    }
+
+    private void Start()
+    {
+        // Otomatis lakukan Fade In setiap kali scene baru dimulai
+        FadeIn();
     }
 
     // ==============================
@@ -109,14 +116,24 @@ public class Transition : MonoBehaviour
         canvasGroup.blocksRaycasts = false;
     }
 
+    public void SnapToBlack()
+    {
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = 1f;
+            canvasGroup.blocksRaycasts = true;
+        }
+    }
+
     private IEnumerator FadeToBlack()
     {
+        float startAlpha = canvasGroup.alpha; // Ambil nilai alpha saat ini
         float elapsed = 0f;
         while (elapsed < fadeOutDuration)
         {
             elapsed += Time.unscaledDeltaTime;
-            canvasGroup.alpha = Mathf.Lerp(0f, 1f,
-                                 elapsed / fadeOutDuration);
+            // Gunakan startAlpha, jangan hardcode 0f, agar tidak kembali transparan
+            canvasGroup.alpha = Mathf.Lerp(startAlpha, 1f, elapsed / fadeOutDuration);
             yield return null;
         }
         canvasGroup.alpha = 1f;
@@ -179,12 +196,12 @@ public class Transition : MonoBehaviour
     public IEnumerator FadeToBlackOnly()
     {
         canvasGroup.blocksRaycasts = true;
+        float startAlpha = canvasGroup.alpha;
         float elapsed = 0f;
         while (elapsed < fadeOutDuration)
         {
             elapsed += Time.unscaledDeltaTime;
-            canvasGroup.alpha = Mathf.Lerp(0f, 1f,
-                                 elapsed / fadeOutDuration);
+            canvasGroup.alpha = Mathf.Lerp(startAlpha, 1f, elapsed / fadeOutDuration);
             yield return null;
         }
         canvasGroup.alpha = 1f;

@@ -21,11 +21,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
   musicClip: {fileID: 8300000, guid: be3b522ec3227a746b72ddf75e6aab74, type: 3}
   forceRestartMusic: 0
+  introCutscene: {fileID: 0}
   lines:
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Saya telah ambil sampel di tiga lokasi prof dekat muara, tengah, dan agak
       ke luar.
-    expressionIndex: 1
+    expressionIndex: 4
     speakerSide: 0
     autoDelay: 8
     leftCharacterIndex: 0
@@ -60,7 +61,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Ternyata ada kemungkinan sumbernya campuran bukan satu jenis pembuangan
       saja.
-    expressionIndex: 3
+    expressionIndex: 6
     speakerSide: 1
     autoDelay: 8
     leftCharacterIndex: 0
@@ -70,7 +71,7 @@ MonoBehaviour:
     waitForClose: 0
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
-    text: Hal seperti ini sangat membahayakan untuk ekosistem laut ini
+    text: Bukankah hal seperti ini bisa membahayakan untuk ekosistem laut ini
     expressionIndex: 1
     speakerSide: 1
     autoDelay: 8
@@ -81,8 +82,8 @@ MonoBehaviour:
     waitForClose: 0
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
-    text: Jika dibiarkan begini, pembersihan manual akan sangat mustahil.
-    expressionIndex: 4
+    text: Jika dibiarkan begini, pembersihan manual juga akan sangat mustahil.
+    expressionIndex: 6
     speakerSide: 0
     autoDelay: 8
     leftCharacterIndex: 0
@@ -104,7 +105,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Baik Prof
-    expressionIndex: 5
+    expressionIndex: 3
     speakerSide: 0
     autoDelay: 12
     leftCharacterIndex: 0
@@ -113,6 +114,7 @@ MonoBehaviour:
     clueCaption: 
     waitForClose: 0
     clueSound: {fileID: 0}
+  outroCutscene: {fileID: 0}
   transitionText: Beach
   subTransitionText: 1.00 PM
   nextSceneName: 

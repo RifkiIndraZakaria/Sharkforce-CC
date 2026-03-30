@@ -16,7 +16,10 @@ MonoBehaviour:
   nameColor: {r: 0.47668213, g: 0.9811321, b: 0.5529032, a: 1}
   voiceSound: {fileID: 8300000, guid: 6a5c98240b871f74fbd36277a6401bec, type: 3}
   expressions:
-  - {fileID: 3886590250248498481, guid: 405783c25dca9264d913cd9ffb91aac3, type: 3}
-  - {fileID: -3078215613067769983, guid: 8d17ca2b9d1e8134d93fabf46078c773, type: 3}
+  - {fileID: 21300000, guid: 3e5610ce29703de4e9063f02293f043b, type: 3}
+  - {fileID: 21300000, guid: ba79be2f9647db84f8072235964922da, type: 3}
+  - {fileID: 21300000, guid: 3268e0ba308e4f848adc15ea1f5bd647, type: 3}
+  - {fileID: 21300000, guid: 48fcb038a7beaaa4d80c05c4d9e7736d, type: 3}
+  - {fileID: 21300000, guid: d47e755b8f338fa4389a78fe840e0b12, type: 3}
   idleExpressionIndex: 0
   talkingExpressionIndex: 1

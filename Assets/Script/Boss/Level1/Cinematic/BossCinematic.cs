@@ -51,6 +51,7 @@ public class BossCinematic : MonoBehaviour
     {
         Instance = this;
         playerRb = playerTransform?.GetComponent<Rigidbody2D>();
+        
     }
 
     // ==============================
@@ -277,9 +278,11 @@ public class BossCinematic : MonoBehaviour
     {
         PlayerFollowMouse movement = playerTransform?.GetComponent<PlayerFollowMouse>();
         PlayerDash dash = playerTransform?.GetComponent<PlayerDash>();
+        PlayerHealth health = playerTransform?.GetComponent<PlayerHealth>();
 
         if (movement != null) movement.enabled = enabled;
         if (dash != null) dash.enabled = enabled;
+        if (health != null) health.SetInvincible(!enabled);
     }
 
     public bool IsPlayingCinematic => isPlayingCinematic;

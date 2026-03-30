@@ -114,8 +114,7 @@ public class PlayerHealth : MonoBehaviour
     // Update TakeDamage — tambahkan parameter opsional
     public void TakeDamage(float amount, DeathCause cause = DeathCause.Drowning)
     {
-        if (isDead) return;
-        if (isInvincible) return; // ← tambahkan ini
+        if (isDead || isInvincible) return;
 
         lastDeathCause = cause;
         currentHealth = Mathf.Clamp(currentHealth - amount, 0f, maxHealth);

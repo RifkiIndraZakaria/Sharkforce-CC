@@ -20,10 +20,11 @@ MonoBehaviour:
   rightCharacters: []
   musicClip: {fileID: 0}
   forceRestartMusic: 0
+  introCutscene: {fileID: 0}
   lines:
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
-    text: Akhirnya akar masalahnya telah datang
-    expressionIndex: 1
+    text: Ini Dialog
+    expressionIndex: 0
     speakerSide: 0
     autoDelay: 2
     leftCharacterIndex: 0
@@ -32,6 +33,9 @@ MonoBehaviour:
     clueCaption: 
     waitForClose: 0
     clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  outroCutscene: {fileID: 0}
   transitionText: 
   subTransitionText: 
   nextSceneName: 

@@ -70,7 +70,7 @@ public class BossAttackDrone : MonoBehaviour
     /// </summary>
     public void StartDroneLoop(BossHealth health)
     {
-        Debug.Log("1. StartDroneLoop dipanggil oleh BossManager!");
+        //Debug.Log("1. StartDroneLoop dipanggil oleh BossManager!");
 
         if (isLoopRunning) return;
 

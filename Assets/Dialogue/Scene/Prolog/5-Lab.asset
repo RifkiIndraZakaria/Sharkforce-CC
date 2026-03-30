@@ -21,10 +21,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
   musicClip: {fileID: 8300000, guid: 212e7ce47d4f1404f8cfb9ba643351a2, type: 3}
   forceRestartMusic: 0
+  introCutscene: {fileID: 0}
   lines:
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Jika kita hanya membersihkan sekali, limbahnya pasti akan kembali lagi.
-    expressionIndex: 4
+    expressionIndex: 1
     speakerSide: 0
     autoDelay: 8
     leftCharacterIndex: 0
@@ -36,7 +37,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Kita membutuhkan alat... bukan, yang kita butuhkan ialah sistem yang bisa
       bekerja terus-menerus di area itu. Tapi apa?
-    expressionIndex: 1
+    expressionIndex: 6
     speakerSide: 1
     autoDelay: 8
     leftCharacterIndex: 0
@@ -59,7 +60,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Bisa saja, namun memerlukan desain yang tahan arus dan bisa menjangkau
       area luas.
-    expressionIndex: 3
+    expressionIndex: 1
     speakerSide: 1
     autoDelay: 8
     leftCharacterIndex: 0
@@ -70,7 +71,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: "Seperti\u2026 makhluk laut?"
-    expressionIndex: 5
+    expressionIndex: 6
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -82,7 +83,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: "Ya benar. Makhluk laut sebab tubuhnya yang sudah \u201Cteruji\u201D oleh
       alam. namun apa?"
-    expressionIndex: 3
+    expressionIndex: 6
     speakerSide: 1
     autoDelay: 8
     leftCharacterIndex: 0
@@ -93,7 +94,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: "Makhluk Laut? Ikan? Ikan besar\u2026? stabil\u2026 dan kuat\u2026"
-    expressionIndex: 4
+    expressionIndex: 6
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -104,7 +105,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Hiu, Kita butuh Hiu
-    expressionIndex: 1
+    expressionIndex: 12
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 0
@@ -115,7 +116,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: "Robot hiu\u2026 dengan sistem filtrasi?"
-    expressionIndex: 5
+    expressionIndex: 3
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -127,7 +128,7 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Dan sensor untuk mendeteksi konsentrasi limbah, lalu menyaringnya saat
       bergerak.
-    expressionIndex: 2
+    expressionIndex: 1
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 0
@@ -138,7 +139,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Oh... oh.. dan bisa patroli area yang sama secara berulang.
-    expressionIndex: 1
+    expressionIndex: 9
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -149,7 +150,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: Tepat Sekali, mari kita buat malam ini supaya besok langsung kita uji
-    expressionIndex: 4
+    expressionIndex: 10
     speakerSide: 1
     autoDelay: 5
     leftCharacterIndex: 0
@@ -160,7 +161,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Okei Laksanakan Prof
-    expressionIndex: 5
+    expressionIndex: 3
     speakerSide: 0
     autoDelay: 5
     leftCharacterIndex: 0
@@ -169,6 +170,7 @@ MonoBehaviour:
     clueCaption: 
     waitForClose: 0
     clueSound: {fileID: 0}
+  outroCutscene: {fileID: 0}
   transitionText: Lab
   subTransitionText: 7.00 PM
   nextSceneName: 
