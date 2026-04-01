@@ -14,10 +14,10 @@ public class BossProwKill : MonoBehaviour
     [Tooltip("Masukkan script BossMovement dari kapal utama ke sini.")]
     [SerializeField] private BossMovement bossMovement;
 
-    [Tooltip("Kecepatan minimum boss agar prow kill aktif. " +
-             "Nilai kecil (misal 0.1) mencegah kill saat boss baru berhenti namun " +
-             "IsMoving masih bernilai true karena lag satu frame.")]
-    [SerializeField] private float minSpeedToKill = 0.5f;
+    //[Tooltip("Kecepatan minimum boss agar prow kill aktif. " +
+    //         "Nilai kecil (misal 0.1) mencegah kill saat boss baru berhenti namun " +
+    //         "IsMoving masih bernilai true karena lag satu frame.")]
+    ////[SerializeField] private float minSpeedToKill = 0.5f;
 
     private void OnTriggerEnter2D(Collider2D other)
     {

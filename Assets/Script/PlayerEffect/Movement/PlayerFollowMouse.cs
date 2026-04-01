@@ -16,8 +16,14 @@ public class PlayerFollowMouse : MonoBehaviour
     private Camera mainCamera;
     private Rigidbody2D rb;
     private Vector2 currentVelocity = Vector2.zero;
+    private float baseMaxSpeed;
 
     [HideInInspector] public bool isInWater = false;
+
+    private void Awake()
+    {
+        baseMaxSpeed = maxSpeed;
+    }
 
     void Start()
     {
@@ -92,5 +98,10 @@ public class PlayerFollowMouse : MonoBehaviour
     {
         Gizmos.color = Color.cyan;
         Gizmos.DrawWireSphere(transform.position, deadZoneRadius);
+    }
+
+    public void ApplySpeedUpgrade(int upgradeLevel, float speedPerLevel)
+    {
+        maxSpeed = baseMaxSpeed + Mathf.Max(0, upgradeLevel) * Mathf.Max(0f, speedPerLevel);
     }
 }

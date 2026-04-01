@@ -17,6 +17,7 @@ public class GameManager : MonoBehaviour
     {
         MainMenu,
         StoryPrologue,
+        FirstEncounter,
         Map,
         Archive,
         LevelTutorial,
@@ -49,6 +50,7 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        SaveSystem.LoadArchiveProgress(gameData);
     }
 
     private void OnEnable()
@@ -108,6 +110,10 @@ public class GameManager : MonoBehaviour
                     // Hentikan tracking saat di main menu
                     isTracking = false;
                     break;
+                case SceneType.FirstEncounter:
+                    // Hentikan tracking saat di main menu
+                    isTracking = false;
+                    break;
 
             }
             return;
@@ -137,8 +143,13 @@ public class GameManager : MonoBehaviour
 
     public void AddTrash(string trashName)
     {
+        AddTrash(trashName, 10);
+    }
+
+    public void AddTrash(string trashName, int scoreReward)
+    {
         gameData.trashCollected++;
-        gameData.AddScore(10);
+        gameData.AddScore(scoreReward);
         gameData.DestroyTrash(trashName);
     }
 

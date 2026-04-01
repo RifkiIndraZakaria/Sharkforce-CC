@@ -12,14 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5fa3ab46533003b4a9b81e0755215e55, type: 3}
   m_Name: BossLevel1
   m_EditorClassIdentifier: Assembly-CSharp::BossData
-  enemyID: BossLevel1
-  enemyName: The Minion
-  scoreValue: 50
+  enemyId: bosslevel1
+  displayName: The Minion
+  thumbnail: {fileID: 0}
+  enemyType: Boss
+  whereToFind: Level 1
+  description: LoremIpsum
   maxHealth: 500
-  baseDamage: 0
+  scoreValue: 50
+  damageToPlayer: 15
+  knockbackForce: 8
+  knockbackDuration: 0.4
+  sfxHit: {fileID: 0}
+  sfxDeath: {fileID: 0}
   hitParticlePrefab: {fileID: 0}
   deathParticlePrefab: {fileID: 0}
-  hitSound: {fileID: 0}
-  deathSound: {fileID: 0}
   phase2At: 0.6
   phase3At: 0.3

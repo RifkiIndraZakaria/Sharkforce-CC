@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 634664ab4088b90449d1ac443f25d971, type: 3}
+  m_Name: PlasticCup
+  m_EditorClassIdentifier: Assembly-CSharp::TrashObjectData
+  objectName: plasticcup
+  scoreValue: 15
+  rarity: 0
+  customSpawnWeight: 0
+  mainSprite: {fileID: 7072581374155804048, guid: e520818e2fa3c3642979c91f685ee679, type: 3}
+  spriteVariations: []
+  useWeightedSpriteVariation: 0
+  spriteVariationWeights: []
+  minScale: 0.9
+  maxScale: 1.2
+  minRotation: -25
+  maxRotation: 25
+  canFlipX: 1
+  canFlipY: 0
+  colorVariations:
+  - {r: 1, g: 1, b: 1, a: 0}
+  - {r: 0.26237094, g: 0.8301887, b: 0.7331471, a: 0}
+  colorTintStrength: 0.3
+  weightClass: 0
+  mass: 0.4
+  minImpactVelocity: 1.8
+  impactDamageMultiplier: 0.7
+  canDestroyOthers: 0
+  canDestroyWeightClasses: 
+  impactEffectPrefab: {fileID: 0}
+  impactSound: {fileID: 0}
+  maxHealth: 15
+  bubbleParticlePrefab: {fileID: 8349110677700716766, guid: d118a4dc1ae620044af3029ece6c1d23, type: 3}
+  destroyParticlePrefab: {fileID: 4757991829740108132, guid: 84d3c2ad7d0384e49ad0f353c6c1ce54, type: 3}
+  hitParticlePrefab: {fileID: 6152833314396410203, guid: 98c79e3d664af5b45bf914e2820ae64a, type: 3}
+  shakeDuration: 0.15
+  shakeMagnitude: 0.08
+  flashDuration: 0.1
+  sinkSpeed: 0.5
+  sinkAmplitudeX: 1.2
+  sinkFrequencyX: 1.3
+  hitSound: {fileID: 0}
+  destroySound: {fileID: 0}

@@ -538,6 +538,8 @@ GameObject:
   - component: {fileID: 6766853243642466286}
   - component: {fileID: 5811757587585177999}
   - component: {fileID: 2344315383366997559}
+  - component: {fileID: 8951246623210829679}
+  - component: {fileID: 2777404512319380946}
   m_Layer: 10
   m_Name: Crab
   m_TagString: Enemy
@@ -612,7 +614,7 @@ CapsuleCollider2D:
     m_Bits: 4294967295
   m_ForceReceiveLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 904
   m_ContactCaptureLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -661,27 +663,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrabEnemy
   data: {fileID: 11400000, guid: 23a60cd28f7859d4486f9070133b4741, type: 2}
+  playerDetector: {fileID: 8951246623210829679}
+  trashDetector: {fileID: 2777404512319380946}
   patrolSpeed: 3
   patrolRange: 18
   emergeSpeed: 1
   emergeDistance: 1
   jumpForce: 10
   jumpHorizontalForce: 5
-  detectionRange: 4
   jumpCooldown: 3
   prepareDuration: 0.6
-  damageToPlayer: 15
-  knockbackForce: 8
-  knockbackDuration: 0.4
   retreatAfterSeconds: 8
   retreatSpeed: 0.5
   spriteRenderer: {fileID: 9072993918064072930}
   flashHitColor: {r: 1, g: 0, b: 0, a: 1}
   flashDuration: 0.1
-  hitParticlePrefab: {fileID: 0}
-  deathParticlePrefab: {fileID: 0}
-  sfxHit: {fileID: 0}
-  sfxDeath: {fileID: 0}
   sfxJump: {fileID: 0}
   groundLayer:
     serializedVersion: 2
@@ -704,6 +700,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ObjectiveTarget
   objectiveId: 1
   reportMode: 0
+--- !u!114 &8951246623210829679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4438588679888049041}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4831d8a32c0fe24296917b171182c61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDetector
+  detectionRadius: 4
+--- !u!114 &2777404512319380946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4438588679888049041}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d20f2f1d47807d5428de4034fc9f4308, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrashDetector
+  detectionRadius: 6
+  trashLayer:
+    serializedVersion: 2
+    m_Bits: 128
 --- !u!1 &5403291579224988974
 GameObject:
   m_ObjectHideFlags: 0

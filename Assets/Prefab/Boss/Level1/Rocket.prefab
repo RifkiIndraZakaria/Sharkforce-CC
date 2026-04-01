@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 6232036033156664513}
   - component: {fileID: 8486741756703411677}
   - component: {fileID: 524403876243111855}
-  m_Layer: 9
+  m_Layer: 3
   m_Name: Rocket
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -246,7 +246,7 @@ GameObject:
   - component: {fileID: 1565658426703969963}
   - component: {fileID: 7634759666103124740}
   - component: {fileID: 8377682052099540341}
-  m_Layer: 9
+  m_Layer: 3
   m_Name: RocketTrail
   m_TagString: Untagged
   m_Icon: {fileID: 0}

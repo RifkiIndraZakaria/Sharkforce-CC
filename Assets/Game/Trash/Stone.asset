@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 634664ab4088b90449d1ac443f25d971, type: 3}
+  m_Name: Stone
+  m_EditorClassIdentifier: Assembly-CSharp::TrashObjectData
+  objectName: stone
+  scoreValue: 80
+  rarity: 3
+  customSpawnWeight: 0
+  mainSprite: {fileID: 5725184139431673129, guid: c3cad48fb041a82438a15e7b436a73f9, type: 3}
+  spriteVariations: []
+  useWeightedSpriteVariation: 0
+  spriteVariationWeights: []
+  minScale: 0.8
+  maxScale: 1.4
+  minRotation: -10
+  maxRotation: 10
+  canFlipX: 1
+  canFlipY: 0
+  colorVariations:
+  - {r: 0.3207547, g: 0.31318974, b: 0.31318974, a: 0}
+  colorTintStrength: 0.2
+  weightClass: 2
+  mass: 2.5
+  minImpactVelocity: 2.8
+  impactDamageMultiplier: 1.8
+  canDestroyOthers: 1
+  canDestroyWeightClasses: 0000000001000000
+  impactEffectPrefab: {fileID: 0}
+  impactSound: {fileID: 0}
+  maxHealth: 50
+  bubbleParticlePrefab: {fileID: 8349110677700716766, guid: d118a4dc1ae620044af3029ece6c1d23, type: 3}
+  destroyParticlePrefab: {fileID: 4757991829740108132, guid: 84d3c2ad7d0384e49ad0f353c6c1ce54, type: 3}
+  hitParticlePrefab: {fileID: 6152833314396410203, guid: 98c79e3d664af5b45bf914e2820ae64a, type: 3}
+  shakeDuration: 0.15
+  shakeMagnitude: 0.08
+  flashDuration: 0.1
+  sinkSpeed: 0.9
+  sinkAmplitudeX: 0.2
+  sinkFrequencyX: 2.2
+  hitSound: {fileID: 0}
+  destroySound: {fileID: 0}

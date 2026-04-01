@@ -9,6 +9,10 @@ public class BossRocket : MonoBehaviour
     [Tooltip("Ubah ke -90 jika sprite asli roketmu menghadap ke Atas. Biarkan 0 jika menghadap Kanan.")]
     [SerializeField] private float spriteRotationOffset = -90f;
 
+    [Header("Penetration Stats")]
+    [Tooltip("Daya tembus roket menembus objek. Jika nabrak sampah HP 20, penetrate sisa 80. Jika habis, meledak.")]
+    [SerializeField] private int penetrationPower = 100;
+
     private float speed;
     private Vector2 moveDirection;
     private bool isFired = false;
@@ -26,14 +30,13 @@ public class BossRocket : MonoBehaviour
         speed = rocketSpeed;
         damage = rocketDamage;
         startPosition = transform.position;
-        angleOffset = spreadAngle; // Simpan sudut kemiringan
+        angleOffset = spreadAngle;
 
         StartCoroutine(RocketSequence(playerTarget, lockDelay));
     }
 
     private IEnumerator RocketSequence(Transform target, float lockDelay)
     {
-        // --- FASE 1: MEMBIDIK (DENGAN FORMASI KIPAS) ---
         float elapsed = 0f;
         while (elapsed < lockDelay)
         {
@@ -41,21 +44,16 @@ public class BossRocket : MonoBehaviour
             {
                 Vector2 aimDir = (target.position - transform.position).normalized;
                 float baseAngle = Mathf.Atan2(aimDir.y, aimDir.x) * Mathf.Rad2Deg;
-
-                // Tambahkan angleOffset agar moncongnya langsung membentuk jari ayam!
                 transform.rotation = Quaternion.Euler(0f, 0f, baseAngle + angleOffset + spriteRotationOffset);
             }
             elapsed += Time.deltaTime;
             yield return null;
         }
 
-        // --- FASE 2: KUNCI POSISI & TEMBAK ---
         if (target != null)
         {
             Vector2 baseDir = (target.position - transform.position).normalized;
             float baseAngle = Mathf.Atan2(baseDir.y, baseDir.x) * Mathf.Rad2Deg;
-
-            // Hitung arah luncuran sesungguhnya (Sudut ke player + Sudut sebaran)
             float finalAngle = baseAngle + angleOffset;
             moveDirection = new Vector2(Mathf.Cos(finalAngle * Mathf.Deg2Rad), Mathf.Sin(finalAngle * Mathf.Deg2Rad));
         }
@@ -72,13 +70,10 @@ public class BossRocket : MonoBehaviour
 
     private void Update()
     {
-        // Jika belum ditembakkan (masih delay), jangan bergerak
         if (!isFired) return;
 
-        // Meluncur lurus searah dengan moveDirection tanpa memedulikan posisi player lagi
         transform.position += (Vector3)moveDirection * speed * Time.deltaTime;
 
-        // Auto destroy jika sudah terbang terlalu jauh dari titik kemunculannya (misal 40 unit)
         if (Vector3.Distance(transform.position, startPosition) > 40f)
         {
             Destroy(gameObject);
@@ -87,16 +82,43 @@ public class BossRocket : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        // Kena border/wall
         if (other.CompareTag("Border"))
+        {
             Explode();
+            return;
+        }
+
+        DestructibleObject trash = other.GetComponent<DestructibleObject>();
+        if (trash != null)
+        {
+            int trashHP = trash.CurrentHealth;
+
+            // Jika collider sampah tertabrak tapi HP-nya sudah 0 (sedang proses hancur), abaikan
+            if (trashHP <= 0) return;
+
+            // Hitung damage. Roket hanya bisa memberikan damage sebesar sisa daya tembusnya
+            int damageToDeal = Mathf.Min(penetrationPower, trashHP);
+
+            // Terapkan damage ke sampah
+            trash.TakeHit(damageToDeal);
+
+            // Kurangi daya tembus roket
+            penetrationPower -= damageToDeal;
+
+            // Jika daya tembus habis (atau kurang dari 0), roket hancur
+            if (penetrationPower <= 0)
+            {
+                Explode();
+            }
+            return; // Return agar tidak lanjut ke logika player di frame ini
+        }
 
         // CEK DASH DULU — prioritas lebih tinggi dari damage
         PlayerDash dash = other.GetComponent<PlayerDash>();
         if (dash != null && dash.IsDashing)
         {
             ReflectToBoss();
-            return; // tidak lanjut ke damage
+            return;
         }
 
         // Kena player tapi tidak dash — kena damage
@@ -107,7 +129,6 @@ public class BossRocket : MonoBehaviour
             Explode();
             return;
         }
-
     }
 
     private void ReflectToBoss()
@@ -119,23 +140,22 @@ public class BossRocket : MonoBehaviour
             return;
         }
 
-        moveDirection = (boss.transform.position -
-                        transform.position).normalized;
-        float angle = Mathf.Atan2(moveDirection.y,
-                        moveDirection.x) * Mathf.Rad2Deg;
-        transform.rotation = Quaternion.Euler(0f, 0f,
-                             angle + spriteRotationOffset);
+        moveDirection = (boss.transform.position - transform.position).normalized;
+        float angle = Mathf.Atan2(moveDirection.y, moveDirection.x) * Mathf.Rad2Deg;
+        transform.rotation = Quaternion.Euler(0f, 0f, angle + spriteRotationOffset);
+
         speed *= 1.5f;
-        isFired = true; // pastikan isFired true setelah reflect
+
+        // Pilihan bagus: Refresh daya tembus (Penetration) roket saat dipantulkan player!
+        penetrationPower = 100;
+
+        isFired = true;
 
         CameraShake.Instance?.Shake(0.15f, 0.1f);
 
-        // Spawn efek partikel di posisi pantul (opsional)
         if (explosionPrefab != null)
         {
-            GameObject effect = Instantiate(explosionPrefab,
-                                transform.position,
-                                Quaternion.identity);
+            GameObject effect = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
             Destroy(effect, 0.5f);
         }
     }

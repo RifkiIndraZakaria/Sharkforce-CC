@@ -532,8 +532,8 @@ RectTransform:
   - {fileID: 714556601}
   - {fileID: 1508883228}
   - {fileID: 1678031762}
-  - {fileID: 1808819190}
   - {fileID: 775758271}
+  - {fileID: 1808819190}
   m_Father: {fileID: 625495022}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -647,20 +647,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   gameData: {fileID: 11400000, guid: 611d5315fbc98e141a89ff837edb214f, type: 2}
   sceneConfigs:
-  - sceneName: MainMenu
-    sceneType: 0
-  - sceneName: Archive
-    sceneType: 3
-  - sceneName: Option
-    sceneType: 0
-  - sceneName: Credit
-    sceneType: 0
-  - sceneName: LevelTutorial
-    sceneType: 4
+  - sceneName: FirstEncounter
+    sceneType: 2
   - sceneName: StoryPrologue
     sceneType: 1
+  - sceneName: Archive
+    sceneType: 4
+  - sceneName: Credit
+    sceneType: 10
+  - sceneName: Level1
+    sceneType: 6
+  - sceneName: Level2
+    sceneType: 7
+  - sceneName: LevelTutorial
+    sceneType: 5
+  - sceneName: MainMenu
+    sceneType: 0
   - sceneName: Map
     sceneType: 2
+  - sceneName: Option
+    sceneType: 9
+  - sceneName: Upgrade
+    sceneType: 8
 --- !u!4 &273847860
 Transform:
   m_ObjectHideFlags: 0
@@ -2865,9 +2873,9 @@ MonoBehaviour:
     m_Top: 50
     m_Bottom: 50
   m_ChildAlignment: 0
-  m_Spacing: 8
+  m_Spacing: 20
   m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 1
+  m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
   m_ChildControlHeight: 1
   m_ChildScaleWidth: 0

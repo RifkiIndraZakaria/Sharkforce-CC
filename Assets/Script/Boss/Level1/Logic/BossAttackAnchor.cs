@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -265,7 +265,7 @@ public class BossAttackAnchor : MonoBehaviour
     // Chain / Rantai — identik dengan versi lama
     // ──────────────────────────────────────────
 
-    public bool OnChainDashed(Vector2 hitPosition)
+    public bool OnChainDashed(Vector2 hitPosition, float incomingDashDamage)
     {
         if (!chainActive) return false;
         if (Time.time - lastDashTime < dashCooldown) return false;
@@ -273,7 +273,8 @@ public class BossAttackAnchor : MonoBehaviour
 
         lastDashTime = Time.time;
         currentChainHits++;
-        bossHealth.TakeDamage(chainDashDamage);
+        float appliedDamage = incomingDashDamage * chainDashDamage;
+        bossHealth.TakeDamage(appliedDamage);
 
         if (currentChainHits >= maxHitsPerAttack)
         {

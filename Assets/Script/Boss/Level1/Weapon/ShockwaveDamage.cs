@@ -11,6 +11,13 @@ public class ShockwaveDamage : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
+        DestructibleObject trash = other.GetComponent<DestructibleObject>();
+        if (trash != null)
+        {
+            trash.DestroyInstantly();
+            return;
+        }
+
         if (hasHitPlayer) return;
 
         PlayerHealth ph = other.GetComponent<PlayerHealth>();

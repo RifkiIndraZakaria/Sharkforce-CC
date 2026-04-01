@@ -14,5 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArchiveDatabase
   trashEntries:
   - {fileID: 11400000, guid: ef040e6f92aea7c4292f40901d56c4e3, type: 2}
+  - {fileID: 11400000, guid: 06b8dd7d0c581c147be121638282112c, type: 2}
+  - {fileID: 11400000, guid: 4942e4fcbfe9fc74b9c1f83a281a991e, type: 2}
+  - {fileID: 11400000, guid: 94c72570a14cfd84dafba45685e847a5, type: 2}
+  - {fileID: 11400000, guid: afa378b36e281ad409ecd6163cb62c66, type: 2}
+  - {fileID: 11400000, guid: ecad8ee1fb118e041b3052519894fdd2, type: 2}
+  - {fileID: 11400000, guid: 18a7e9c75a16e6f438ec3c3591418abc, type: 2}
+  - {fileID: 11400000, guid: 2ca0dc75c8066c84496ea6586294fdda, type: 2}
+  - {fileID: 11400000, guid: 7e91259c0a7305c44b40cfaff0a0d9e2, type: 2}
+  - {fileID: 11400000, guid: a50b11db2169f9442a9e79f34196244c, type: 2}
+  - {fileID: 11400000, guid: 26aeccb0eeedde54e88fa9e8a430c4a0, type: 2}
+  - {fileID: 11400000, guid: f3f90da17bc1a3e4daec57b48b9bbe30, type: 2}
   enemyEntries:
   - {fileID: 11400000, guid: 6b32889b3df929744abf21fda7bcbe4e, type: 2}
+  - {fileID: 11400000, guid: 5b99c41f74e1dd648ba7be18e0123ae5, type: 2}

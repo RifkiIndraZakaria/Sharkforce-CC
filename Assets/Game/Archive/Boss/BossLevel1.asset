@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4c5231db7ab2cd42853ce29adebc2ad, type: 3}
   m_Name: BossLevel1
   m_EditorClassIdentifier: Assembly-CSharp::ArchiveEntryData
-  entryId: BossLevel1
+  entryId: bosslevel1
   displayName: TheMinion
-  thumbnail: {fileID: 0}
+  thumbnail: {fileID: 21300000, guid: 54f8fe94a59347248afbd283dc77ba6c, type: 3}
   pointValue: 5000
   variant: Boss
   whereToFind: Level1

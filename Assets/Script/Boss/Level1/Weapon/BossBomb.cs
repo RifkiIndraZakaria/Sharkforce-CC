@@ -138,6 +138,13 @@ public class BossBomb : MonoBehaviour
 
         foreach (var hit in hits)
         {
+            DestructibleObject trash = hit.GetComponent<DestructibleObject>();
+            if (trash != null)
+            {
+                trash.DestroyInstantly();
+                continue;
+            }
+
             PlayerHealth ph = hit.GetComponent<PlayerHealth>();
             if (ph == null) continue;
 

@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 634664ab4088b90449d1ac443f25d971, type: 3}
+  m_Name: Shoes
+  m_EditorClassIdentifier: Assembly-CSharp::TrashObjectData
+  objectName: shoes
+  scoreValue: 60
+  rarity: 2
+  customSpawnWeight: 0
+  mainSprite: {fileID: 3850268076686264400, guid: a63923263840b6845864348bde0c73df, type: 3}
+  spriteVariations:
+  - {fileID: -517045414541519812, guid: 4a2c0cc3147716249a405fc0fefe4279, type: 3}
+  - {fileID: -3675684730317854352, guid: a01e0b878ab38ab41a52bb63b37b8ab3, type: 3}
+  useWeightedSpriteVariation: 0
+  spriteVariationWeights: []
+  minScale: 0.9
+  maxScale: 1.3
+  minRotation: -30
+  maxRotation: 30
+  canFlipX: 1
+  canFlipY: 0
+  colorVariations:
+  - {r: 0.745283, g: 0.20741367, b: 0.20741367, a: 0}
+  - {r: 0.437384, g: 0.735849, b: 0.17702027, a: 0}
+  - {r: 0.23268957, g: 0.50492907, b: 0.7830189, a: 0}
+  - {r: 0.75820273, g: 0.764151, b: 0.1477839, a: 0}
+  colorTintStrength: 0.6
+  weightClass: 2
+  mass: 1.8
+  minImpactVelocity: 2.3
+  impactDamageMultiplier: 1.2
+  canDestroyOthers: 0
+  canDestroyWeightClasses: 
+  impactEffectPrefab: {fileID: 0}
+  impactSound: {fileID: 0}
+  maxHealth: 40
+  bubbleParticlePrefab: {fileID: 8349110677700716766, guid: d118a4dc1ae620044af3029ece6c1d23, type: 3}
+  destroyParticlePrefab: {fileID: 4757991829740108132, guid: 84d3c2ad7d0384e49ad0f353c6c1ce54, type: 3}
+  hitParticlePrefab: {fileID: 6152833314396410203, guid: 98c79e3d664af5b45bf914e2820ae64a, type: 3}
+  shakeDuration: 0.15
+  shakeMagnitude: 0.08
+  flashDuration: 0.1
+  sinkSpeed: 0.25
+  sinkAmplitudeX: 1.2
+  sinkFrequencyX: 0.6
+  hitSound: {fileID: 0}
+  destroySound: {fileID: 0}

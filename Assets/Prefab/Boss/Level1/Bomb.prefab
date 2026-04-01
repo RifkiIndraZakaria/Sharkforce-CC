@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 4517122021043163013}
   - component: {fileID: 7294519776399494300}
   - component: {fileID: 1261060324141201788}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Bomb
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -79,7 +79,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1830455035
-  m_SortingLayer: 4
+  m_SortingLayer: 5
   m_SortingOrder: 4
   m_MaskInteraction: 0
   m_Sprite: {fileID: -5369675060161924046, guid: d5c8c53f3b623d142883e22a0cea2916, type: 3}

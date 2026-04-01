@@ -5,6 +5,13 @@ using System.Collections.Generic;
                  menuName = "Game/Map/Map Progress Data")]
 public class MapProgressData : ScriptableObject
 {
+    public enum UpgradeType
+    {
+        Attack,
+        Speed,
+        Durability
+    }
+
     [System.Serializable]
     public class LevelProgress
     {
@@ -17,6 +24,9 @@ public class MapProgressData : ScriptableObject
     public List<LevelProgress> levelProgresses = new List<LevelProgress>();
     public int totalTrashCollected; // untuk pojok kiri atas
     public int totalCoin; // akumulasi dari semua level
+    public int attackUpgradeLevel;
+    public int speedUpgradeLevel;
+    public int durabilityUpgradeLevel;
 
     public LevelProgress GetProgress(LevelData level)
     {
@@ -89,6 +99,38 @@ public class MapProgressData : ScriptableObject
 
         totalCoin = 0;
         totalTrashCollected = 0;
+        attackUpgradeLevel = 0;
+        speedUpgradeLevel = 0;
+        durabilityUpgradeLevel = 0;
+    }
+
+    public int GetUpgradeLevel(UpgradeType type)
+    {
+        return type switch
+        {
+            UpgradeType.Attack => attackUpgradeLevel,
+            UpgradeType.Speed => speedUpgradeLevel,
+            UpgradeType.Durability => durabilityUpgradeLevel,
+            _ => 0
+        };
+    }
+
+    public void SetUpgradeLevel(UpgradeType type, int level)
+    {
+        int safeLevel = Mathf.Max(0, level);
+
+        switch (type)
+        {
+            case UpgradeType.Attack:
+                attackUpgradeLevel = safeLevel;
+                break;
+            case UpgradeType.Speed:
+                speedUpgradeLevel = safeLevel;
+                break;
+            case UpgradeType.Durability:
+                durabilityUpgradeLevel = safeLevel;
+                break;
+        }
     }
 
     // Cari progress berdasarkan nama level (untuk load dari JSON)

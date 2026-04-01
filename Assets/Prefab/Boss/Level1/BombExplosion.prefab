@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8023287676364794762}
   - component: {fileID: 2362445369452728080}
   - component: {fileID: 6595166682799275942}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: 4_Bubble
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4905,7 +4905,7 @@ GameObject:
   - component: {fileID: 7476981711993058093}
   - component: {fileID: 5660240652186235255}
   - component: {fileID: 3705322014783067814}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: 3_MainWaterBurst
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9799,7 +9799,7 @@ GameObject:
   - component: {fileID: 8998677896663975376}
   - component: {fileID: 132432233407346231}
   - component: {fileID: 1611583399597481495}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: BombExplosion
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9866,7 +9866,7 @@ GameObject:
   - component: {fileID: 1226377047144815065}
   - component: {fileID: 3933880378310562945}
   - component: {fileID: 4367828845936259050}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: 2_Shockwave
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14760,7 +14760,7 @@ GameObject:
   - component: {fileID: 6235694143249635809}
   - component: {fileID: 6072178241171606707}
   - component: {fileID: 6802600566193046736}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: 1_Flash
   m_TagString: Untagged
   m_Icon: {fileID: 0}

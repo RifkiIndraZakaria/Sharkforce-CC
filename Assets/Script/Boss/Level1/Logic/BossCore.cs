@@ -5,10 +5,9 @@ using UnityEngine.Events;
 public class BossCore : MonoBehaviour
 {
     [SerializeField] private BossHealth bossHealth;
-    [SerializeField] private float dashDamage = 30f;
     [SerializeField] private bool isVulnerable = false;
 
-    [Header("Glass Shield — Opsional")]
+    [Header("Glass Shield â€” Opsional")]
     [Tooltip("Drag GlassShield component ke sini. " +
              "Shield akan terbuka saat core vulnerable dan menutup kembali sesudahnya.")]
     [SerializeField] private GlassShield glassShield;
@@ -19,6 +18,8 @@ public class BossCore : MonoBehaviour
     [SerializeField] private float hitCooldown = 0.5f;
     [Tooltip("Maksimal hit/damage yang bisa diterima core tiap fase charge")]
     [SerializeField] private int maxHitsPerCharge = 3;
+    [Tooltip("Pengali damage dash player saat mengenai core.")]
+    [SerializeField] private float dashDamageMultiplier = 2f;
     private float lastHitTime = 0f;
 
     [Header("Drone Controller")]
@@ -122,7 +123,7 @@ public class BossCore : MonoBehaviour
         currentInterruptHits++;
 
         // Kurangi HP Boss
-        bossHealth.TakeDamage(dashDamage * 2f);
+        bossHealth.TakeDamage(dash.DashDamage * dashDamageMultiplier);
 
         // Panggil efek Flash visual
         if (coreSprite != null)

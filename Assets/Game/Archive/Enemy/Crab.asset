@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4c5231db7ab2cd42853ce29adebc2ad, type: 3}
   m_Name: Crab
   m_EditorClassIdentifier: Assembly-CSharp::ArchiveEntryData
-  entryId: Crab
+  entryId: mobcrab
   displayName: Crab
-  thumbnail: {fileID: 5895540913150188443, guid: aba519abdf9ba3e4d8aad10a0a00be5c, type: 3}
+  thumbnail: {fileID: 21300000, guid: 60e8f8fd65065104c83134609c66170c, type: 3}
   pointValue: 50
   variant: Insect
   whereToFind: Level1

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 6891631338788067140}
   - component: {fileID: 52206636539419511}
   - component: {fileID: 669820293924768728}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: ShockwaveRing
   m_TagString: Untagged
   m_Icon: {fileID: 0}

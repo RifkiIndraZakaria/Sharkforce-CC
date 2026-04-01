@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 634664ab4088b90449d1ac443f25d971, type: 3}
+  m_Name: BottleCap
+  m_EditorClassIdentifier: Assembly-CSharp::TrashObjectData
+  objectName: bottlecap
+  scoreValue: 12
+  rarity: 0
+  customSpawnWeight: 0
+  mainSprite: {fileID: 8970116631975411782, guid: e9298b67e4dbf7a4bb96698fd74267e7, type: 3}
+  spriteVariations:
+  - {fileID: 4693953241928107705, guid: 487e594fb504aa6458c9c3ecfa9d7584, type: 3}
+  useWeightedSpriteVariation: 0
+  spriteVariationWeights: []
+  minScale: 0.7
+  maxScale: 1
+  minRotation: -45
+  maxRotation: 45
+  canFlipX: 1
+  canFlipY: 0
+  colorVariations:
+  - {r: 0.8773585, g: 0.21106264, b: 0.21106264, a: 0}
+  - {r: 0.22801706, g: 0.7924528, b: 0.7593256, a: 0}
+  - {r: 0.27749744, g: 0.764151, b: 0.26312745, a: 0}
+  colorTintStrength: 0.6
+  weightClass: 0
+  mass: 0.2
+  minImpactVelocity: 1.5
+  impactDamageMultiplier: 0.6
+  canDestroyOthers: 0
+  canDestroyWeightClasses: 
+  impactEffectPrefab: {fileID: 0}
+  impactSound: {fileID: 0}
+  maxHealth: 10
+  bubbleParticlePrefab: {fileID: 8349110677700716766, guid: d118a4dc1ae620044af3029ece6c1d23, type: 3}
+  destroyParticlePrefab: {fileID: 4757991829740108132, guid: 84d3c2ad7d0384e49ad0f353c6c1ce54, type: 3}
+  hitParticlePrefab: {fileID: 6152833314396410203, guid: 98c79e3d664af5b45bf914e2820ae64a, type: 3}
+  shakeDuration: 0.15
+  shakeMagnitude: 0.08
+  flashDuration: 0.1
+  sinkSpeed: 0.7
+  sinkAmplitudeX: 1
+  sinkFrequencyX: 1.8
+  hitSound: {fileID: 0}
+  destroySound: {fileID: 0}

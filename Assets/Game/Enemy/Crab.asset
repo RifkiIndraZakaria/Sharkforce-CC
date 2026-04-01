@@ -12,12 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 97ee2a680e8ea0544a67d44c925a2f03, type: 3}
   m_Name: Crab
   m_EditorClassIdentifier: Assembly-CSharp::EnemyObjectData
-  enemyID: Crab
-  enemyName: Crab
+  enemyId: mobcrab
+  displayName: Crab
+  thumbnail: {fileID: 0}
+  enemyType: Mob
+  whereToFind: Level1
+  description: LoremIpsum
+  maxHealth: 20
   scoreValue: 50
-  maxHealth: 100
-  baseDamage: 20
+  damageToPlayer: 15
+  knockbackForce: 8
+  knockbackDuration: 0.4
+  sfxHit: {fileID: 0}
+  sfxDeath: {fileID: 0}
   hitParticlePrefab: {fileID: 0}
   deathParticlePrefab: {fileID: 0}
-  hitSound: {fileID: 0}
-  deathSound: {fileID: 0}

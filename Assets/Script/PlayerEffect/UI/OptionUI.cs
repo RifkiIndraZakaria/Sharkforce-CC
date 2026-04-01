@@ -19,8 +19,14 @@ public class OptionUI : MonoBehaviour
     [SerializeField] private float slideDuration = 0.4f;
     [SerializeField] private float slideOffset = 150f; // Jarak slide dari kiri
 
+    [Header("Reset Confirmation")]
+    [SerializeField] private CanvasGroup resetConfirmCanvasGroup;
+    [SerializeField] private Button resetConfirmButton;
+    [SerializeField] private Button resetCancelButton;
+
     private bool isOpen = false;
     private bool isAnimating = false;
+    private bool isResetPopupOpen = false;
     private Vector2 showPosition;
     private Vector2 hidePosition;
 
@@ -42,11 +48,23 @@ public class OptionUI : MonoBehaviour
             canvasGroup.interactable = false;
             canvasGroup.blocksRaycasts = false;
         }
+
+        SetResetPopupVisible(false);
+    }
+
+    private void Start()
+    {
+        if (resetConfirmButton != null)
+            resetConfirmButton.onClick.AddListener(ConfirmResetData);
+
+        if (resetCancelButton != null)
+            resetCancelButton.onClick.AddListener(CloseResetConfirmation);
     }
 
     public void ToggleOption()
     {
         if (isAnimating) return; // Cegah spam klik
+        if (isResetPopupOpen) return;
 
         if (isOpen)
             StartCoroutine(HidePanel());
@@ -137,5 +155,56 @@ public class OptionUI : MonoBehaviour
     private void UpdateSFXText(float value)
     {
         sfxValueText.text = $"{Mathf.RoundToInt(value * 100)}%";
+    }
+
+    public void OnResetData()
+    {
+        OpenResetConfirmation();
+    }
+
+    public void OpenResetConfirmation()
+    {
+        if (isAnimating || resetConfirmCanvasGroup == null)
+        {
+            if (resetConfirmCanvasGroup == null)
+                ConfirmResetData();
+            return;
+        }
+
+        isResetPopupOpen = true;
+        SetResetPopupVisible(true);
+    }
+
+    public void CloseResetConfirmation()
+    {
+        isResetPopupOpen = false;
+        SetResetPopupVisible(false);
+    }
+
+    public void ConfirmResetData()
+    {
+        if (MapManager.Instance != null)
+        {
+            MapManager.Instance.ResetSaveData();
+        }
+        else
+        {
+            SaveSystem.DeleteSave();
+            SaveSystem.DeleteArchiveSave();
+            SaveSystem.DeleteAllRegisteredFlags();
+            GameManager.Instance?.Data.ResetArchiveProgress(saveAfterReset: false);
+            Debug.Log("Save data direset dari OptionUI tanpa MapManager.");
+        }
+
+        CloseResetConfirmation();
+    }
+
+    private void SetResetPopupVisible(bool visible)
+    {
+        if (resetConfirmCanvasGroup == null) return;
+
+        resetConfirmCanvasGroup.alpha = visible ? 1f : 0f;
+        resetConfirmCanvasGroup.interactable = visible;
+        resetConfirmCanvasGroup.blocksRaycasts = visible;
     }
 }

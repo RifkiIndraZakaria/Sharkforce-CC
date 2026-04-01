@@ -23,8 +23,8 @@ public class BossDrone : MonoBehaviour
     [Tooltip("Durasi animasi keluar dari boss sebelum mulai mengejar.")]
     [SerializeField] private float emergeDuration = 0.5f;
 
-    [Tooltip("Jarak drone bergerak menjauh dari boss saat emerge.")]
-    [SerializeField] private float emergeDistance = 1.5f;
+    //[Tooltip("Jarak drone bergerak menjauh dari boss saat emerge.")]
+    //[SerializeField] private float emergeDistance = 1.5f;
 
     [Header("Damage")]
     [Tooltip("Damage saat meledak mengenai player.")]

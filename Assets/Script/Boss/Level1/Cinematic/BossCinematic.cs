@@ -211,7 +211,7 @@ public class BossCinematic : MonoBehaviour
         {
             title = "Boss Dikalahkan!",
             continueButtonText = "Lanjut",
-            nextSceneName = "Maps",
+            nextSceneName = "Map",
             showRetry = true,
             showContinue = true
         });

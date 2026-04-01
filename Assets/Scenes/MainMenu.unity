@@ -502,8 +502,8 @@ RectTransform:
   - {fileID: 1761055159}
   - {fileID: 935138550}
   - {fileID: 978772296}
-  - {fileID: 1921170853}
   - {fileID: 2043710633}
+  - {fileID: 1921170853}
   m_Father: {fileID: 2065991206}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1073,20 +1073,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   gameData: {fileID: 11400000, guid: 611d5315fbc98e141a89ff837edb214f, type: 2}
   sceneConfigs:
-  - sceneName: MainMenu
-    sceneType: 0
-  - sceneName: Archive
-    sceneType: 3
-  - sceneName: Option
-    sceneType: 8
-  - sceneName: Credit
-    sceneType: 9
+  - sceneName: FirstEncounter
+    sceneType: 2
   - sceneName: StoryPrologue
     sceneType: 1
-  - sceneName: LevelTutorial
+  - sceneName: Archive
     sceneType: 4
+  - sceneName: Credit
+    sceneType: 10
+  - sceneName: Level1
+    sceneType: 6
+  - sceneName: Level2
+    sceneType: 7
+  - sceneName: LevelTutorial
+    sceneType: 5
+  - sceneName: MainMenu
+    sceneType: 0
   - sceneName: Map
     sceneType: 2
+  - sceneName: Option
+    sceneType: 9
+  - sceneName: Upgrade
+    sceneType: 8
 --- !u!4 &527545370
 Transform:
   m_ObjectHideFlags: 0
@@ -1684,6 +1692,7 @@ GameObject:
   - component: {fileID: 1069695871}
   - component: {fileID: 1069695870}
   - component: {fileID: 1069695869}
+  - component: {fileID: 1069695872}
   m_Layer: 5
   m_Name: Start
   m_TagString: Untagged
@@ -1755,9 +1764,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1851753854}
-        m_TargetAssemblyTypeName: MainMenuUI, Assembly-CSharp
-        m_MethodName: OnStart
+      - m_Target: {fileID: 1069695872}
+        m_TargetAssemblyTypeName: SceneRouteByFlag, Assembly-CSharp
+        m_MethodName: Route
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1805,6 +1814,24 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1069695867}
   m_CullTransparentMesh: 1
+--- !u!114 &1069695872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1069695867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c645bec3da9db2046afb24cadc195d85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneRouteByFlag
+  flagKey: HasSeenStoryPrologue
+  defaultFlagValue: 0
+  markFlagAsSeenOnFirstRoute: 1
+  firstScene: StoryPrologue
+  repeatScene: Map
+  useTransition: 1
 --- !u!1 &1202444193
 GameObject:
   m_ObjectHideFlags: 0
@@ -2800,7 +2827,7 @@ MonoBehaviour:
   optionButton: {fileID: 1461599235}
   creditButton: {fileID: 817479610}
   quitButton: {fileID: 599569141}
-  gameScene: StoryPrologue
+  gameScene: LevelTutorial
   archiveScene: Archive
   optionScene: Option
   creditScene: Credit
@@ -2901,8 +2928,8 @@ ParticleSystemRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1548355893
+  m_SortingLayer: 2
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_RenderMode: 0
@@ -2944,7 +2971,7 @@ ParticleSystem:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1921170852}
   serializedVersion: 8
-  lengthInSec: 5
+  lengthInSec: 10
   simulationSpeed: 1
   stopAction: 0
   cullingMode: 0
@@ -3072,7 +3099,7 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 0.1
+      scalar: 1
       minScalar: 5
       maxCurve:
         serializedVersion: 2
@@ -3126,7 +3153,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 0.27450982, g: 0.23529413, b: 0.18431373, a: 0.49803922}
+      maxColor: {r: 1, g: 1, b: 1, a: 0.49803922}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -3190,7 +3217,7 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 0.02
+      scalar: 0.1
       minScalar: 1
       maxCurve:
         serializedVersion: 2

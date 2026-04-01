@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d62bd0228e69b5441a44c7dab9cdf72a, type: 3}
+  m_Name: SlowEffect
+  m_EditorClassIdentifier: Assembly-CSharp::SlowEffect
+  effectName: 
+  description: 
+  effectIcon: {fileID: 0}
+  triggerType: 0
+  target: 0
+  effectVFXPrefab: {fileID: 0}
+  effectSFX: {fileID: 0}
+  screenShakeDuration: 0.1
+  screenShakeMagnitude: 0.1
+  effectCooldown: 0
+  slowDuration: 3
+  speedMultiplier: 0.5
+  freezeRotation: 0
+  slowVFXPrefab: {fileID: 0}
+  showFloatingText: 1

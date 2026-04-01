@@ -13,17 +13,18 @@ MonoBehaviour:
   m_Name: Introduction
   m_EditorClassIdentifier: Assembly-CSharp::TutorialStep
   showGuide: 1
-  guideSprite: {fileID: 3886590250248498481, guid: b3b819212e7a7f34dac49758de3c2991, type: 3}
+  guideSprite: {fileID: 21300000, guid: 06f4ebec1d025114f9718abd68af308d, type: 3}
   guideName: Riska
   tutorialText: Halo perkenalkan saya Asistent Professor yang akan membantumu mengenalkan
     cara bermain
   waitForInput: 1
   objectives: []
   requireAllObjectives: 1
-  completionDialogue: {fileID: 0}
   triggerBossOnComplete: 0
   playerInvincible: 1
   objectiveScoreReward: 50
+  cutsceneClip: {fileID: 0}
+  completionDialogue: {fileID: 0}
   completionDelay: 2
   delayBeforeNextStep: 2
   completionSound: {fileID: 0}

@@ -28,10 +28,17 @@ public class AnchorChainHitbox : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
+        DestructibleObject trash = other.GetComponent<DestructibleObject>();
+        if (trash != null)
+        {
+            trash.DestroyInstantly();
+            return;
+        }
+
         PlayerDash dash = other.GetComponent<PlayerDash>();
         if (dash != null && dash.IsDashing)
         {
-            // Gunakan cache — jika null, coba fallback sekali saja
+            // Gunakan cache - jika null, coba fallback sekali saja
             BossAttackAnchor bossAnchor = cachedBossAnchor != null
                 ? cachedBossAnchor
                 : (cachedBossAnchor = FindAnyObjectByType<BossAttackAnchor>());
@@ -40,7 +47,10 @@ public class AnchorChainHitbox : MonoBehaviour
             {
                 // Kirim sinyal hit ke BossAttackAnchor.
                 // Jika return false, berarti serangan ditolak (karena cooldown / sudah putus)
-                bool isHitAccepted = bossAnchor.OnChainDashed(other.transform.position);
+                bool isHitAccepted = bossAnchor.OnChainDashed(
+                    other.transform.position,
+                    dash.DashDamage
+                );
 
                 if (!isHitAccepted)
                 {

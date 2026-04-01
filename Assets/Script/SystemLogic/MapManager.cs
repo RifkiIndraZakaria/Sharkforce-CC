@@ -113,8 +113,11 @@ public class MapManager : MonoBehaviour
     public void ResetSaveData()
     {
         SaveSystem.DeleteSave();
+        SaveSystem.DeleteArchiveSave();
+        SaveSystem.DeleteAllRegisteredFlags();
         mapData.progressData.ResetProgress();
         mapData.progressData.Initialize();
+        GameManager.Instance?.Data.ResetArchiveProgress(saveAfterReset: false);
         RefreshMap(false);
         Debug.Log("Save data direset!");
     }

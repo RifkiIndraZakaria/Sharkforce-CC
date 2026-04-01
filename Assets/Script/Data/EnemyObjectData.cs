@@ -39,21 +39,21 @@ public class EnemyObjectData : ScriptableObject
     // TAMPILAN ARCHIVE
     // ══════════════════════════════════════════
 
-    [Header("Tampilan Archive")]
-    public string displayName;
+    //[Header("Tampilan Archive")]
+    //public string displayName;
 
-    [Tooltip("Gambar musuh yang tampil di grid dan panel detail archive.")]
-    public Sprite thumbnail;
+    //[Tooltip("Gambar musuh yang tampil di grid dan panel detail archive.")]
+    //public Sprite thumbnail;
 
-    [Tooltip("Tipe/kategori musuh. Contoh: 'Krustasea', 'Mekanik', 'Boss'")]
-    public string enemyType;
+    //[Tooltip("Tipe/kategori musuh. Contoh: 'Krustasea', 'Mekanik', 'Boss'")]
+    //public string enemyType;
 
-    [Tooltip("Level atau area tempat musuh ini bisa ditemui.")]
-    public string whereToFind;
+    //[Tooltip("Level atau area tempat musuh ini bisa ditemui.")]
+    //public string whereToFind;
 
-    [TextArea(3, 6)]
-    [Tooltip("Deskripsi lore musuh yang ditampilkan di archive.")]
-    public string description;
+    //[TextArea(3, 6)]
+    //[Tooltip("Deskripsi lore musuh yang ditampilkan di archive.")]
+    //public string description;
 
     // ══════════════════════════════════════════
     // GAMEPLAY — Stats

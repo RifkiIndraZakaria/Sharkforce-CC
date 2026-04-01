@@ -51,6 +51,7 @@ public class PlayerHealth : MonoBehaviour
     private bool isLowHealth = false;
     private bool isDead = false;
     private bool isInvincible = false;
+    private float baseMaxHealth;
     public bool IsDead => isDead;
     private DeathCause lastDeathCause = DeathCause.Drowning;
 
@@ -60,6 +61,7 @@ public class PlayerHealth : MonoBehaviour
 
     private void Awake()
     {
+        baseMaxHealth = maxHealth;
         playerAnimator = GetComponent<PlayerAnimator>();
         playerDash = GetComponent<PlayerDash>();
         playerWaterTrail = GetComponent<PlayerWaterTrail>();
@@ -210,6 +212,24 @@ public class PlayerHealth : MonoBehaviour
     {
         isInvincible = invincible;
         //Debug.Log($"Player invincible: {invincible}");
+    }
+
+    public void ApplyDurabilityUpgrade(int upgradeLevel, float healthPerLevel)
+    {
+        float previousMaxHealth = maxHealth;
+        maxHealth = baseMaxHealth + Mathf.Max(0, upgradeLevel) * Mathf.Max(0f, healthPerLevel);
+
+        if (currentHealth <= 0f || Mathf.Approximately(previousMaxHealth, 0f))
+        {
+            currentHealth = maxHealth;
+        }
+        else
+        {
+            float healthPercent = Mathf.Clamp01(currentHealth / previousMaxHealth);
+            currentHealth = Mathf.Clamp(maxHealth * healthPercent, 0f, maxHealth);
+        }
+
+        onHealthChanged?.Invoke(HealthPercent);
     }
 
     // --- FUNGSI BARU UNTUK INSTA-KILL ---

@@ -12,14 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 55be57f9b187df04baf50ea2ad4a83c9, type: 3}
   m_Name: GameData
   m_EditorClassIdentifier: Assembly-CSharp::GameData
-  lifeTime: 22.11378
-  trashCollected: 3
-  objectiveCompleted: 3
-  totalScore: 180
-  coin: 1
-  deathCause: Tutorial Selesai
-  discoveredTrash: []
-  destroyedTrash: []
-  discoveredEnemies: []
-  defeatedEnemies: []
+  lifeTime: 0.1095806
+  trashCollected: 88
+  objectiveCompleted: 1
+  totalScore: 1130
+  coin: 11
+  deathCause: 
+  discoveredTrash:
+  - glassbottle
+  destroyedTrash:
+  - glassbottle
+  discoveredEnemies:
+  - mobcrab
+  defeatedEnemies:
+  - mobcrab
   scorePerCoin: 100

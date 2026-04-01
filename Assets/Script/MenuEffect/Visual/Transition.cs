@@ -19,6 +19,8 @@ public class Transition : MonoBehaviour
     [SerializeField] private float fadeInDuration = 0.5f; // terang kembali
     [SerializeField] private float textFadeDuration = 0.3f;
 
+    private Canvas rootCanvas;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -28,11 +30,16 @@ public class Transition : MonoBehaviour
         }
 
         Instance = this;
+        //DontDestroyOnLoad(gameObject);
+        rootCanvas = GetComponent<Canvas>();
+
+        if (rootCanvas != null)
+            rootCanvas.sortingOrder = 9999;
 
         // UBAH ALPHA MENJADI 1f (Bukan 0f)
         // Agar saat scene baru dimuat, layarnya langsung start dalam kondisi hitam penuh.
         // Nanti otomatis dibuat transparan kembali oleh metode FadeIn() dari DialogueManager.
-        canvasGroup.alpha = 0f;
+        canvasGroup.alpha = 1f;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
 
@@ -55,6 +62,7 @@ public class Transition : MonoBehaviour
                                   string locationText = "",
                                   string subLocationText = "")
     {
+        PrepareForTransition();
         StartCoroutine(TransitionSequence(sceneName, null,
                         locationText, subLocationText));
     }
@@ -64,6 +72,7 @@ public class Transition : MonoBehaviour
                                      string locationText = "",
                                      string subLocationText = "")
     {
+        PrepareForTransition();
         StartCoroutine(TransitionSequence("", dialogueScene,
                         locationText, subLocationText));
     }
@@ -71,6 +80,7 @@ public class Transition : MonoBehaviour
     // Hanya fade in (saat scene baru dimuat)
     public void FadeIn()
     {
+        PrepareForTransition();
         StartCoroutine(FadeInOnly());
     }
 
@@ -118,6 +128,7 @@ public class Transition : MonoBehaviour
 
     public void SnapToBlack()
     {
+        PrepareForTransition();
         if (canvasGroup != null)
         {
             canvasGroup.alpha = 1f;
@@ -195,6 +206,7 @@ public class Transition : MonoBehaviour
 
     public IEnumerator FadeToBlackOnly()
     {
+        PrepareForTransition();
         canvasGroup.blocksRaycasts = true;
         float startAlpha = canvasGroup.alpha;
         float elapsed = 0f;
@@ -205,5 +217,22 @@ public class Transition : MonoBehaviour
             yield return null;
         }
         canvasGroup.alpha = 1f;
+    }
+
+    private void PrepareForTransition()
+    {
+        gameObject.SetActive(true);
+        StopAllCoroutines();
+
+        if (rootCanvas != null)
+            rootCanvas.sortingOrder = 9999;
+
+        transform.SetAsLastSibling();
+
+        if (transitionText != null)
+            transitionText.alpha = 0f;
+
+        if (subText != null)
+            subText.alpha = 0f;
     }
 }

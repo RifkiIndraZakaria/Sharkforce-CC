@@ -12,10 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4c5231db7ab2cd42853ce29adebc2ad, type: 3}
   m_Name: GlassBottle
   m_EditorClassIdentifier: Assembly-CSharp::ArchiveEntryData
-  entryId: Glass Bottle
-  displayName: Glass Bottle
-  thumbnail: {fileID: 291743393508990781, guid: 9ee7c0cabd966a74e81c7bb6490d3fd7, type: 3}
-  pointValue: 10
-  variant: Plastic
+  entryId: glassbottle
+  displayName: Botol Kaca
+  thumbnail: {fileID: 21300000, guid: 77b2f1a73e56aca498e40d806597abde, type: 3}
+  pointValue: 25
+  variant: Anorganik - Kaca
   whereToFind: Level 1
-  description: LoremIpsumDolorimet
+  description: Botol kaca yang sangat lama terurai. Dapat pecah dan membahayakan
+    makhluk hidup.

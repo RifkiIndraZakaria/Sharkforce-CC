@@ -1,9 +1,12 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using System.Collections.Generic;
+using System;
 
 [CreateAssetMenu(fileName = "GameData", menuName = "Game/GameData")]
 public class GameData : ScriptableObject
 {
+    public event Action<int, int> OnScoreChanged;
+
     [Header("Session")]
     public float lifeTime;
     public int trashCollected;
@@ -12,11 +15,11 @@ public class GameData : ScriptableObject
     public int coin;
     public string deathCause;
 
-    [Header("Archive — Sampah")]
+    [Header("Archive - Sampah")]
     public List<string> discoveredTrash = new List<string>();
     public List<string> destroyedTrash = new List<string>();
 
-    [Header("Archive — Musuh")]
+    [Header("Archive - Musuh")]
     public List<string> discoveredEnemies = new List<string>();
     public List<string> defeatedEnemies = new List<string>();
 
@@ -31,12 +34,20 @@ public class GameData : ScriptableObject
         totalScore = 0;
         coin = 0;
         deathCause = "";
+
+        NotifyScoreChanged();
     }
 
     public void AddScore(int amount)
     {
         totalScore += amount;
         coin = Mathf.FloorToInt(totalScore / scorePerCoin);
+        NotifyScoreChanged();
+    }
+
+    private void NotifyScoreChanged()
+    {
+        OnScoreChanged?.Invoke(totalScore, coin);
     }
 
     public string GetFormattedLifeTime()
@@ -46,30 +57,63 @@ public class GameData : ScriptableObject
         return $"{minutes:00}:{seconds:00}";
     }
 
+    public void ResetArchiveProgress(bool saveAfterReset = true)
+    {
+        discoveredTrash.Clear();
+        destroyedTrash.Clear();
+        discoveredEnemies.Clear();
+        defeatedEnemies.Clear();
+
+        if (saveAfterReset)
+            SaveSystem.SaveArchiveProgress(this);
+    }
+
     // Archive methods
     public void DiscoverTrash(string trashName)
     {
         if (!discoveredTrash.Contains(trashName))
+        {
             discoveredTrash.Add(trashName);
+            SaveSystem.SaveArchiveProgress(this);
+        }
     }
 
     public void DestroyTrash(string trashName)
     {
+        bool changed = false;
+
         DiscoverTrash(trashName);
         if (!destroyedTrash.Contains(trashName))
+        {
             destroyedTrash.Add(trashName);
+            changed = true;
+        }
+
+        if (changed)
+            SaveSystem.SaveArchiveProgress(this);
     }
 
     public void DiscoverEnemy(string enemyName)
     {
         if (!discoveredEnemies.Contains(enemyName))
+        {
             discoveredEnemies.Add(enemyName);
+            SaveSystem.SaveArchiveProgress(this);
+        }
     }
 
     public void DefeatEnemy(string enemyName)
     {
+        bool changed = false;
+
         DiscoverEnemy(enemyName);
         if (!defeatedEnemies.Contains(enemyName))
+        {
             defeatedEnemies.Add(enemyName);
+            changed = true;
+        }
+
+        if (changed)
+            SaveSystem.SaveArchiveProgress(this);
     }
 }
