@@ -1,100 +1,80 @@
-﻿using UnityEngine;
-using UnityEngine.UI;
-using System.Collections;
+﻿using System.Collections;
+using UnityEngine;
 
 /// <summary>
-/// ArchivePageTurnEffect — Animasi lembaran kertas saat pindah halaman.
-/// Menggunakan satu Image yang di-scale dan fade untuk simulasi
-/// kertas yang "terlempar" dari buku.
-///
-/// SETUP:
-///   - Pasang di GameObject child Canvas (di atas semua UI lain)
-///   - Assign pageFlipImage → Image berbentuk persegi panjang
-///     dengan sprite kertas / warna krem
-///   - Pastikan Sort Order Canvas ini lebih tinggi dari canvas buku
-///
-/// CARA PAKAI:
-///   yield return StartCoroutine(
-///       pageEffect.PlayPageTurn(flipFromLeft: true));
+/// Pemutar animasi page turn archive berbasis satu Animator di root TurnEffect.
+/// Trigger yang dipakai:
+/// - TurnLeftPage
+/// - TurnRightPage
 /// </summary>
 public class ArchivePageTurnEffect : MonoBehaviour
 {
+    private static readonly int TurnLeftPageTrigger = Animator.StringToHash("TurnLeftPage");
+    private static readonly int TurnRightPageTrigger = Animator.StringToHash("TurnRightPage");
+
     [Header("References")]
-    [Tooltip("Image yang dianimasikan sebagai lembaran kertas.")]
-    [SerializeField] private RectTransform pageRect;
-    [SerializeField] private CanvasGroup pageCanvasGroup;
+    [SerializeField] private Animator turnAnimator;
+    [SerializeField] private CanvasGroup turnCanvasGroup;
 
     [Header("Animasi")]
     [SerializeField] private float duration = 0.35f;
 
-    [Tooltip("Lebar layar animasi dalam unit UI (biasanya 500–800).")]
-    [SerializeField] private float sweepWidth = 600f;
+    [Header("Audio")]
+    [SerializeField] private AudioClip sharedTurnClip;
+    [SerializeField] private AudioClip turnLeftClip;
+    [SerializeField] private AudioClip turnRightClip;
 
     private void Awake()
     {
-        // Sembunyikan di awal
-        if (pageCanvasGroup != null) pageCanvasGroup.alpha = 0f;
+        if (turnAnimator == null)
+            turnAnimator = GetComponent<Animator>();
+
+        SetVisible(false);
     }
 
     /// <summary>
-    /// Putar animasi halaman.
-    /// flipFromLeft = true  → kertas menyapu dari kiri ke kanan (halaman berikutnya)
-    /// flipFromLeft = false → kertas menyapu dari kanan ke kiri (halaman sebelumnya)
+    /// isTurnRight = true  -> trigger TurnRightPage
+    /// isTurnRight = false -> trigger TurnLeftPage
     /// </summary>
-    public IEnumerator PlayPageTurn(bool flipFromLeft = true)
+    public IEnumerator PlayPageTurn(bool isTurnRight = true)
     {
-        if (pageRect == null || pageCanvasGroup == null) yield break;
+        if (turnAnimator == null)
+            yield break;
 
-        float startX = flipFromLeft ? -sweepWidth : sweepWidth;
-        float endX = flipFromLeft ? sweepWidth : -sweepWidth;
-        float midX = 0f;
+        SetVisible(true);
+        PlayTurnAudio(isTurnRight);
 
-        // ── FASE 1: Kertas masuk dari sisi awal ke tengah ──────────
-        float elapsed = 0f;
-        float halfDur = duration * 0.5f;
-        pageCanvasGroup.alpha = 1f;
+        turnAnimator.Rebind();
+        turnAnimator.Update(0f);
+        turnAnimator.ResetTrigger(TurnLeftPageTrigger);
+        turnAnimator.ResetTrigger(TurnRightPageTrigger);
+        turnAnimator.SetTrigger(isTurnRight ? TurnRightPageTrigger : TurnLeftPageTrigger);
 
-        while (elapsed < halfDur)
+        yield return new WaitForSecondsRealtime(duration);
+
+        SetVisible(false);
+    }
+
+    private void PlayTurnAudio(bool isTurnRight)
+    {
+        AudioClip clip = isTurnRight ? turnRightClip : turnLeftClip;
+        if (clip == null)
+            clip = sharedTurnClip;
+
+        if (clip != null)
+            SoundManager.Instance?.PlaySFX(clip);
+    }
+
+    private void SetVisible(bool visible)
+    {
+        if (turnCanvasGroup != null)
         {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / halfDur);
-            float e = 1f - Mathf.Pow(1f - t, 2f); // ease out quad
-
-            pageRect.anchoredPosition = new Vector2(
-                Mathf.Lerp(startX, midX, e),
-                pageRect.anchoredPosition.y);
-
-            // Sedikit skala horizontal menyempit → efek kertas melengkung
-            float scaleX = Mathf.Lerp(1f, 0.05f, e);
-            pageRect.localScale = new Vector3(scaleX, 1f, 1f);
-
-            yield return null;
+            turnCanvasGroup.alpha = visible ? 1f : 0f;
+            turnCanvasGroup.interactable = visible;
+            turnCanvasGroup.blocksRaycasts = visible;
+            return;
         }
 
-        // ── FASE 2: Kertas keluar dari tengah ke sisi akhir ─────────
-        elapsed = 0f;
-        while (elapsed < halfDur)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / halfDur);
-            float e = t * t; // ease in quad
-
-            pageRect.anchoredPosition = new Vector2(
-                Mathf.Lerp(midX, endX, e),
-                pageRect.anchoredPosition.y);
-
-            float scaleX = Mathf.Lerp(0.05f, 1f, t);
-            pageRect.localScale = new Vector3(scaleX, 1f, 1f);
-
-            // Fade out di paruh akhir
-            pageCanvasGroup.alpha = Mathf.Lerp(1f, 0f, t);
-
-            yield return null;
-        }
-
-        // Reset
-        pageCanvasGroup.alpha = 0f;
-        pageRect.anchoredPosition = new Vector2(0f, pageRect.anchoredPosition.y);
-        pageRect.localScale = Vector3.one;
+        gameObject.SetActive(visible);
     }
 }

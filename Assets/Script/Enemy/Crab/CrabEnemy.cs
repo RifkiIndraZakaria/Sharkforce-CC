@@ -77,6 +77,7 @@ public class CrabEnemy : MonoBehaviour, IDamageable
     private float jumpCooldownTimer = 0f;
     private float retreatTimer = 0f;
     private Color originalColor;
+    private Collider2D[] cachedColliders;
 
     // =============================================
     // Unity Lifecycle
@@ -86,6 +87,7 @@ public class CrabEnemy : MonoBehaviour, IDamageable
     {
         rb = GetComponent<Rigidbody2D>();
         rb.centerOfMass = new Vector2(0f, -0.3f);
+        cachedColliders = GetComponentsInChildren<Collider2D>();
         if (spriteRenderer == null)
             spriteRenderer = GetComponent<SpriteRenderer>();
 
@@ -369,6 +371,7 @@ public class CrabEnemy : MonoBehaviour, IDamageable
         if (isDead) yield break;
         isDead = true;
         currentState = CrabState.Dead;
+        DisableCombatAndPhysics();
 
         if (data != null)
         {
@@ -382,12 +385,13 @@ public class CrabEnemy : MonoBehaviour, IDamageable
 
         CameraShake.Instance?.Shake(0.2f, 0.1f);
 
+        Vector3 startScale = transform.localScale;
         float elapsed = 0f;
         float duration = 0.3f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            transform.localScale = Vector3.Lerp(Vector3.one, Vector3.zero, elapsed / duration);
+            transform.localScale = Vector3.Lerp(startScale, Vector3.zero, elapsed / duration);
             yield return null;
         }
 
@@ -482,11 +486,49 @@ public class CrabEnemy : MonoBehaviour, IDamageable
             return;
         }
 
-        if (other.GetComponent<BossRocket>() != null ||
-            other.GetComponent<ShockwaveDamage>() != null ||
-            other.GetComponent<AnchorChainHitbox>() != null)
+        if (IsBossAttack(other))
         {
             TakeHit(currentHealth);
+        }
+    }
+
+    private bool IsBossAttack(Collider2D other)
+    {
+        return other.GetComponent<BossRocket>() != null ||
+               other.GetComponentInParent<BossRocket>() != null ||
+               other.GetComponent<ShockwaveDamage>() != null ||
+               other.GetComponentInParent<ShockwaveDamage>() != null ||
+               other.GetComponent<AnchorChainHitbox>() != null ||
+               other.GetComponentInParent<AnchorChainHitbox>() != null ||
+               other.GetComponent<BossBomb>() != null ||
+               other.GetComponentInParent<BossBomb>() != null ||
+               other.GetComponent<BossDrone>() != null ||
+               other.GetComponentInParent<BossDrone>() != null;
+    }
+
+    private void DisableCombatAndPhysics()
+    {
+        if (playerDetector != null)
+            playerDetector.enabled = false;
+
+        if (trashDetector != null)
+            trashDetector.enabled = false;
+
+        if (cachedColliders != null)
+        {
+            foreach (var col in cachedColliders)
+            {
+                if (col != null)
+                    col.enabled = false;
+            }
+        }
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+            rb.gravityScale = 0f;
+            rb.simulated = false;
         }
     }
 

@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
 
@@ -13,7 +13,6 @@ public class LowHealthEffect : MonoBehaviour
     [SerializeField] private float criticalThreshold = 0.2f; // efek kritis di 20%
 
     [Header("Vignette")]
-    //[SerializeField] private float minAlpha = 0f;
     [SerializeField] private float maxAlpha = 0.7f;
     [SerializeField] private float pulseSpeedNormal = 1.2f; // detak normal
     [SerializeField] private float pulseSpeedCritical = 2.5f; // detak kritis
@@ -21,7 +20,6 @@ public class LowHealthEffect : MonoBehaviour
     [Header("Sound")]
     [SerializeField] private AudioClip heartbeatNormal;   // detak normal
     [SerializeField] private AudioClip heartbeatFast;     // detak cepat
-    //[SerializeField] private float heartbeatVolume = 0.6f;
 
     private float currentAlpha = 0f;
     private float targetAlpha = 0f;
@@ -30,12 +28,14 @@ public class LowHealthEffect : MonoBehaviour
     private bool isLowHealth = false;
     private bool isCritical = false;
     private Coroutine heartbeatCoroutine;
+    private PlayerReferenceBinder referenceBinder;
 
     private void Awake()
     {
+        referenceBinder = GetComponent<PlayerReferenceBinder>();
+        ResolveReferences();
         GenerateVignetteTexture();
 
-        // Pastikan vignette transparan di awal
         if (vignetteImage != null)
         {
             Color c = vignetteImage.color;
@@ -46,7 +46,13 @@ public class LowHealthEffect : MonoBehaviour
 
     private void Update()
     {
-        if (playerHealth == null) return;
+        if (playerHealth == null || vignetteImage == null)
+        {
+            ResolveReferences();
+            if (playerHealth == null || vignetteImage == null)
+                return;
+        }
+
         if (playerHealth.IsDead)
         {
             StopEffect();
@@ -67,19 +73,15 @@ public class LowHealthEffect : MonoBehaviour
         isLowHealth = hp <= lowHealthThreshold;
         isCritical = hp <= criticalThreshold;
 
-        // Mulai efek saat masuk low health
         if (isLowHealth && !wasLowHealth)
             StartEffect();
 
-        // Hentikan efek saat health pulih
         if (!isLowHealth && wasLowHealth)
             StopEffect();
 
-        // Percepat saat masuk critical
         if (isCritical && !wasCritical)
             EscalateToCritical();
 
-        // Perlambat saat keluar critical
         if (!isCritical && wasCritical && isLowHealth)
             ReturnToNormal();
     }
@@ -88,25 +90,19 @@ public class LowHealthEffect : MonoBehaviour
     {
         if (!isLowHealth)
         {
-            // Fade out vignette saat health pulih
-            currentAlpha = Mathf.Lerp(currentAlpha, 0f,
-                           Time.deltaTime * 3f);
+            currentAlpha = Mathf.Lerp(currentAlpha, 0f, Time.deltaTime * 3f);
             SetVignetteAlpha(currentAlpha);
             return;
         }
 
-        // Hitung intensitas berdasarkan health
         float t = Mathf.InverseLerp(lowHealthThreshold, 0f, hp);
         float baseAlpha = Mathf.Lerp(0.2f, maxAlpha, t);
 
-        // Pulse effect — naik turun seperti detak
         pulseTimer += Time.deltaTime * currentPulseSpeed;
         float pulse = (Mathf.Sin(pulseTimer * Mathf.PI * 2f) + 1f) / 2f;
 
-        // Kombinasi base alpha dengan pulse
         targetAlpha = Mathf.Lerp(baseAlpha * 0.3f, baseAlpha, pulse);
-        currentAlpha = Mathf.Lerp(currentAlpha, targetAlpha,
-                          Time.deltaTime * 10f);
+        currentAlpha = Mathf.Lerp(currentAlpha, targetAlpha, Time.deltaTime * 10f);
 
         SetVignetteAlpha(currentAlpha);
     }
@@ -118,10 +114,6 @@ public class LowHealthEffect : MonoBehaviour
         c.a = Mathf.Clamp01(alpha);
         vignetteImage.color = c;
     }
-
-    // ==============================
-    // Sound heartbeat
-    // ==============================
 
     private void StartEffect()
     {
@@ -167,7 +159,7 @@ public class LowHealthEffect : MonoBehaviour
 
     private IEnumerator HeartbeatSound(bool isFast)
     {
-        while (isLowHealth && !playerHealth.IsDead)
+        while (isLowHealth && playerHealth != null && !playerHealth.IsDead)
         {
             AudioClip clip = isFast ? heartbeatFast : heartbeatNormal;
             float interval = isFast ? 0.4f : 0.8f;
@@ -175,7 +167,6 @@ public class LowHealthEffect : MonoBehaviour
             if (clip != null)
                 SoundManager.Instance?.PlaySFX(clip);
 
-            // Interval menyesuaikan health — makin rendah makin cepat
             float hp = playerHealth.HealthPercent;
             float speedMult = Mathf.Lerp(1f, 0.4f,
                                  Mathf.InverseLerp(lowHealthThreshold,
@@ -188,6 +179,9 @@ public class LowHealthEffect : MonoBehaviour
 
     private void GenerateVignetteTexture()
     {
+        if (vignetteImage == null || vignetteImage.sprite != null)
+            return;
+
         int size = 256;
         Texture2D tex = new Texture2D(size, size);
         Vector2 center = new Vector2(size / 2f, size / 2f);
@@ -199,8 +193,6 @@ public class LowHealthEffect : MonoBehaviour
             {
                 float dist = Vector2.Distance(new Vector2(x, y), center);
                 float normalized = Mathf.Clamp01(dist / maxDist);
-
-                // Tepi merah, tengah transparan
                 float alpha = Mathf.Pow(normalized, 1.5f);
                 tex.SetPixel(x, y, new Color(1f, 0f, 0f, alpha));
             }
@@ -209,5 +201,29 @@ public class LowHealthEffect : MonoBehaviour
         tex.Apply();
         vignetteImage.sprite = Sprite.Create(tex,
             new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+    }
+
+    private void ResolveReferences()
+    {
+        if (referenceBinder == null)
+            referenceBinder = GetComponent<PlayerReferenceBinder>();
+
+        if (playerHealth == null)
+            playerHealth = referenceBinder != null
+                ? referenceBinder.PlayerHealth
+                : GetComponent<PlayerHealth>();
+
+        if (playerHealth == null)
+            playerHealth = FindFirstObjectByType<PlayerHealth>();
+
+        if (vignetteImage == null)
+            vignetteImage = referenceBinder != null
+                ? referenceBinder.LowHealthVignetteImage
+                : GetComponent<Image>();
+
+        if (vignetteImage == null)
+            vignetteImage = GetComponentInChildren<Image>(true);
+
+        referenceBinder?.RegisterLowHealthVignette(vignetteImage);
     }
 }

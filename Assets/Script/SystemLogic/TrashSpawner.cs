@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class TrashSpawner : MonoBehaviour
+public partial class TrashSpawner : MonoBehaviour
 {
     public enum SpawnPattern
     {
@@ -53,8 +53,7 @@ public class TrashSpawner : MonoBehaviour
     [SerializeField] private int fixedSpawnCount = 1;
 
     private Coroutine spawnLoopCoroutine;
-    private Dictionary<GameObject, float> spawnWeightCache = new Dictionary<GameObject, float>();
-    private float totalSpawnWeight = 0f;
+    private readonly TrashSpawnWeightTable spawnWeightTable = new TrashSpawnWeightTable();
 
     private void Awake()
     {
@@ -69,26 +68,14 @@ public class TrashSpawner : MonoBehaviour
 
     private void CalculateSpawnWeights()
     {
-        spawnWeightCache.Clear();
-        totalSpawnWeight = 0f;
-
-        if (trashPrefabs == null || trashPrefabs.Length == 0) return;
-
-        foreach (var prefab in trashPrefabs)
-        {
-            if (prefab == null) continue;
-
-            float weight = GetPrefabWeight(prefab);
-            spawnWeightCache[prefab] = weight;
-            totalSpawnWeight += weight;
-        }
+        spawnWeightTable.Rebuild(trashPrefabs, GetPrefabWeight);
 
         if (debugSpawnLog)
         {
-            Debug.Log($"[TrashSpawner] Total spawn weight: {totalSpawnWeight}");
-            foreach (var kvp in spawnWeightCache)
+            Debug.Log($"[TrashSpawner] Total spawn weight: {spawnWeightTable.TotalWeight}");
+            foreach (var kvp in spawnWeightTable.Entries)
             {
-                float chance = (kvp.Value / totalSpawnWeight) * 100f;
+                float chance = spawnWeightTable.GetPercentage(kvp.Key);
                 var data = kvp.Key.GetComponent<DestructibleObject>()?.Data;
                 string rarity = data?.rarity.ToString() ?? "Unknown";
                 int variations = data?.spriteVariations.Count ?? 0;
@@ -152,7 +139,7 @@ public class TrashSpawner : MonoBehaviour
             return;
         }
 
-        if (spawnWeightCache.Count == 0)
+        if (spawnWeightTable.IsEmpty)
             CalculateSpawnWeights();
 
         switch (spawnPattern)
@@ -274,26 +261,9 @@ public class TrashSpawner : MonoBehaviour
     private GameObject InstantiateWeightedTrash(Vector3 position)
     {
         if (trashPrefabs == null || trashPrefabs.Length == 0) return null;
-        if (totalSpawnWeight <= 0f) return null;
+        if (spawnWeightTable.IsEmpty) return null;
 
-        // Weighted Random Selection
-        float randomValue = Random.Range(0f, totalSpawnWeight);
-        float currentWeight = 0f;
-        GameObject selectedPrefab = null;
-
-        foreach (var prefab in trashPrefabs)
-        {
-            if (prefab == null) continue;
-            if (!spawnWeightCache.TryGetValue(prefab, out float weight)) continue;
-
-            currentWeight += weight;
-
-            if (randomValue <= currentWeight)
-            {
-                selectedPrefab = prefab;
-                break;
-            }
-        }
+        GameObject selectedPrefab = spawnWeightTable.SelectPrefab(trashPrefabs);
 
         if (selectedPrefab == null)
             selectedPrefab = trashPrefabs[0];
@@ -333,16 +303,7 @@ public class TrashSpawner : MonoBehaviour
 
     public Dictionary<string, float> GetSpawnChances()
     {
-        var chances = new Dictionary<string, float>();
-        if (totalSpawnWeight <= 0f) return chances;
-
-        foreach (var kvp in spawnWeightCache)
-        {
-            float percentage = (kvp.Value / totalSpawnWeight) * 100f;
-            chances[kvp.Key.name] = percentage;
-        }
-
-        return chances;
+        return spawnWeightTable.GetSpawnChances();
     }
 
     private Vector2 AngleToDirection(float angle)

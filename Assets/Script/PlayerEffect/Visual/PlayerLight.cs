@@ -19,16 +19,33 @@ public class PlayerLight : MonoBehaviour
     [SerializeField] private Color lightColor = new Color(1f, 0.96f, 0.8f, 1f);
 
     private float currentIntensity = 0f;
+    private PlayerReferenceBinder referenceBinder;
     //private bool isFacingRight = false;
+
+    private void Awake()
+    {
+        referenceBinder = GetComponent<PlayerReferenceBinder>();
+        ResolveReferences();
+    }
 
     private void Start()
     {
+        if (spotlight == null)
+            return;
+
         spotlight.intensity = 0f;
         spotlight.color = lightColor;
     }
 
     private void Update()
     {
+        if (spotlight == null || waterPhysics == null || normalRoot == null)
+        {
+            ResolveReferences();
+            if (spotlight == null || waterPhysics == null || normalRoot == null)
+                return;
+        }
+
         if (waterPhysics.IsInWater)
             UpdateLightIntensity();
         else
@@ -64,5 +81,26 @@ public class PlayerLight : MonoBehaviour
         // Balik nilai angle
         float angle = facingRight ? 90f : -270f;
         spotlight.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+    }
+
+    private void ResolveReferences()
+    {
+        if (referenceBinder == null)
+            referenceBinder = GetComponent<PlayerReferenceBinder>();
+
+        if (spotlight == null)
+            spotlight = referenceBinder != null
+                ? referenceBinder.PlayerLight
+                : GetComponentInChildren<Light2D>(true);
+
+        if (waterPhysics == null)
+            waterPhysics = referenceBinder != null
+                ? referenceBinder.PlayerWaterPhysics
+                : GetComponent<PlayerWaterPhysics>();
+
+        if (normalRoot == null)
+            normalRoot = referenceBinder != null
+                ? referenceBinder.NormalRoot
+                : transform;
     }
 }

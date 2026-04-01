@@ -1,9 +1,8 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-public class DialogueManager : MonoBehaviour
+public partial class DialogueManager : MonoBehaviour
 {
     public static DialogueManager Instance { get; private set; }
     public bool IsDialogueActive { get; private set; }
@@ -88,16 +87,11 @@ public class DialogueManager : MonoBehaviour
         if (scene.musicClip != null)
         {
             sceneMusic = scene.musicClip; // simpan referensi
-            SoundManager.Instance?.PlayMusic(scene.musicClip, 1f, scene.forceRestartMusic);
+            PlaySceneMusic(scene);
         }
 
         // ── 2. Tampilkan canvas dialog ─────────────────────────────
-        if (dialogueCanvasGroup != null)
-        {
-            dialogueCanvasGroup.alpha = 1f;
-            dialogueCanvasGroup.interactable = true;
-            dialogueCanvasGroup.blocksRaycasts = true;
-        }
+        SetDialogueCanvasVisible(true);
 
         IsDialogueActive = true;
         currentScene = scene;
@@ -105,10 +99,6 @@ public class DialogueManager : MonoBehaviour
         dialogueHistory.Clear();
 
         locationUI.SetLocation(scene.locationName, scene.background);
-
-        if (scene.musicClip != null)
-            SoundManager.Instance?.PlayMusic(scene.musicClip, 1f,
-                                             scene.forceRestartMusic);
 
         leftCharacterUI.SlideIn(scene.leftCharacters, 0);
         rightCharacterUI.SlideIn(scene.rightCharacters, 0);
@@ -122,92 +112,21 @@ public class DialogueManager : MonoBehaviour
 
     private void ShowLine(int index)
     {
-        if (currentScene == null)
-        {
-            Debug.LogWarning("ShowLine: currentScene null!");
+        if (!TryGetDialogueLine(index, out DialogueLine line))
             return;
-        }
-
-        if (currentScene.lines == null || currentScene.lines.Length == 0)
-        {
-            Debug.LogWarning("ShowLine: lines null atau kosong!");
-            return;
-        }
-
-        if (index >= currentScene.lines.Length)
-        {
-            EndDialogue();
-            return;
-        }
-
-        DialogueLine line = currentScene.lines[index];
-
-        if (line == null)
-        {
-            Debug.LogWarning($"ShowLine: line[{index}] null!");
-            NextLine();
-            return;
-        }
-
 
         bool leftSpeaking = line.speakerSide ==
                             DialogueLine.CharacterSide.Left;
 
         ClueImageUI.Instance?.Hide();
-
-        if (currentScene.leftCharacters != null)
-            leftCharacterUI.UpdateCharacter(
-                currentScene.leftCharacters,
-                line.leftCharacterIndex,
-                line.expressionIndex,
-                leftSpeaking);
-
-        if (currentScene.rightCharacters != null)
-            rightCharacterUI.UpdateCharacter(
-                currentScene.rightCharacters,
-                line.rightCharacterIndex,
-                line.expressionIndex,
-                !leftSpeaking);
-
-        leftCharacterUI.SetHighlight(leftSpeaking);
-        rightCharacterUI.SetHighlight(!leftSpeaking);
-
-        if (leftSpeaking)
-        {
-            leftCharacterUI.SetExpression(line.expressionIndex);
-            rightCharacterUI.SetIdle();
-        }
-        else
-        {
-            rightCharacterUI.SetExpression(line.expressionIndex);
-            leftCharacterUI.SetIdle();
-        }
+        UpdateCharacterVisuals(line, leftSpeaking);
 
         if (typeCoroutine != null) StopCoroutine(typeCoroutine);
         StartCoroutine(LineSequenceRoutine(line));
         typeCoroutine = StartCoroutine(TypewriterEffect(line));
 
-        string charName = line.character != null
-                          ? line.character.characterName : "";
-        Color nameCol = line.character != null
-                          ? line.character.nameColor : Color.white;
-        dialogueHistory.Add((charName, line.text, nameCol));
-
-        if (line.clueImage != null)
-        {
-            if (line.waitForClose)
-            {
-                ClueImageUI.Instance?.Show(line.clueImage,
-                    line.clueCaption, line.clueSound,
-                    onClose: () => dialogueUI.ShowNextIndicator(true));
-                dialogueUI.ShowNextIndicator(false);
-            }
-            else
-            {
-                ClueImageUI.Instance?.Show(line.clueImage,
-                    line.clueCaption, line.clueSound);
-            }
-        }
+        AddLineToHistory(line);
+        ShowClueIfAny(line);
     }
 
     private IEnumerator LineSequenceRoutine(DialogueLine line)
@@ -278,8 +197,7 @@ public class DialogueManager : MonoBehaviour
 
         if (isAuto)
         {
-            float delay = line.autoDelay > 0 ? line.autoDelay : defaultAutoDelay;
-            autoCoroutine = StartCoroutine(AutoAdvance(delay));
+            autoCoroutine = StartCoroutine(AutoAdvance(GetAutoDelay(line)));
         }
     }
 
@@ -308,15 +226,11 @@ public class DialogueManager : MonoBehaviour
             dialogueUI.ShowNextIndicator(true);
 
             if (isAuto)
-            {
-                float delay = line.autoDelay > 0
-                              ? line.autoDelay : defaultAutoDelay;
-                autoCoroutine = StartCoroutine(AutoAdvance(delay));
-            }
+                autoCoroutine = StartCoroutine(AutoAdvance(GetAutoDelay(line)));
             return;
         }
 
-        if (autoCoroutine != null) StopCoroutine(autoCoroutine);
+        StopAutoCoroutine();
 
         currentLineIndex++;
         dialogueUI.ShowNextIndicator(false);
@@ -335,12 +249,11 @@ public class DialogueManager : MonoBehaviour
         if (isAuto && !isTyping)
         {
             DialogueLine line = currentScene.lines[currentLineIndex];
-            float delay = line.autoDelay > 0 ? line.autoDelay : defaultAutoDelay;
-            autoCoroutine = StartCoroutine(AutoAdvance(delay));
+            autoCoroutine = StartCoroutine(AutoAdvance(GetAutoDelay(line)));
         }
-        else if (!isAuto && autoCoroutine != null)
+        else if (!isAuto)
         {
-            StopCoroutine(autoCoroutine);
+            StopAutoCoroutine();
         }
     }
 

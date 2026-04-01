@@ -8,15 +8,17 @@ public class PlayerKnockback : MonoBehaviour
     private PlayerDash dash;
     private Rigidbody2D rb;
     private PlayerStun playerStun; // Referensi ke script stun
+    private PlayerReferenceBinder referenceBinder;
 
     public bool IsKnockedBack { get; private set; }
 
     private void Awake()
     {
-        movement = GetComponent<PlayerFollowMouse>();
-        playerHealth = GetComponent<PlayerHealth>();
-        dash = GetComponent<PlayerDash>();
-        rb = GetComponent<Rigidbody2D>();
+        referenceBinder = GetComponent<PlayerReferenceBinder>();
+        movement = referenceBinder != null ? referenceBinder.PlayerFollowMouse : GetComponent<PlayerFollowMouse>();
+        playerHealth = referenceBinder != null ? referenceBinder.PlayerHealth : GetComponent<PlayerHealth>();
+        dash = referenceBinder != null ? referenceBinder.PlayerDash : GetComponent<PlayerDash>();
+        rb = referenceBinder != null ? referenceBinder.PlayerRigidbody : GetComponent<Rigidbody2D>();
         playerStun = GetComponent<PlayerStun>();
     }
 
@@ -31,6 +33,9 @@ public class PlayerKnockback : MonoBehaviour
 
     private IEnumerator KnockbackRoutine(Vector2 direction, float force, float duration)
     {
+        if (rb == null)
+            yield break;
+
         IsKnockedBack = true;
 
         // 1. Hentikan dash jika sedang dash (karena nabrak core)
@@ -49,6 +54,12 @@ public class PlayerKnockback : MonoBehaviour
         // (Mencegah bug dimana knockback selesai lebih dulu lalu membatalkan efek stun)
         if (playerStun == null || !playerStun.IsStunned)
         {
+            if (BossCinematic.Instance != null && BossCinematic.Instance.IsPlayingCinematic)
+            {
+                IsKnockedBack = false;
+                yield break;
+            }
+
             if (playerHealth != null && playerHealth.IsDead) yield break;
             if (movement != null) movement.enabled = true;
         }

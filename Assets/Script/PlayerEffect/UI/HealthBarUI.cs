@@ -17,22 +17,39 @@ public class HealthBarUI : MonoBehaviour
     private float targetFill = 1f;
     private float currentFill = 1f;
     private Material mat;
+    private PlayerHealth playerHealth;
+    private bool isBound;
 
     private static readonly int FillAmountID = Shader.PropertyToID("_FillAmount");
     private static readonly int FillColorID = Shader.PropertyToID("_FillColor");
 
+    private void OnEnable()
+    {
+        TryBind();
+    }
+
     private void Start()
     {
+        if (barImage == null)
+            return;
+
         mat = new Material(barImage.material);
         barImage.material = mat;
 
         // Set nilai awal supaya bar tidak langsung kosong
         mat.SetFloat(FillAmountID, 1f);
         mat.SetColor(FillColorID, colorHigh);
+        RefreshImmediate();
     }
 
     private void Update()
     {
+        if (!isBound)
+            TryBind();
+
+        if (mat == null)
+            return;
+
         currentFill = Mathf.Lerp(currentFill, targetFill,
                       Time.deltaTime * smoothSpeed);
 
@@ -42,7 +59,7 @@ public class HealthBarUI : MonoBehaviour
 
     public void UpdateHealthBar(float healthPercent)
     {
-        targetFill = healthPercent;
+        targetFill = Mathf.Clamp01(healthPercent);
     }
 
     private Color GetHealthColor(float percent)
@@ -55,7 +72,43 @@ public class HealthBarUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        Unbind();
+
         if (mat != null)
             Destroy(mat);
+    }
+
+    private void OnDisable()
+    {
+        Unbind();
+    }
+
+    private void Unbind()
+    {
+        if (isBound && playerHealth != null)
+            playerHealth.onHealthChanged.RemoveListener(UpdateHealthBar);
+
+        isBound = false;
+        playerHealth = null;
+    }
+
+    private void TryBind()
+    {
+        if (isBound)
+            return;
+
+        playerHealth = FindFirstObjectByType<PlayerHealth>();
+        if (playerHealth == null)
+            return;
+
+        playerHealth.onHealthChanged.AddListener(UpdateHealthBar);
+        isBound = true;
+        UpdateHealthBar(playerHealth.HealthPercent);
+    }
+
+    private void RefreshImmediate()
+    {
+        if (playerHealth != null)
+            UpdateHealthBar(playerHealth.HealthPercent);
     }
 }

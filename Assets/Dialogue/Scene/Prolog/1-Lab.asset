@@ -21,7 +21,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
   musicClip: {fileID: 8300000, guid: 960b401d977685d4783f0bd8a6a6684e, type: 3}
   forceRestartMusic: 0
-  introCutscene: {fileID: 32900000, guid: bea1929315f39aa45a51e8a3b4ea29bf, type: 3}
+  introCutscene: {fileID: 0}
   lines:
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: Profesor, ini data dari buoy sensor yang kita pasang bulan lalu di pesisir
@@ -213,7 +213,7 @@ MonoBehaviour:
     clueSound: {fileID: 0}
     overrideMusic: {fileID: 0}
     midCutscene: {fileID: 0}
-  outroCutscene: {fileID: 32900000, guid: bea1929315f39aa45a51e8a3b4ea29bf, type: 3}
+  outroCutscene: {fileID: 0}
   transitionText: Lab
   subTransitionText: 5.00 AM
   nextSceneName: 

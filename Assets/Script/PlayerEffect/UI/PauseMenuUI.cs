@@ -34,6 +34,7 @@ public class PauseMenuUI : MonoBehaviour
     private Vector2 panelHidePosition; // posisi saat tersembunyi (di luar kiri layar)
     private PlayerHealth playerHealth;
     private PlayerDashCollision playerDashCollision;
+    private bool isTransitioning;
 
     public bool IsPaused => isPaused;
 
@@ -156,7 +157,7 @@ public class PauseMenuUI : MonoBehaviour
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / slideDuration);
 
-            // Ease in cubic — lambat di awal, cepat di akhir
+            // Ease in cubic â€” lambat di awal, cepat di akhir
             float eased = t * t * t;
 
             pausePanel.anchoredPosition = Vector2.LerpUnclamped(
@@ -186,6 +187,9 @@ public class PauseMenuUI : MonoBehaviour
 
     public void OnOption()
     {
+        if (isTransitioning)
+            return;
+
         // Panggil fungsi toggle, tidak perlu lagi mematikan mainPanel
         if (optionUI != null)
         {
@@ -195,10 +199,19 @@ public class PauseMenuUI : MonoBehaviour
 
     public void OnMainMenu()
     {
+        if (isTransitioning)
+            return;
+
+        isTransitioning = true;
         Time.timeScale = 1f; // pastikan timeScale normal sebelum pindah scene
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
         StartCoroutine(HidePanel(() =>
         {
-            GameManager.Instance?.LoadScene(mainMenuScene);
+            if (Transition.Instance != null)
+                Transition.Instance.TransitionToScene(mainMenuScene);
+            else
+                GameManager.Instance?.LoadScene(mainMenuScene);
         }));
     }
 

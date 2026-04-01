@@ -1,8 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
-using System.Linq;
 
-public class TutorialManager : MonoBehaviour
+public partial class TutorialManager : MonoBehaviour
 {
     public static TutorialManager Instance { get; private set; }
 
@@ -66,31 +65,11 @@ public class TutorialManager : MonoBehaviour
         }
 
         TutorialStep step = tutorialData.steps[index];
-        isWaitingObjective = false;
-        isCompleting = false;
+        PrepareStep(step);
 
-        if (step.objectives != null)
-            foreach (var obj in step.objectives)
-                obj.Reset();
-
-        playerHealth?.SetInvincible(step.playerInvincible);
-
-        PauseMenuUI pauseMenu = FindAnyObjectByType<PauseMenuUI>();
-        if (pauseMenu != null && pauseMenu.IsPaused)
-            pauseMenu.Resume();
-
-        if (playerMovement != null)
-            playerStartPosition = playerMovement.transform.position;
-
-        stepOverride?.ApplyOverride(step);
-
-        if (!step.waitForInput && step.objectives != null
-            && step.objectives.Length > 0)
+        if (ShouldStartObjectivesImmediately(step))
         {
-            Time.timeScale = 1f;
-            isTutorialActive = true;
-            isWaitingObjective = true;
-            tutorialUI.ShowObjectivesOnly(step.objectives);
+            StartObjectivePhase(step, objectiveOnlyMode: true);
             return;
         }
 
@@ -111,8 +90,7 @@ public class TutorialManager : MonoBehaviour
         TutorialStep step = CurrentStep;
         if (step == null) return;
 
-        bool hasObjectives = step.objectives != null &&
-                             step.objectives.Length > 0;
+        bool hasObjectives = HasObjectives(step);
 
         if (!hasObjectives)
         {
@@ -130,15 +108,7 @@ public class TutorialManager : MonoBehaviour
 
         if (!isWaitingObjective)
         {
-            isWaitingObjective = true;
-            Time.timeScale = 1f;
-
-            var over = stepOverride?.GetOverride(step);
-            if (over != null && over.objectsToActivate != null)
-                foreach (var obj in over.objectsToActivate)
-                    if (obj != null) obj.SetActive(true);
-
-            tutorialUI.ShowObjectives(step.objectives);
+            StartObjectivePhase(step, objectiveOnlyMode: false);
         }
     }
 
@@ -149,12 +119,7 @@ public class TutorialManager : MonoBehaviour
     private IEnumerator TriggerBossWithDelay()
     {
         yield return new WaitForSecondsRealtime(0.5f);
-
-        if (BossCinematic.Instance != null)
-            yield return StartCoroutine(BossCinematic.Instance.PlayIntro());
-        else
-            BossManager.Instance?.StartBattle();
-
+        yield return StartCoroutine(PlayBossIntroSequence());
         NextStep();
     }
 
@@ -355,11 +320,7 @@ public class TutorialManager : MonoBehaviour
         if (isCompleting) return;
         if (CurrentObjectives == null || CurrentObjectives.Length == 0) return;
 
-        bool allDone = CurrentStep.requireAllObjectives
-            ? CurrentObjectives.All(o => o.IsCompleted)
-            : CurrentObjectives.Any(o => o.IsCompleted);
-
-        if (allDone)
+        if (AreCurrentObjectivesComplete())
             StartCoroutine(CompleteStep());
     }
 
@@ -381,11 +342,7 @@ public class TutorialManager : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(CurrentStep.completionDelay);
 
-        bool isBossStep = CurrentObjectives != null &&
-                          CurrentObjectives.Any(o =>
-                              o.objectiveId == "BossDefeated" ||
-                              o.targetTag == "BossDefeated");
-        if (isBossStep)
+        if (IsBossCompletionStep())
         {
             yield return StartCoroutine(PlayCutsceneIfAny(CurrentStep));
             yield return StartCoroutine(PlayDialogueIfAny(CurrentStep));
@@ -401,12 +358,7 @@ public class TutorialManager : MonoBehaviour
             tutorialUI.HidePanel();
 
             yield return new WaitForSecondsRealtime(0.5f);
-
-            if (BossCinematic.Instance != null)
-                yield return StartCoroutine(BossCinematic.Instance.PlayIntro());
-            else
-                BossManager.Instance?.StartBattle();
-
+            yield return StartCoroutine(PlayBossIntroSequence());
             NextStep();
             yield break;
         }
@@ -523,18 +475,9 @@ public class TutorialManager : MonoBehaviour
         if (currentStepIndex >= tutorialData.steps.Length) return;
 
         TutorialStep step = CurrentStep;
-        bool hasObjectives = step.objectives != null &&
-                             step.objectives.Length > 0;
+        bool hasObjectives = HasObjectives(step);
         if (!hasObjectives) return;
 
-        isWaitingObjective = true;
-        Time.timeScale = 1f;
-
-        var over = stepOverride?.GetOverride(step);
-        if (over != null && over.objectsToActivate != null)
-            foreach (var obj in over.objectsToActivate)
-                if (obj != null) obj.SetActive(true);
-
-        tutorialUI.ShowObjectives(step.objectives);
+        StartObjectivePhase(step, objectiveOnlyMode: false);
     }
 }

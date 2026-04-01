@@ -4,6 +4,8 @@ using System.Collections.Generic;
 
 public class PlayerDash : MonoBehaviour
 {
+    private const int DefaultDashDamage = 1;
+
     private HashSet<DestructibleObject> hitObjectsThisDash = new HashSet<DestructibleObject>();
     private HashSet<CrabEnemy> hitCrabsThisDash = new HashSet<CrabEnemy>();
     private HashSet<IDamageable> damageablesHitThisDash = new HashSet<IDamageable>();
@@ -26,6 +28,8 @@ public class PlayerDash : MonoBehaviour
     private Rigidbody2D rb;
     private PlayerFollowMouse movement;
     private PlayerHealth playerHealth;
+    private PlayerAnimator playerAnimator;
+    private PlayerReferenceBinder referenceBinder;
 
     private bool isDashing = false;
     private float dashTimer = 0f;
@@ -33,40 +37,71 @@ public class PlayerDash : MonoBehaviour
     private Vector2 dashDirection;
     private Vector2 lastDashPosition;
     private int baseDashDamage;
+    [SerializeField] private bool debugDashInput = true;
+    [SerializeField] private bool debugAttackChanges = true;
 
     public bool IsDashing => isDashing;
     public int DashDamage => dashDamage;
 
     private void Awake()
     {
+        EnsureValidAttackConfig();
         baseDashDamage = dashDamage;
+        referenceBinder = GetComponent<PlayerReferenceBinder>();
+
+        Debug.Log(
+            $"[PlayerDash] Awake snapshot | serializedDamage={dashDamage} | baseDashDamage={baseDashDamage} | debugAttackChanges={debugAttackChanges} | object={name}",
+            this
+        );
+    }
+
+    private void OnEnable()
+    {
+        EnsureValidAttackConfig();
+    }
+
+    private void OnValidate()
+    {
+        EnsureValidAttackConfig();
     }
 
     void Start()
     {
-        rb = GetComponent<Rigidbody2D>();
-        movement = GetComponent<PlayerFollowMouse>();
-        playerHealth = GetComponent<PlayerHealth>();
+        rb = referenceBinder != null ? referenceBinder.PlayerRigidbody : GetComponent<Rigidbody2D>();
+        movement = referenceBinder != null ? referenceBinder.PlayerFollowMouse : GetComponent<PlayerFollowMouse>();
+        playerHealth = referenceBinder != null ? referenceBinder.PlayerHealth : GetComponent<PlayerHealth>();
+        playerAnimator = referenceBinder != null ? referenceBinder.PlayerAnimator : GetComponent<PlayerAnimator>();
 
         if (trashLayerMask == 0)
             trashLayerMask = LayerMask.GetMask("Trash");
 
         if (enemyLayerMask == 0)
             enemyLayerMask = LayerMask.GetMask("Enemy");
+
+        Debug.Log(
+            $"[PlayerDash] Start snapshot | currentDamage={dashDamage} | baseDashDamage={baseDashDamage} | object={name}",
+            this
+        );
     }
 
     void Update()
     {
+        if (rb == null || movement == null)
+            return;
+
         if (cooldownTimer > 0f)
             cooldownTimer -= Time.deltaTime;
 
-        if (Mouse.current.rightButton.isPressed && cooldownTimer <= 0f && !isDashing)
+        if (!movement.enabled)
+            return;
+
+        if (IsDashPressed() && cooldownTimer <= 0f && !isDashing)
             StartDash();
     }
 
     void FixedUpdate()
     {
-        if (!isDashing) return;
+        if (!isDashing || rb == null) return;
 
         Vector2 currentPosition = rb.position;
         SweepDashHits(lastDashPosition, currentPosition);
@@ -85,6 +120,12 @@ public class PlayerDash : MonoBehaviour
 
     void StartDash()
     {
+        if (rb == null || movement == null)
+            return;
+
+        if (!movement.TryGetMouseWorldPosition(out Vector2 mouseWorld))
+            return;
+
         TutorialManager.Instance?.ReportDash();
 
         hitObjectsThisDash.Clear();
@@ -95,25 +136,33 @@ public class PlayerDash : MonoBehaviour
         cooldownTimer = dashCooldown;
         lastDashPosition = rb.position;
 
-        Camera cam = Camera.main;
-        Vector3 mouseWorld = cam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-        mouseWorld.z = transform.position.z;
+        dashDirection = (mouseWorld - (Vector2)transform.position).normalized;
+        if (dashDirection.sqrMagnitude <= 0.0001f)
+            dashDirection = transform.localScale.x >= 0f ? Vector2.right : Vector2.left;
 
-        dashDirection = ((Vector2)mouseWorld - (Vector2)transform.position).normalized;
         SoundManager.Instance?.PlaySFX(sfxDash);
 
-        GetComponent<PlayerAnimator>().TriggerBite();
+        playerAnimator?.TriggerBite();
         SoundManager.Instance?.PlaySFX(sfxBite);
         playerHealth?.OnDash();
 
         movement.enabled = false;
+
+        if (debugDashInput)
+        {
+            Debug.Log(
+                $"[PlayerDash] Dash started | damage={dashDamage} | direction={dashDirection} | frame={Time.frameCount} | object={name}",
+                this
+            );
+        }
     }
 
     void StopDash()
     {
         isDashing = false;
         rb.linearVelocity = Vector2.zero;
-        movement.enabled = true;
+        if (playerHealth != null && playerHealth.IsDead) return;
+        if (movement != null) movement.enabled = true;
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -236,11 +285,54 @@ public class PlayerDash : MonoBehaviour
     {
         isDashing = false;
         dashTimer = 0f;
-        movement.enabled = true;
+        if (playerHealth != null && playerHealth.IsDead) return;
+        if (movement != null) movement.enabled = true;
     }
 
     public void ApplyAttackUpgrade(int upgradeLevel, int damagePerLevel)
     {
+        EnsureValidAttackConfig();
+        baseDashDamage = Mathf.Max(baseDashDamage, DefaultDashDamage);
+        int previousDamage = dashDamage;
         dashDamage = baseDashDamage + Mathf.Max(0, upgradeLevel) * Mathf.Max(0, damagePerLevel);
+        LogAttackChange("ApplyAttackUpgrade", previousDamage, dashDamage,
+            $"base={baseDashDamage}, level={upgradeLevel}, perLevel={damagePerLevel}");
+    }
+
+    private bool IsDashPressed()
+    {
+        if (Mouse.current != null)
+            return Mouse.current.rightButton.isPressed;
+
+        bool legacyPressed = Input.GetMouseButton(1);
+        if (legacyPressed && debugDashInput)
+            Debug.LogWarning("[PlayerDash] Menggunakan fallback Input.GetMouseButton(1) untuk dash.", this);
+
+        return legacyPressed;
+    }
+
+    private void EnsureValidAttackConfig()
+    {
+        if (dashDamage <= 0)
+        {
+            int previousDamage = dashDamage;
+            dashDamage = DefaultDashDamage;
+            Debug.LogWarning("[PlayerDash] dashDamage <= 0 terdeteksi. Nilai dipulihkan ke default 1. Cek nilai prefab Player.", this);
+            LogAttackChange("EnsureValidAttackConfig", previousDamage, dashDamage, "auto-restore default");
+        }
+
+        if (baseDashDamage <= 0)
+            baseDashDamage = dashDamage;
+    }
+
+    private void LogAttackChange(string source, int previousDamage, int newDamage, string details)
+    {
+        if (!debugAttackChanges)
+            return;
+
+        Debug.Log(
+            $"[PlayerDash] Attack changed by {source} | {previousDamage} -> {newDamage} | {details} | frame={Time.frameCount} | object={name}",
+            this
+        );
     }
 }

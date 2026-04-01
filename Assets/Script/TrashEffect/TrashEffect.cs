@@ -1,5 +1,5 @@
 using UnityEngine;
-using System.Collections;
+using System.Collections.Generic;
 
 public enum EffectTriggerType
 {
@@ -30,7 +30,7 @@ public abstract class TrashEffect : ScriptableObject
     public float effectCooldown = 0f;
 
     // Track cooldown per target
-    private System.Collections.Generic.Dictionary<GameObject, float> lastApplyTime = new System.Collections.Generic.Dictionary<GameObject, float>();
+    private readonly Dictionary<GameObject, float> lastApplyTime = new Dictionary<GameObject, float>();
 
     // Abstract method yang harus diimplement setiap efek
     public abstract void ApplyEffect(GameObject targetObject, GameObject sourceObject, Vector3 hitPoint);
@@ -75,6 +75,39 @@ public abstract class TrashEffect : ScriptableObject
     {
         if (effectVFXPrefab != null)
             Instantiate(effectVFXPrefab, position, rotation);
+    }
+
+    protected Vector3 ResolveEffectPosition(GameObject targetObject, Vector3 hitPoint, float yOffset = 0f)
+    {
+        Vector3 basePosition = hitPoint != Vector3.zero
+            ? hitPoint
+            : targetObject != null
+                ? targetObject.transform.position
+                : Vector3.zero;
+
+        return basePosition + Vector3.up * yOffset;
+    }
+
+    protected bool TryGetLivePlayerHealth(GameObject targetObject, out PlayerHealth playerHealth)
+    {
+        playerHealth = null;
+
+        if (targetObject == null)
+            return false;
+
+        playerHealth = targetObject.GetComponent<PlayerHealth>();
+        return playerHealth != null && !playerHealth.IsDead;
+    }
+
+    protected T GetOrAddComponent<T>(GameObject targetObject) where T : Component
+    {
+        if (targetObject == null)
+            return null;
+
+        if (targetObject.TryGetComponent<T>(out var existingComponent))
+            return existingComponent;
+
+        return targetObject.AddComponent<T>();
     }
 
     // Helper untuk play SFX

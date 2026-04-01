@@ -673,8 +673,8 @@ MonoBehaviour:
   jumpHorizontalForce: 5
   jumpCooldown: 3
   prepareDuration: 0.6
-  retreatAfterSeconds: 8
-  retreatSpeed: 0.5
+  retreatAfterSeconds: 10
+  retreatSpeed: 3
   spriteRenderer: {fileID: 9072993918064072930}
   flashHitColor: {r: 1, g: 0, b: 0, a: 1}
   flashDuration: 0.1
@@ -712,7 +712,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4831d8a32c0fe24296917b171182c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDetector
-  detectionRadius: 4
+  detectionRadius: 2.5
 --- !u!114 &2777404512319380946
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -725,7 +725,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d20f2f1d47807d5428de4034fc9f4308, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrashDetector
-  detectionRadius: 6
+  detectionRangeX: 16
+  detectionHeight: 1
   trashLayer:
     serializedVersion: 2
     m_Bits: 128

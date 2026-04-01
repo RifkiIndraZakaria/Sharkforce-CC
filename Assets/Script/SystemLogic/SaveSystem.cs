@@ -15,17 +15,8 @@ public static class SaveSystem
 
     public static void SaveProgress(MapProgressData data)
     {
-        try
-        {
-            SaveData saveData = new SaveData(data);
-            string json = JsonUtility.ToJson(saveData, true);
-            File.WriteAllText(SavePath, json);
-            Debug.Log("Progress disimpan: " + SavePath);
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogError($"[SaveSystem] Gagal menyimpan progress: {e.Message}");
-        }
+        SaveData saveData = new SaveData(data);
+        JsonFileStorage.TryWriteJson(SavePath, saveData, "progress");
     }
 
     // ==============================
@@ -40,75 +31,47 @@ public static class SaveSystem
             return;
         }
 
-        try
+        if (!JsonFileStorage.TryReadJson(SavePath, "progress", out SaveData saveData))
         {
-            string json = File.ReadAllText(SavePath);
-            SaveData saveData = JsonUtility.FromJson<SaveData>(json);
-
-            if (saveData == null)
-            {
-                Debug.LogWarning("[SaveSystem] File save rusak atau format tidak valid.");
-                return;
-            }
-
-            // Terapkan data yang disimpan ke ScriptableObject
-            foreach (var saved in saveData.levelProgresses)
-            {
-                var p = data.GetProgress(saved.levelName);
-                if (p == null) continue;
-
-                p.isUnlocked = saved.isUnlocked;
-                p.isCompleted = saved.isCompleted;
-                p.bestScore = saved.bestScore;
-            }
-
-            data.totalTrashCollected = saveData.totalTrashCollected;
-            data.totalCoin = saveData.totalCoin;
-            data.attackUpgradeLevel = saveData.attackUpgradeLevel;
-            data.speedUpgradeLevel = saveData.speedUpgradeLevel;
-            data.durabilityUpgradeLevel = saveData.durabilityUpgradeLevel;
-            Debug.Log("Progress dimuat");
+            return;
         }
-        catch (System.Exception e)
+
+        // Terapkan data yang disimpan ke ScriptableObject
+        foreach (var saved in saveData.levelProgresses)
         {
-            Debug.LogError($"[SaveSystem] Gagal memuat progress: {e.Message}");
+            var p = data.GetProgress(saved.levelName);
+            if (p == null) continue;
+
+            p.isUnlocked = saved.isUnlocked;
+            p.isCompleted = saved.isCompleted;
+            p.bestScore = saved.bestScore;
         }
+
+        data.totalTrashCollected = saveData.totalTrashCollected;
+        data.totalCoin = saveData.totalCoin;
+        data.attackUpgradeLevel = saveData.attackUpgradeLevel;
+        data.speedUpgradeLevel = saveData.speedUpgradeLevel;
+        data.durabilityUpgradeLevel = saveData.durabilityUpgradeLevel;
+        Debug.Log("Progress dimuat");
     }
 
     public static void DeleteSave()
     {
-        try
-        {
-            if (File.Exists(SavePath))
-                File.Delete(SavePath);
+        JsonFileStorage.DeleteFileIfExists(SavePath, "save");
 
-            PlayerPrefs.DeleteKey("LastCompletedLevel");
-            PlayerPrefs.DeleteKey("LastScore");
-            PlayerPrefs.DeleteKey("LastTrash");
-            PlayerPrefs.Save();
-            Debug.Log("Save dihapus");
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogError($"[SaveSystem] Gagal menghapus save: {e.Message}");
-        }
+        PlayerPrefs.DeleteKey("LastCompletedLevel");
+        PlayerPrefs.DeleteKey("LastScore");
+        PlayerPrefs.DeleteKey("LastTrash");
+        PlayerPrefs.Save();
+        Debug.Log("Save dihapus");
     }
 
     public static void SaveArchiveProgress(GameData data)
     {
         if (data == null) return;
 
-        try
-        {
-            ArchiveSaveData saveData = new ArchiveSaveData(data);
-            string json = JsonUtility.ToJson(saveData, true);
-            File.WriteAllText(ArchiveSavePath, json);
-            Debug.Log("Archive progress disimpan: " + ArchiveSavePath);
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogError($"[SaveSystem] Gagal menyimpan archive progress: {e.Message}");
-        }
+        ArchiveSaveData saveData = new ArchiveSaveData(data);
+        JsonFileStorage.TryWriteJson(ArchiveSavePath, saveData, "archive progress");
     }
 
     public static void LoadArchiveProgress(GameData data)
@@ -123,47 +86,27 @@ public static class SaveSystem
             return;
         }
 
-        try
+        if (!JsonFileStorage.TryReadJson(ArchiveSavePath, "archive progress", out ArchiveSaveData saveData))
         {
-            string json = File.ReadAllText(ArchiveSavePath);
-            ArchiveSaveData saveData = JsonUtility.FromJson<ArchiveSaveData>(json);
-
-            if (saveData == null)
-            {
-                Debug.LogWarning("[SaveSystem] File archive save rusak atau format tidak valid.");
-                return;
-            }
-
-            if (saveData.discoveredTrash != null)
-                data.discoveredTrash.AddRange(saveData.discoveredTrash);
-            if (saveData.destroyedTrash != null)
-                data.destroyedTrash.AddRange(saveData.destroyedTrash);
-            if (saveData.discoveredEnemies != null)
-                data.discoveredEnemies.AddRange(saveData.discoveredEnemies);
-            if (saveData.defeatedEnemies != null)
-                data.defeatedEnemies.AddRange(saveData.defeatedEnemies);
-
-            Debug.Log("Archive progress dimuat");
+            return;
         }
-        catch (System.Exception e)
-        {
-            Debug.LogError($"[SaveSystem] Gagal memuat archive progress: {e.Message}");
-        }
+
+        if (saveData.discoveredTrash != null)
+            data.discoveredTrash.AddRange(saveData.discoveredTrash);
+        if (saveData.destroyedTrash != null)
+            data.destroyedTrash.AddRange(saveData.destroyedTrash);
+        if (saveData.discoveredEnemies != null)
+            data.discoveredEnemies.AddRange(saveData.discoveredEnemies);
+        if (saveData.defeatedEnemies != null)
+            data.defeatedEnemies.AddRange(saveData.defeatedEnemies);
+
+        Debug.Log("Archive progress dimuat");
     }
 
     public static void DeleteArchiveSave()
     {
-        try
-        {
-            if (File.Exists(ArchiveSavePath))
-                File.Delete(ArchiveSavePath);
-
-            Debug.Log("Archive save dihapus");
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogError($"[SaveSystem] Gagal menghapus archive save: {e.Message}");
-        }
+        JsonFileStorage.DeleteFileIfExists(ArchiveSavePath, "archive save");
+        Debug.Log("Archive save dihapus");
     }
 
     public static bool GetBoolFlag(string key, bool defaultValue = false)

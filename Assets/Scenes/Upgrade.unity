@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 5555510}
   - component: {fileID: 5555509}
   - component: {fileID: 5555508}
+  - component: {fileID: 5555511}
   m_Layer: 5
   m_Name: BackBtn
   m_TagString: Untagged
@@ -177,7 +178,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 3
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -252,6 +253,28 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5555506}
   m_CullTransparentMesh: 1
+--- !u!95 &5555511
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5555506}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 6e524eab97dffe84b8dbf88dc89195f4, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &77074854
 GameObject:
   m_ObjectHideFlags: 0
@@ -5318,7 +5341,7 @@ MonoBehaviour:
     - {fileID: 297907589}
     - {fileID: 639328606}
     - {fileID: 312205493}
-    levelCosts: f4010000ee020000e8030000e2040000dc050000
+    levelCosts: 02000000ee020000e8030000e2040000dc050000
     previewSprite: {fileID: 21300000, guid: 0931619c4bec455448d3340d3e2121d0, type: 3}
   - label: SPD
     type: 1

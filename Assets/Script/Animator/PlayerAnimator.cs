@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class PlayerAnimator : MonoBehaviour
 {
@@ -18,28 +17,42 @@ public class PlayerAnimator : MonoBehaviour
     [SerializeField] private Transform flipTiltRoot;
 
     private PlayerFollowMouse movement;
+    private PlayerReferenceBinder referenceBinder;
     private bool isFacingRight = false;
     private bool isFlipping = false;
     private float currentTilt = 0f;
 
     private void Awake()
     {
-        movement = GetComponent<PlayerFollowMouse>();
+        referenceBinder = GetComponent<PlayerReferenceBinder>();
+        ResolveReferences();
     }
 
     private void Start()
     {
-        flipRoot.SetActive(false);
-        normalRoot.SetActive(true);
-        normalRoot.transform.localScale = new Vector3(1f, 1f, 1f);
+        if (flipRoot != null)
+            flipRoot.SetActive(false);
+
+        if (normalRoot != null)
+        {
+            normalRoot.SetActive(true);
+            normalRoot.transform.localScale = new Vector3(1f, 1f, 1f);
+        }
     }
 
     private void Update()
     {
+        if (animator == null || movement == null)
+        {
+            ResolveReferences();
+            if (animator == null || movement == null)
+                return;
+        }
+
         if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive)
         {
-            animator.SetBool("isMoving", false); // Paksa animasi berenang berhenti
-            return; // Abaikan kode di bawahnya agar hiu tidak flip atau tilt
+            animator.SetBool("isMoving", false);
+            return;
         }
 
         HandleMovementAnim();
@@ -55,28 +68,10 @@ public class PlayerAnimator : MonoBehaviour
 
     private void HandleFlip()
     {
-        if (isFlipping) return;
+        if (isFlipping || normalRoot == null || flipRoot == null) return;
+        if (!movement.TryGetMouseWorldPosition(out Vector2 mouseWorld)) return;
 
-        // ── FIX: Gunakan posisi mouse sebagai sumber kebenaran ─────
-        //
-        // SEBELUM: flip berdasarkan velocity.x
-        //   → Masalah 1: velocity = 0 saat mouse di deadzone
-        //     → sprite tidak flip walaupun mouse sudah di sisi lain
-        //   → Masalah 2: saat dash, velocity baru berubah SETELAH
-        //     movement.enabled = false, sehingga flip terlambat
-        //
-        // SESUDAH: flip berdasarkan posisi mouse relatif ke player
-        //   → Mouse di kiri player  → player hadap kiri
-        //   → Mouse di kanan player → player hadap kanan
-        //   → Berlaku SELALU, termasuk saat deadzone dan saat dash
-        // ──────────────────────────────────────────────────────────
-
-        Vector2 mouseWorld = movement.GetMouseWorldPosition();
         float deltaX = mouseWorld.x - transform.position.x;
-
-        // Threshold kecil agar tidak flip-flop saat mouse tepat
-        // di atas player (deltaX ≈ 0).
-        // Nilai 0.05f cukup untuk menghindari flicker.
         const float flipThreshold = 0.05f;
 
         bool mouseIsRight = deltaX > flipThreshold;
@@ -93,9 +88,6 @@ public class PlayerAnimator : MonoBehaviour
         normalRoot.SetActive(false);
         flipRoot.SetActive(true);
 
-        // Sprite asli hadap kiri:
-        // tujuan kanan (shouldFlipRight) → mirror → scaleX = 1
-        // tujuan kiri  (shouldFlipLeft)  → tidak  → scaleX = -1
         float flipScaleX = shouldFlipRight ? 1f : -1f;
         flipRoot.transform.localScale = new Vector3(flipScaleX, 1f, 1f);
 
@@ -103,9 +95,10 @@ public class PlayerAnimator : MonoBehaviour
         isFacingRight = !isFacingRight;
     }
 
-    // Dipanggil dari Animation Event di akhir clip Flip_Anim
     public void OnFlipFinished()
     {
+        if (flipRoot == null || normalRoot == null) return;
+
         flipRoot.SetActive(false);
         normalRoot.SetActive(true);
 
@@ -117,18 +110,22 @@ public class PlayerAnimator : MonoBehaviour
 
     public void TriggerBite()
     {
-        animator.SetTrigger("isBitting");
+        animator?.SetTrigger("isBitting");
     }
 
     public void SetFearEyes(bool isFear)
     {
-        eyeRenderer.sprite = isFear ? eyeFear : eyeNormal;
+        if (eyeRenderer != null)
+            eyeRenderer.sprite = isFear ? eyeFear : eyeNormal;
     }
 
     private void HandleTilt()
     {
-        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(
-            Mouse.current.position.ReadValue());
+        if (normalRoot == null || normalTiltRoot == null || flipTiltRoot == null)
+            return;
+
+        if (!movement.TryGetMouseWorldPosition(out Vector2 mouseWorld))
+            return;
 
         float deltaY = mouseWorld.y - transform.position.y;
         float clampRange = 3f;
@@ -138,8 +135,7 @@ public class PlayerAnimator : MonoBehaviour
         bool facingLeft = normalRoot.transform.localScale.x < 0f;
         if (facingLeft) targetTilt = -targetTilt;
 
-        currentTilt = Mathf.Lerp(currentTilt, targetTilt,
-                      Time.deltaTime * tiltSpeed);
+        currentTilt = Mathf.Lerp(currentTilt, targetTilt, Time.deltaTime * tiltSpeed);
 
         if (normalRoot.activeSelf)
             normalTiltRoot.localRotation = Quaternion.Euler(0f, 0f, currentTilt);
@@ -150,6 +146,57 @@ public class PlayerAnimator : MonoBehaviour
 
     public void StopAnimator()
     {
-        animator.enabled = false;
+        if (animator != null)
+            animator.enabled = false;
+    }
+
+    private void ResolveReferences()
+    {
+        if (referenceBinder == null)
+            referenceBinder = GetComponent<PlayerReferenceBinder>();
+
+        if (movement == null)
+            movement = referenceBinder != null
+                ? referenceBinder.PlayerFollowMouse
+                : GetComponent<PlayerFollowMouse>();
+
+        if (animator == null)
+            animator = GetComponent<Animator>();
+
+        normalRoot = ResolveChildObject(normalRoot, "NormalRoot");
+        flipRoot = ResolveChildObject(flipRoot, "FlipRoot");
+        normalTiltRoot = ResolveChildTransform(normalTiltRoot, "NormalTiltRoot");
+        flipTiltRoot = ResolveChildTransform(flipTiltRoot, "FlipTiltRoot");
+
+        if (eyeRenderer == null)
+        {
+            Transform eyeTransform = FindChildByName("Eye");
+            if (eyeTransform != null)
+                eyeRenderer = eyeTransform.GetComponent<SpriteRenderer>();
+        }
+    }
+
+    private GameObject ResolveChildObject(GameObject current, string name)
+    {
+        if (current != null) return current;
+        Transform child = FindChildByName(name);
+        return child != null ? child.gameObject : null;
+    }
+
+    private Transform ResolveChildTransform(Transform current, string name)
+    {
+        if (current != null) return current;
+        return FindChildByName(name);
+    }
+
+    private Transform FindChildByName(string childName)
+    {
+        foreach (Transform child in GetComponentsInChildren<Transform>(true))
+        {
+            if (child.name == childName)
+                return child;
+        }
+
+        return null;
     }
 }

@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 
 [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
-public class DestructibleObject : MonoBehaviour, IDamageable
+public partial class DestructibleObject : MonoBehaviour, IDamageable
 {
     [Header("Data")]
     [SerializeField] private TrashObjectData data;
@@ -196,20 +196,11 @@ public class DestructibleObject : MonoBehaviour, IDamageable
 
     public void TakeHit(int damageAmount, GameObject attacker = null)
     {
-        if (isDestroyed) return;
-        if (damageAmount <= 0) return;
+        if (!CanProcessDamage(damageAmount)) return;
 
         currentHealth -= damageAmount;
 
-        // Efek visual
-        StartCoroutine(FlashEffect());
-        if (shakeCoroutine != null) StopCoroutine(shakeCoroutine);
-        shakeCoroutine = StartCoroutine(ShakeEffect());
-
-        if (data.hitParticlePrefab != null)
-            Instantiate(data.hitParticlePrefab, transform.position, Quaternion.identity);
-
-        SoundManager.Instance?.PlaySFX(data.hitSound);
+        PlayHitFeedback();
 
         if (currentHealth <= 0)
         {
@@ -368,9 +359,7 @@ public class DestructibleObject : MonoBehaviour, IDamageable
     {
         if (isDestroyed) return;
 
-        StartCoroutine(ImpactFlashEffect());
-        if (shakeCoroutine != null) StopCoroutine(shakeCoroutine);
-        shakeCoroutine = StartCoroutine(ImpactShakeEffect());
+        PlayImpactFeedback();
 
         TakeHit(damage);
     }
@@ -437,19 +426,13 @@ public class DestructibleObject : MonoBehaviour, IDamageable
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Water"))
-        {
-            isInWater = true;
-            StartSinking();
-        }
+            SetWaterState(true);
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
         if (other.CompareTag("Water"))
-        {
-            isInWater = false;
-            StopSinking();
-        }
+            SetWaterState(false);
     }
 
     public void DestroyInstantly()
@@ -465,9 +448,7 @@ public class DestructibleObject : MonoBehaviour, IDamageable
         if (isDestroyed) return;
         isDestroyed = true;
 
-        if (bubbleCoroutine != null) StopCoroutine(bubbleCoroutine);
-        if (activeBubbleParticle != null) Destroy(activeBubbleParticle);
-        if (proximityCoroutine != null) StopCoroutine(proximityCoroutine);
+        StopAmbientEffects();
 
         int scoreReward = data != null ? data.scoreValue : 10;
         GameManager.Instance?.AddTrash(data.objectName, scoreReward);

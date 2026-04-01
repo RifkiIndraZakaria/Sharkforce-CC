@@ -30,22 +30,24 @@ public class PlayerDashCollision : MonoBehaviour
     private PlayerHealth playerHealth;
     private Rigidbody2D rb;
     private SpriteRenderer[] spriteRenderers;
+    private PlayerReferenceBinder referenceBinder;
 
     private bool isStunned = false;
 
     private void Awake()
     {
-        playerDash = GetComponent<PlayerDash>();
-        movement = GetComponent<PlayerFollowMouse>();
-        playerHealth = GetComponent<PlayerHealth>();
-        rb = GetComponent<Rigidbody2D>();
+        referenceBinder = GetComponent<PlayerReferenceBinder>();
+        playerDash = referenceBinder != null ? referenceBinder.PlayerDash : GetComponent<PlayerDash>();
+        movement = referenceBinder != null ? referenceBinder.PlayerFollowMouse : GetComponent<PlayerFollowMouse>();
+        playerHealth = referenceBinder != null ? referenceBinder.PlayerHealth : GetComponent<PlayerHealth>();
+        rb = referenceBinder != null ? referenceBinder.PlayerRigidbody : GetComponent<Rigidbody2D>();
         spriteRenderers = GetComponentsInChildren<SpriteRenderer>();
     }
 
     private void OnCollisionEnter2D(Collision2D col)
     {
         // Hanya proses saat dash
-        if (!playerDash.IsDashing) return;
+        if (playerDash == null || !playerDash.IsDashing) return;
 
         // Cek apakah menabrak wall layer
         if ((wallLayer.value & (1 << col.gameObject.layer)) == 0) return;
@@ -61,6 +63,9 @@ public class PlayerDashCollision : MonoBehaviour
     private IEnumerator DashCollisionSequence(Vector2 normal,
                                                Vector2 contactPoint)
     {
+        if (playerDash == null || rb == null)
+            yield break;
+
         // 1. Hentikan dash
         playerDash.ForceStopDash();
 
@@ -91,8 +96,9 @@ public class PlayerDashCollision : MonoBehaviour
 
         // 9. Pulihkan kontrol — HANYA jika player masih hidup
         isStunned = false;
+        if (BossCinematic.Instance != null && BossCinematic.Instance.IsPlayingCinematic) yield break;
         if (playerHealth != null && playerHealth.IsDead) yield break;
-        movement.enabled = true;
+        if (movement != null) movement.enabled = true;
         rb.linearVelocity = Vector2.zero;
     }
 

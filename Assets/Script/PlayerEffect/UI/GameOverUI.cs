@@ -33,6 +33,8 @@ public class GameOverUI : MonoBehaviour
     [Header("Scene")]
     [SerializeField] private string mainMenuScene = "MainMenu";
 
+    private bool isTransitioning;
+
     private void Awake()
     {
         canvasGroup.alpha = 0f;
@@ -182,11 +184,34 @@ public class GameOverUI : MonoBehaviour
 
     public void OnRetry()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        if (isTransitioning)
+            return;
+
+        isTransitioning = true;
+        Time.timeScale = 1f;
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
+
+        string activeSceneName = SceneManager.GetActiveScene().name;
+        if (Transition.Instance != null)
+            Transition.Instance.TransitionToScene(activeSceneName);
+        else
+            SceneManager.LoadScene(activeSceneName);
     }
 
     public void OnMainMenu()
     {
-        SceneManager.LoadScene(mainMenuScene);
+        if (isTransitioning)
+            return;
+
+        isTransitioning = true;
+        Time.timeScale = 1f;
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
+
+        if (Transition.Instance != null)
+            Transition.Instance.TransitionToScene(mainMenuScene);
+        else
+            SceneManager.LoadScene(mainMenuScene);
     }
 }

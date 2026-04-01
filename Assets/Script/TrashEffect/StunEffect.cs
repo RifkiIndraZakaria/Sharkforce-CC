@@ -20,7 +20,7 @@ public class StunEffect : TrashEffect
         // Gunakan PlayerStun yang sudah ada
         playerStun.ApplyStun(stunDuration);
 
-        SpawnVFX(targetObject.transform.position + Vector3.up * 0.5f, Quaternion.identity);
+        SpawnVFX(ResolveEffectPosition(targetObject, hitPoint, 0.5f), Quaternion.identity);
         PlaySFX();
         ShakeScreen();
     }

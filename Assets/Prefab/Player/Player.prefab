@@ -358,10 +358,11 @@ GameObject:
   - component: {fileID: 8404005405596943358}
   - component: {fileID: 8524218374512707652}
   - component: {fileID: 3809655161660892729}
+  - component: {fileID: 2121999731071411226}
+  - component: {fileID: 1483641342544227027}
   - component: {fileID: 8432698589108249212}
   - component: {fileID: 9028581464373031103}
   - component: {fileID: 7156397161035583641}
-  - component: {fileID: 2121999731071411226}
   - component: {fileID: 5890973713398383832}
   - component: {fileID: 8927022388758659138}
   - component: {fileID: 8788465880701082693}
@@ -373,6 +374,8 @@ GameObject:
   - component: {fileID: 8478678773630895384}
   - component: {fileID: 1825818316839735400}
   - component: {fileID: 4657949901324567304}
+  - component: {fileID: 4995408056701248531}
+  - component: {fileID: 4253412276304249263}
   m_Layer: 3
   m_Name: Player
   m_TagString: Player
@@ -461,6 +464,56 @@ CapsuleCollider2D:
   m_Offset: {x: -0.06432636, y: -0.0816153}
   m_Size: {x: 0.86326206, y: 0.3259429}
   m_Direction: 1
+--- !u!95 &2121999731071411226
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5272760363509571488}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 7e2bf38f221986647b3bd6a3d641ef1c, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1483641342544227027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5272760363509571488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 425ad480a402e0e44914480f2c0eea7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerReferenceBinder
+  playerRigidbody: {fileID: 8524218374512707652}
+  playerAnimator: {fileID: 5890973713398383832}
+  playerHealth: {fileID: 7130539895530572398}
+  playerDash: {fileID: 9028581464373031103}
+  playerFollowMouse: {fileID: 8432698589108249212}
+  playerWaterPhysics: {fileID: 7156397161035583641}
+  playerWaterTrail: {fileID: 8927022388758659138}
+  playerLight: {fileID: 3093723822642718124}
+  normalRoot: {fileID: 8404005405596943358}
+  waterTrailParticle: {fileID: 5276612064511588692}
+  mainCamera: {fileID: 0}
+  pressureGaugeUI: {fileID: 0}
+  waterSurfaceEffect: {fileID: 0}
+  mapManager: {fileID: 0}
+  gameOverUI: {fileID: 0}
+  lowHealthVignetteImage: {fileID: 0}
 --- !u!114 &8432698589108249212
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -519,28 +572,6 @@ MonoBehaviour:
   normalDrag: 0
   waterGravity: 0.3
   waterDrag: 2
---- !u!95 &2121999731071411226
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5272760363509571488}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 7e2bf38f221986647b3bd6a3d641ef1c, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!114 &5890973713398383832
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -640,12 +671,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: GameOverUI, Assembly-CSharp
-        m_MethodName: ShowGameOver
-        m_Mode: 1
+        m_TargetAssemblyTypeName: 
+        m_MethodName: 
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
@@ -655,12 +686,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: HealthBarUI, Assembly-CSharp
-        m_MethodName: UpdateHealthBar
+        m_TargetAssemblyTypeName: 
+        m_MethodName: 
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
@@ -668,7 +699,19 @@ MonoBehaviour:
         m_CallState: 2
   onLowHealth:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: 
+        m_MethodName: 
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onHealthRecovered:
     m_PersistentCalls:
       m_Calls:
@@ -776,10 +819,54 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d1eed7a43637c74aac39c400ae0e5fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerUpgradeApplier
-  mapData: {fileID: 0}
+  mapData: {fileID: 11400000, guid: 8f5789df7f2b0a94781604b56c00d2be, type: 2}
   dashDamagePerLevel: 5
   speedPerLevel: 0.75
   healthPerLevel: 100
+--- !u!114 &4995408056701248531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5272760363509571488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474c2efa2cc84ec4ca6dfbcecda73bc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDeathHandler
+  gameOverUI: {fileID: 0}
+  gameOverDelay: 1.8
+  deathShakeDuration: 0.6
+  deathShakeMagnitude: 0.4
+  useSlowMotion: 1
+  slowMotionScale: 0.25
+  slowMotionDuration: 0.6
+  deathSound: {fileID: 0}
+  onDeathSequenceComplete:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &4253412276304249263
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5272760363509571488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5459f75b9817034da5dd4c250e90bc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LowHealthEffect
+  playerHealth: {fileID: 7130539895530572398}
+  vignetteImage: {fileID: 0}
+  lowHealthThreshold: 0.4
+  criticalThreshold: 0.2
+  maxAlpha: 0.7
+  pulseSpeedNormal: 1.2
+  pulseSpeedCritical: 2.5
+  heartbeatNormal: {fileID: 8300000, guid: 4d2f5aee4d0de694881b1279bf2dfdfe, type: 3}
+  heartbeatFast: {fileID: 8300000, guid: 02e51abf2646f604798212a1685f4c78, type: 3}
 --- !u!1 &7580203389912565491
 GameObject:
   m_ObjectHideFlags: 0

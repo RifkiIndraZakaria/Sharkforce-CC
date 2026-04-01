@@ -11,15 +11,17 @@ public class PlayerStun : MonoBehaviour
     private PlayerDash dash;
     private Rigidbody2D rb;
     private GameObject activeStunEffect;
+    private PlayerReferenceBinder referenceBinder;
 
     public bool IsStunned { get; private set; }
 
     private void Awake()
     {
-        movement = GetComponent<PlayerFollowMouse>();
-        playerHealth = GetComponent<PlayerHealth>();
-        dash = GetComponent<PlayerDash>();
-        rb = GetComponent<Rigidbody2D>();
+        referenceBinder = GetComponent<PlayerReferenceBinder>();
+        movement = referenceBinder != null ? referenceBinder.PlayerFollowMouse : GetComponent<PlayerFollowMouse>();
+        playerHealth = referenceBinder != null ? referenceBinder.PlayerHealth : GetComponent<PlayerHealth>();
+        dash = referenceBinder != null ? referenceBinder.PlayerDash : GetComponent<PlayerDash>();
+        rb = referenceBinder != null ? referenceBinder.PlayerRigidbody : GetComponent<Rigidbody2D>();
     }
 
     public void ApplyStun(float duration)
@@ -32,6 +34,9 @@ public class PlayerStun : MonoBehaviour
 
     private IEnumerator StunRoutine(float duration)
     {
+        if (rb == null)
+            yield break;
+
         IsStunned = true;
 
         // 1. Hentikan aksi yang sedang berjalan
@@ -56,6 +61,12 @@ public class PlayerStun : MonoBehaviour
 
         // 5. Bersihkan efek dan kembalikan kontrol
         if (activeStunEffect != null) Destroy(activeStunEffect);
+
+        if (BossCinematic.Instance != null && BossCinematic.Instance.IsPlayingCinematic)
+        {
+            IsStunned = false;
+            yield break;
+        }
 
         if (playerHealth != null && playerHealth.IsDead) yield break;
         if (movement != null) movement.enabled = true;

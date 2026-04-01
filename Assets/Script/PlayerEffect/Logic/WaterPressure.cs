@@ -17,9 +17,23 @@ public class WaterPressure : MonoBehaviour
 
     public float PressurePercent { get; private set; }
     public float DrainMultiplier { get; private set; } = 1f;
+    private PlayerReferenceBinder referenceBinder;
+
+    private void Awake()
+    {
+        referenceBinder = GetComponent<PlayerReferenceBinder>();
+        ResolveReferences();
+    }
 
     private void Update()
     {
+        if (waterPhysics == null)
+        {
+            ResolveReferences();
+            if (waterPhysics == null)
+                return;
+        }
+
         if (!waterPhysics.IsInWater)
         {
             PressurePercent = 0f;
@@ -38,4 +52,25 @@ public class WaterPressure : MonoBehaviour
     }
 
     public float GetDrainMultiplier() => DrainMultiplier;
+
+    private void ResolveReferences()
+    {
+        if (referenceBinder == null)
+            referenceBinder = GetComponent<PlayerReferenceBinder>();
+
+        if (playerHealth == null)
+            playerHealth = referenceBinder != null
+                ? referenceBinder.PlayerHealth
+                : GetComponent<PlayerHealth>();
+
+        if (waterPhysics == null)
+            waterPhysics = referenceBinder != null
+                ? referenceBinder.PlayerWaterPhysics
+                : GetComponent<PlayerWaterPhysics>();
+
+        if (pressureUI == null)
+            pressureUI = referenceBinder != null
+                ? referenceBinder.PressureGaugeUI
+                : FindFirstObjectByType<PressureGaugeUI>();
+    }
 }

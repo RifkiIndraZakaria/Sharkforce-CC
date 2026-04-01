@@ -12,16 +12,27 @@ public class PlayerWaterTrail : MonoBehaviour
     private PlayerFollowMouse movement;
     private PlayerWaterPhysics waterPhysics;
     private ParticleSystem.EmissionModule emission;
+    private PlayerReferenceBinder referenceBinder;
 
     private void Awake()
     {
-        movement = GetComponent<PlayerFollowMouse>();
-        waterPhysics = GetComponent<PlayerWaterPhysics>();
-        emission = waterTrail.emission;
+        referenceBinder = GetComponent<PlayerReferenceBinder>();
+        movement = referenceBinder != null ? referenceBinder.PlayerFollowMouse : GetComponent<PlayerFollowMouse>();
+        waterPhysics = referenceBinder != null ? referenceBinder.PlayerWaterPhysics : GetComponent<PlayerWaterPhysics>();
+        if (waterTrail == null)
+            waterTrail = referenceBinder != null
+                ? referenceBinder.WaterTrailParticle
+                : GetComponentInChildren<ParticleSystem>(true);
+
+        if (waterTrail != null)
+            emission = waterTrail.emission;
     }
 
     private void Update()
     {
+        if (waterTrail == null || movement == null || waterPhysics == null)
+            return;
+
         if (!waterPhysics.IsInWater)
         {
             emission.enabled = false;

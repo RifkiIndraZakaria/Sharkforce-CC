@@ -4460,6 +4460,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 609547096}
+  - {fileID: 1772663100}
   - {fileID: 2118687680}
   - {fileID: 1341691054}
   - {fileID: 2116240383}
@@ -17147,11 +17148,11 @@ RectTransform:
   - {fileID: 354302421}
   - {fileID: 488517155}
   - {fileID: 712399711}
-  - {fileID: 1983696963}
   - {fileID: 1231946299}
   - {fileID: 878912194}
   - {fileID: 1053025156}
   - {fileID: 711096285}
+  - {fileID: 1983696963}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -17833,7 +17834,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -586044055
   m_SortingLayer: 1
-  m_SortingOrder: 0
+  m_SortingOrder: -11
   m_MaskInteraction: 0
   m_Sprite: {fileID: -3388216632298269560, guid: 0da4d4e51db7fd74996733241b93452e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -35349,6 +35350,86 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1764020322}
   m_CullTransparentMesh: 1
+--- !u!1 &1772663099
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1772663100}
+  - component: {fileID: 1772663101}
+  m_Layer: 11
+  m_Name: SillhouetSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1772663100
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1772663099}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.09, y: -0.06, z: 5.7314}
+  m_LocalScale: {x: 1.8656847, y: 1.8656847, z: 1.8656847}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 321561778}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1772663101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1772663099}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 820bb1233ac04f441903dec519b38289, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AmbientFishSilhouetteSpawner
+  fishPrefabs:
+  - {fileID: 7193353719276701965, guid: ac179bce38550544cb58e2eafb415a52, type: 3}
+  spawnParent: {fileID: 1772663100}
+  spawnOnStart: 1
+  firstSpawnDelay: 0
+  spawnIntervalMin: 2
+  spawnIntervalMax: 5
+  centerY: 0
+  spawnOffsetX: 18
+  randomYMin: -6
+  randomYMax: 6
+  directionMode: 2
+  speedMin: 0.8
+  speedMax: 2.5
+  extraLifetimePadding: 2
+  bobAmplitudeMin: 0.05
+  bobAmplitudeMax: 0.25
+  bobFrequencyMin: 0.8
+  bobFrequencyMax: 1.8
+  scaleMin: 0.1
+  scaleMax: 1.8
+  sortingOrderMin: -10
+  sortingOrderMax: -1
+  fadeInDuration: 0.8
+  fadeOutDuration: 0.8
+  randomizeRotation: 0
+  rotationMin: -8
+  rotationMax: 8
+  allowGroupSpawn: 1
+  groupCountMin: 1
+  groupCountMax: 3
+  groupSpacingXMin: 0.6
+  groupSpacingXMax: 1.4
+  groupSpacingYMin: -0.25
+  groupSpacingYMax: 0.25
+  showGizmos: 1
 --- !u!1 &1789708329
 GameObject:
   m_ObjectHideFlags: 0
@@ -39940,14 +40021,34 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4657949901324567304, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
+      propertyPath: speedPerLevel
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5272760363509571488, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
     - target: {fileID: 7130539895530572398, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
+      propertyPath: currentHealth
+      value: 1000
+      objectReference: {fileID: 0}
+    - target: {fileID: 7130539895530572398, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
+      propertyPath: debugDamageEvents
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7130539895530572398, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
+      propertyPath: onDeath.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7130539895530572398, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
       propertyPath: onDeath.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 1231946300}
+      objectReference: {fileID: 0}
+    - target: {fileID: 7130539895530572398, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
+      propertyPath: onDeath.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 7130539895530572398, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
       propertyPath: onHealthChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -39995,6 +40096,10 @@ PrefabInstance:
     - target: {fileID: 8404005405596943358, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8432698589108249212, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
+      propertyPath: debugMouseTracking
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8788465880701082693, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
       propertyPath: waterSurface

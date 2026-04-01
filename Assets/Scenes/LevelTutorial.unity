@@ -10270,6 +10270,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 7130539895530572398, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
+      propertyPath: onHealthChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1648251205}
+    - target: {fileID: 7130539895530572398, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
+      propertyPath: onHealthChanged.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: UpdateHealthBar
+      objectReference: {fileID: 0}
+    - target: {fileID: 7130539895530572398, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
+      propertyPath: onHealthChanged.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: HealthBarUI, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 7130539895530572398, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
+      propertyPath: onHealthChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 8404005405596943358, guid: 88b8e8a93d7241741bcefe7c6bfc3971, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.19196

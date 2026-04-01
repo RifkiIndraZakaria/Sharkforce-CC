@@ -11,8 +11,7 @@ public class StealEffect : TrashEffect
 
     public override void ApplyEffect(GameObject targetObject, GameObject sourceObject, Vector3 hitPoint)
     {
-        var playerHealth = targetObject.GetComponent<PlayerHealth>();
-        if (playerHealth == null || playerHealth.IsDead) return;
+        if (!TryGetLivePlayerHealth(targetObject, out var playerHealth)) return;
 
         float stealValue = stealPercentage
             ? playerHealth.MaxHealth * stealPercent
@@ -22,7 +21,7 @@ public class StealEffect : TrashEffect
         playerHealth.TakeDamage(stealValue, DeathCause.Drowning);
 
         // Visual feedback
-        SpawnVFX(hitPoint != Vector3.zero ? hitPoint : targetObject.transform.position, Quaternion.identity);
+        SpawnVFX(ResolveEffectPosition(targetObject, hitPoint), Quaternion.identity);
         PlaySFX();
 
         // Optional: Heal source jika ada health system

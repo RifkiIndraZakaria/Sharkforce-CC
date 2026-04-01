@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using System.Collections;
 
 /// <summary>
 /// ArchiveDetailPanel — Panel kiri buku yang menampilkan
@@ -34,9 +33,8 @@ public class ArchiveDetailPanel : MonoBehaviour
     [SerializeField] private string defaultWhereToFind = "[Where To Find]";
     [SerializeField] private string defaultDescription = "Pilih object dari daftar di sebelah kanan.";
 
-    [Header("Animasi")]
+    [Header("Visibility")]
     [SerializeField] private CanvasGroup canvasGroup;
-    [SerializeField] private float fadeDuration = 0.2f;
 
     // ──────────────────────────────────────────
     // Unity Lifecycle
@@ -59,7 +57,7 @@ public class ArchiveDetailPanel : MonoBehaviour
             return;
         }
 
-        StartCoroutine(FadeAndUpdate(data));
+        UpdateContent(data);
     }
 
     public void ShowDefault()
@@ -74,28 +72,25 @@ public class ArchiveDetailPanel : MonoBehaviour
                  defaultWhereToFind, defaultDescription);
     }
 
+    public void SetVisibleImmediate(bool visible)
+    {
+        if (canvasGroup == null)
+        {
+            gameObject.SetActive(visible);
+            return;
+        }
+
+        canvasGroup.alpha = visible ? 1f : 0f;
+        canvasGroup.interactable = visible;
+        canvasGroup.blocksRaycasts = visible;
+    }
+
     // ──────────────────────────────────────────
     // Internal
     // ──────────────────────────────────────────
 
-    private IEnumerator FadeAndUpdate(ArchiveEntryData data)
+    private void UpdateContent(ArchiveEntryData data)
     {
-        // Fade out
-        if (canvasGroup != null)
-        {
-            float elapsed = 0f;
-            float startAlpha = canvasGroup.alpha;
-            while (elapsed < fadeDuration)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                canvasGroup.alpha = Mathf.Lerp(startAlpha, 0f,
-                                    elapsed / fadeDuration);
-                yield return null;
-            }
-            canvasGroup.alpha = 0f;
-        }
-
-        // Update konten
         if (thumbnailImage != null)
         {
             thumbnailImage.sprite = data.thumbnail;
@@ -109,20 +104,6 @@ public class ArchiveDetailPanel : MonoBehaviour
             $"Lokasi: {data.whereToFind}",
             data.description
         );
-
-        // Fade in
-        if (canvasGroup != null)
-        {
-            float elapsed = 0f;
-            while (elapsed < fadeDuration)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                canvasGroup.alpha = Mathf.Lerp(0f, 1f,
-                                    elapsed / fadeDuration);
-                yield return null;
-            }
-            canvasGroup.alpha = 1f;
-        }
     }
 
     private void SetTexts(string name, string point,

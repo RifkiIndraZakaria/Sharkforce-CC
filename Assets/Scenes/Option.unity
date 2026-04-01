@@ -2728,7 +2728,7 @@ MonoBehaviour:
   - sceneName: MainMenu
     sceneType: 0
   - sceneName: Map
-    sceneType: 2
+    sceneType: 3
   - sceneName: Option
     sceneType: 9
   - sceneName: Upgrade

@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class GameManager : MonoBehaviour
+public partial class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
@@ -65,61 +65,12 @@ public class GameManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // Cari config yang sesuai dengan scene yang dimuat
-        foreach (var config in sceneConfigs)
+        if (TryGetSceneType(scene.name, out SceneType sceneType))
         {
-            if (config.sceneName != scene.name) continue;
-
-            switch (config.sceneType)
-            {
-                case SceneType.LevelTutorial:
-                    // Reset dan mulai tracking saat masuk scene game
-                    StartSession();
-                    break;
-
-                case SceneType.Level1:
-                    // Reset dan mulai tracking saat masuk scene game
-                    StartSession();
-                    break;
-
-                case SceneType.Level2:
-                    // Reset dan mulai tracking saat masuk scene game
-                    StartSession();
-                    break;
-
-                case SceneType.MainMenu:
-                    // Hentikan tracking saat di main menu
-                    isTracking = false;
-                    break;
-
-                case SceneType.Archive:
-                    // Tidak perlu tracking waktu di archive
-                    isTracking = false;
-                    break;
-
-                case SceneType.Map:
-                    // Hentikan tracking saat game over
-                    isTracking = false;
-                    break;
-
-                case SceneType.Upgrade:
-                    // Hentikan tracking saat game over
-                    isTracking = false;
-                    break;
-                case SceneType.StoryPrologue:
-                    // Hentikan tracking saat di main menu
-                    isTracking = false;
-                    break;
-                case SceneType.FirstEncounter:
-                    // Hentikan tracking saat di main menu
-                    isTracking = false;
-                    break;
-
-            }
+            ApplySceneTracking(sceneType);
             return;
         }
 
-        // Kalau scene tidak ada di daftar — log warning
         Debug.LogWarning($"Scene '{scene.name}' tidak ada di SceneConfig GameManager!");
     }
 
@@ -168,12 +119,10 @@ public class GameManager : MonoBehaviour
     public SceneType GetCurrentSceneType()
     {
         string currentScene = SceneManager.GetActiveScene().name;
-        foreach (var config in sceneConfigs)
-        {
-            if (config.sceneName == currentScene)
-                return config.sceneType;
-        }
-        return SceneType.MainMenu; // default
+
+        return TryGetSceneType(currentScene, out SceneType sceneType)
+            ? sceneType
+            : SceneType.MainMenu;
     }
 
     // Di GameManager.cs

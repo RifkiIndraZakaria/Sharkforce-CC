@@ -36,6 +36,7 @@ public class ResultUI : MonoBehaviour
     [SerializeField] private float slideStartOffsetY = -300f;
 
     private Vector2 cardOriginalPosition;
+    private bool isTransitioning;
 
     private void Awake()
     {
@@ -209,26 +210,48 @@ public class ResultUI : MonoBehaviour
 
     public void OnRetry()
     {
+        if (isTransitioning)
+            return;
+
+        isTransitioning = true;
         Time.timeScale = 1f;
-        GameManager.Instance?.LoadScene(
-            SceneManager.GetActiveScene().name
-        );
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
+
+        string activeSceneName = SceneManager.GetActiveScene().name;
+        if (Transition.Instance != null)
+            Transition.Instance.TransitionToScene(activeSceneName);
+        else
+            GameManager.Instance?.LoadScene(activeSceneName);
     }
 
     public void OnContinue()
     {
-        Time.timeScale = 1f;
+        if (isTransitioning)
+            return;
 
-        if (currentConfig == null) return;
+        isTransitioning = true;
+        Time.timeScale = 1f;
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
+
+        if (currentConfig == null)
+        {
+            isTransitioning = false;
+            return;
+        }
 
         // CompleteCurrentLevel() TIDAK dipanggil di sini karena sudah
         // dipanggil sebelum Show() (dari TutorialManager/BossCinematic).
         // Memanggil dua kali menyebabkan skor & trash terakumulasi ganda.
 
         if (!string.IsNullOrEmpty(currentConfig.nextSceneName))
-            Transition.Instance?.TransitionToScene(
-                currentConfig.nextSceneName
-            );
+        {
+            if (Transition.Instance != null)
+                Transition.Instance.TransitionToScene(currentConfig.nextSceneName);
+            else
+                GameManager.Instance?.LoadScene(currentConfig.nextSceneName);
+        }
     }
 
     private ResultConfig currentConfig;

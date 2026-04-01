@@ -43,9 +43,9 @@ public class ArchiveUI : MonoBehaviour
     [SerializeField] private Button tabTrashButton;
     [SerializeField] private Button tabEnemyButton;
 
-    [Header("Tab Visual — warna aktif/nonaktif")]
-    [SerializeField] private Image tabTrashImage;
-    [SerializeField] private Image tabEnemyImage;
+    [Header("Tab Visual - warna aktif/nonaktif")]
+    [SerializeField] private TMP_Text tabTrashText;
+    [SerializeField] private TMP_Text tabEnemyText;
     [SerializeField] private Color tabActiveColor = new Color(1f, 0.95f, 0.5f);
     [SerializeField] private Color tabInactiveColor = new Color(0.7f, 0.7f, 0.7f);
 
@@ -61,6 +61,10 @@ public class ArchiveUI : MonoBehaviour
 
     [Header("Detail Panel")]
     [SerializeField] private ArchiveDetailPanel detailPanel;
+
+    [Header("Content Visibility")]
+    [Tooltip("Assign BookPanel agar panel buku bisa di-hide saat page turn berjalan.")]
+    [SerializeField] private CanvasGroup bookPanelCanvasGroup;
 
     [Header("Animasi")]
     [SerializeField] private ArchivePageTurnEffect pageTurnEffect;
@@ -126,19 +130,19 @@ public class ArchiveUI : MonoBehaviour
 
         if (animated && pageTurnEffect != null)
             StartCoroutine(SwitchWithAnimation(
-                fromLeft: tab == ArchiveTab.Enemy));
+                isTurnRight: tab == ArchiveTab.Enemy));
         else
             BuildGrid();
     }
 
     private void UpdateTabVisual()
     {
-        if (tabTrashImage != null)
-            tabTrashImage.color = currentTab == ArchiveTab.Trash
+        if (tabTrashText != null)
+            tabTrashText.color = currentTab == ArchiveTab.Trash
                 ? tabActiveColor : tabInactiveColor;
 
-        if (tabEnemyImage != null)
-            tabEnemyImage.color = currentTab == ArchiveTab.Enemy
+        if (tabEnemyText != null)
+            tabEnemyText.color = currentTab == ArchiveTab.Enemy
                 ? tabActiveColor : tabInactiveColor;
     }
 
@@ -164,31 +168,33 @@ public class ArchiveUI : MonoBehaviour
     {
         // Matikan tombol selama animasi
         SetNavButtonsInteractable(false);
+        SetContentVisible(false);
 
-        // Animasi kertas
         if (pageTurnEffect != null)
             yield return StartCoroutine(
-                pageTurnEffect.PlayPageTurn(flipFromLeft: goNext));
+                pageTurnEffect.PlayPageTurn(isTurnRight: goNext));
 
-        // Ganti halaman
         currentPage += goNext ? 1 : -1;
         selectedEntry = null;
         selectedGridItem = null;
         detailPanel?.ShowDefault();
         BuildGrid();
 
+        SetContentVisible(true);
         SetNavButtonsInteractable(true);
     }
 
-    private IEnumerator SwitchWithAnimation(bool fromLeft)
+    private IEnumerator SwitchWithAnimation(bool isTurnRight)
     {
         SetNavButtonsInteractable(false);
+        SetContentVisible(false);
 
         if (pageTurnEffect != null)
             yield return StartCoroutine(
-                pageTurnEffect.PlayPageTurn(flipFromLeft: fromLeft));
+                pageTurnEffect.PlayPageTurn(isTurnRight: isTurnRight));
 
         BuildGrid();
+        SetContentVisible(true);
         SetNavButtonsInteractable(true);
     }
 
@@ -198,6 +204,22 @@ public class ArchiveUI : MonoBehaviour
         if (btnNextPage != null) btnNextPage.interactable = value;
         if (tabTrashButton != null) tabTrashButton.interactable = value;
         if (tabEnemyButton != null) tabEnemyButton.interactable = value;
+    }
+
+    private void SetContentVisible(bool visible)
+    {
+        if (bookPanelCanvasGroup != null)
+        {
+            bookPanelCanvasGroup.alpha = visible ? 1f : 0f;
+            bookPanelCanvasGroup.interactable = visible;
+            bookPanelCanvasGroup.blocksRaycasts = visible;
+            return;
+        }
+
+        if (gridContainer != null)
+            gridContainer.gameObject.SetActive(visible);
+
+        detailPanel?.SetVisibleImmediate(visible);
     }
 
     // ──────────────────────────────────────────

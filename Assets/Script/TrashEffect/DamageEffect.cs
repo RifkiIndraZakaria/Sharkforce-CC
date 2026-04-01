@@ -13,11 +13,9 @@ public class DamageEffect : TrashEffect
 
     public override void ApplyEffect(GameObject targetObject, GameObject sourceObject, Vector3 hitPoint)
     {
-        var playerHealth = targetObject.GetComponent<PlayerHealth>();
-        if (playerHealth == null) return;
+        if (!TryGetLivePlayerHealth(targetObject, out var playerHealth)) return;
 
-        // Spawn VFX di hit point atau di player
-        SpawnVFX(hitPoint != Vector3.zero ? hitPoint : targetObject.transform.position, Quaternion.identity);
+        SpawnVFX(ResolveEffectPosition(targetObject, hitPoint), Quaternion.identity);
         PlaySFX();
         ShakeScreen();
 

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections;
 
 public class BossCinematic : MonoBehaviour
@@ -12,7 +12,7 @@ public class BossCinematic : MonoBehaviour
     [SerializeField] private Transform bossTransform;
     [SerializeField] private Transform playerTransform;
 
-    [Header("Dialog � gunakan DialogueScene")]
+    [Header("Dialog — gunakan DialogueScene")]
     [SerializeField] private DialogueScene introDialogue;
     [SerializeField] private DialogueScene phase2Dialogue;
     [SerializeField] private DialogueScene phase3Dialogue;
@@ -46,6 +46,8 @@ public class BossCinematic : MonoBehaviour
 
     private bool isPlayingCinematic = false;
     private Rigidbody2D playerRb;
+    private bool playerRbSimulatedBeforeFreeze = true;
+    private float playerGravityBeforeFreeze = 1f;
 
     private void Awake()
     {
@@ -301,8 +303,12 @@ public class BossCinematic : MonoBehaviour
         SetPlayerControl(false);
         if (playerRb != null)
         {
+            playerRbSimulatedBeforeFreeze = playerRb.simulated;
+            playerGravityBeforeFreeze = playerRb.gravityScale;
             playerRb.linearVelocity = Vector2.zero;
+            playerRb.angularVelocity = 0f;
             playerRb.gravityScale = 0f;
+            playerRb.simulated = false;
         }
 
         bossMovement?.PausePatrol();
@@ -314,8 +320,11 @@ public class BossCinematic : MonoBehaviour
         SetPlayerControl(true);
         if (playerRb != null)
         {
+            playerRb.simulated = playerRbSimulatedBeforeFreeze;
             PlayerWaterPhysics waterPhysics = playerTransform?.GetComponent<PlayerWaterPhysics>();
-            playerRb.gravityScale = waterPhysics != null ? (waterPhysics.IsInWater ? 0f : 1f) : 1f;
+            playerRb.gravityScale = waterPhysics != null ? (waterPhysics.IsInWater ? 0f : playerGravityBeforeFreeze) : playerGravityBeforeFreeze;
+            playerRb.linearVelocity = Vector2.zero;
+            playerRb.angularVelocity = 0f;
         }
 
         bossMovement?.ResumePatrol();

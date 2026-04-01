@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class TutorialUI : MonoBehaviour
+public partial class TutorialUI : MonoBehaviour
 {
     [Header("Panel Utama")]
     [SerializeField] private CanvasGroup mainCanvasGroup;
@@ -40,12 +40,8 @@ public class TutorialUI : MonoBehaviour
     {
         panelOriginalPos = mainPanel.anchoredPosition;
 
-        mainCanvasGroup.alpha = 0f;
-        mainCanvasGroup.interactable = false;
-        mainCanvasGroup.blocksRaycasts = false;
-
-        if (objectiveCanvasGroup != null)
-            objectiveCanvasGroup.alpha = 0f;
+        SetCanvasState(mainCanvasGroup, 0f, false);
+        SetCanvasState(objectiveCanvasGroup, 0f, false);
 
         objectivePanel.SetActive(false);
         objectiveCompleteEffect.SetActive(false);
@@ -87,21 +83,12 @@ public class TutorialUI : MonoBehaviour
 
     public void ShowObjectives(ObjectiveData[] objectives)
     {
-        if (objectiveContainer == null || objectiveEntryPrefab == null)
-        {
-            Debug.LogError("objectiveContainer atau objectiveEntryPrefab NULL!");
+        if (!HasObjectiveUiReferences())
             return;
-        }
 
         isShowingObjectiveOnly = false;
         objectivePanel.SetActive(true);
-
-        if (objectiveCanvasGroup != null)
-        {
-            objectiveCanvasGroup.alpha = 1f;
-            objectiveCanvasGroup.interactable = true;
-            objectiveCanvasGroup.blocksRaycasts = true;
-        }
+        SetCanvasState(objectiveCanvasGroup, 1f, true);
 
         SpawnObjectiveEntries(objectives);
 
@@ -111,25 +98,15 @@ public class TutorialUI : MonoBehaviour
 
     public void ShowObjectivesOnly(ObjectiveData[] objectives)
     {
-        if (objectiveContainer == null || objectiveEntryPrefab == null)
-        {
-            Debug.LogError("objectiveContainer atau objectiveEntryPrefab NULL!");
+        if (!HasObjectiveUiReferences())
             return;
-        }
 
         isShowingObjectiveOnly = true;
 
-        mainCanvasGroup.alpha = 0f;
-        mainCanvasGroup.interactable = false;
-        mainCanvasGroup.blocksRaycasts = false;
+        SetCanvasState(mainCanvasGroup, 0f, false);
 
         objectivePanel.SetActive(true);
-        if (objectiveCanvasGroup != null)
-        {
-            objectiveCanvasGroup.alpha = 1f;
-            objectiveCanvasGroup.interactable = true;
-            objectiveCanvasGroup.blocksRaycasts = true;
-        }
+        SetCanvasState(objectiveCanvasGroup, 1f, true);
 
         SpawnObjectiveEntries(objectives);
 
@@ -143,9 +120,7 @@ public class TutorialUI : MonoBehaviour
 
     private void SpawnObjectiveEntries(ObjectiveData[] objectives)
     {
-        foreach (Transform child in objectiveContainer)
-            Destroy(child.gameObject);
-        objectiveEntries.Clear();
+        ClearObjectiveEntries();
 
         foreach (var obj in objectives)
         {
@@ -314,9 +289,7 @@ public class TutorialUI : MonoBehaviour
     {
         if (objectiveCanvasGroup == null) yield break;
 
-        mainCanvasGroup.alpha = 0f;
-        mainCanvasGroup.interactable = false;
-        mainCanvasGroup.blocksRaycasts = false;
+        SetCanvasState(mainCanvasGroup, 0f, false);
 
         objectiveCanvasGroup.alpha = 0f;
         float elapsed = 0f;
@@ -330,8 +303,7 @@ public class TutorialUI : MonoBehaviour
         }
 
         objectiveCanvasGroup.alpha = 1f;
-        objectiveCanvasGroup.interactable = true;
-        objectiveCanvasGroup.blocksRaycasts = true;
+        SetCanvasState(objectiveCanvasGroup, 1f, true);
     }
 
     private IEnumerator AnimateHideObjectiveOnly()
