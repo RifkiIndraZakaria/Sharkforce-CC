@@ -42,4 +42,16 @@ public class DialogueUI : MonoBehaviour
             autoIndicator.SetActive(isAuto);
         }
     }
+
+    public void SetMaxVisibleCharacters(int count)
+    {
+        dialogueText.maxVisibleCharacters = count;
+    }
+
+    // Opsional: Pastikan saat set text penuh (tanpa ngetik), teksnya muncul semua
+    public void ShowFullText()
+    {
+        // Memaksa TextMeshPro untuk menampilkan seluruh karakter yang ada di dalam dialogueText.text
+        dialogueText.maxVisibleCharacters = dialogueText.text.Length;
+    }
 }

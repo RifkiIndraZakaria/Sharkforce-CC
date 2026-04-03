@@ -526,6 +526,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c522762fa365cd3449e898ef10a826df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerFollowMouse
+  debugMouseTracking: 0
+  debugSpeedChanges: 0
   maxSpeed: 6
   deadZoneRadius: 1
   acceleration: 0.08
@@ -556,6 +558,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1024
   dashHitRadius: 0.35
+  debugDashInput: 1
+  debugAttackChanges: 1
 --- !u!114 &7156397161035583641
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -661,6 +665,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHealth: 1000
   currentHealth: 0
+  spawnProtectionDuration: 0.5
+  debugDamageEvents: 0
   drainPerSecond: 1
   dashHealthCost: 2
   lowHealthPercent: 0.3

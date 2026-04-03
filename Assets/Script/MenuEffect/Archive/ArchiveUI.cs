@@ -79,11 +79,14 @@ public class ArchiveUI : MonoBehaviour
     private enum ArchiveTab { Trash, Enemy }
     private ArchiveTab currentTab = ArchiveTab.Trash;
 
-    private int currentPage = 0; // 0-based
+    private int currentPage = 0;
     private ArchiveEntryData selectedEntry = null;
     private ArchiveGridItem selectedGridItem = null;
 
-    // Cache slot yang sedang tampil
+    // ← TAMBAH INI
+    private Dictionary<ArchiveTab, ArchiveEntryData> tabSelectedEntry
+        = new Dictionary<ArchiveTab, ArchiveEntryData>();
+
     private List<ArchiveGridItem> activeGridItems = new List<ArchiveGridItem>();
 
     // ──────────────────────────────────────────
@@ -119,6 +122,8 @@ public class ArchiveUI : MonoBehaviour
     private void SwitchTab(ArchiveTab tab, bool animated = true)
     {
         if (tab == currentTab && animated) return;
+
+        tabSelectedEntry[currentTab] = selectedEntry;
 
         currentTab = tab;
         currentPage = 0;
@@ -228,7 +233,6 @@ public class ArchiveUI : MonoBehaviour
 
     private void BuildGrid()
     {
-        // Bersihkan grid lama
         foreach (var item in activeGridItems)
             if (item != null) Destroy(item.gameObject);
         activeGridItems.Clear();
@@ -237,22 +241,21 @@ public class ArchiveUI : MonoBehaviour
         int totalPages = Mathf.Max(1,
             Mathf.CeilToInt((float)entries.Length / itemsPerPage));
 
-        // Clamp halaman
         currentPage = Mathf.Clamp(currentPage, 0, totalPages - 1);
 
-        // Update teks halaman
         if (pageText != null)
             pageText.text = $"{currentPage + 1} / {totalPages}";
 
-        // Update tombol navigasi
         if (btnPrevPage != null)
             btnPrevPage.interactable = currentPage > 0;
         if (btnNextPage != null)
             btnNextPage.interactable = currentPage < totalPages - 1;
 
-        // Spawn item untuk halaman ini
         int startIndex = currentPage * itemsPerPage;
         int endIndex = Mathf.Min(startIndex + itemsPerPage, entries.Length);
+
+        // ← Ambil entry yang tersimpan untuk tab ini
+        tabSelectedEntry.TryGetValue(currentTab, out ArchiveEntryData restoredEntry);
 
         for (int i = startIndex; i < endIndex; i++)
         {
@@ -268,18 +271,29 @@ public class ArchiveUI : MonoBehaviour
                 continue;
             }
 
-            // Capture untuk lambda
             ArchiveGridItem capturedItem = gridItem;
             gridItem.Setup(data, unlocked, (entry) =>
                 OnGridItemClicked(entry, capturedItem));
 
-            // Tambahkan listener ke Button
             Button btn = go.GetComponent<Button>();
             if (btn != null)
                 btn.onClick.AddListener(() => capturedItem.OnClick());
 
+            // ← Restore visual selected jika entry cocok
+            if (restoredEntry != null && data == restoredEntry && unlocked)
+            {
+                selectedEntry = restoredEntry;
+                selectedGridItem = gridItem;
+                gridItem.SetSelected(true);
+                detailPanel?.ShowEntry(restoredEntry);
+            }
+
             activeGridItems.Add(gridItem);
         }
+
+        // ← Jika entry yang tersimpan tidak ada di halaman ini, tampilkan default
+        if (selectedEntry == null)
+            detailPanel?.ShowDefault();
     }
 
     private void OnGridItemClicked(ArchiveEntryData entry,

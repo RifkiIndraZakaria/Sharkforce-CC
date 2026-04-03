@@ -22,11 +22,15 @@ MonoBehaviour:
     isCompleted: 0
     bestScore: 0
   - level: {fileID: 11400000, guid: 561c1e37731187640b1229fb448356b5, type: 2}
-    isUnlocked: 1
+    isUnlocked: 0
     isCompleted: 0
     bestScore: 0
   - level: {fileID: 11400000, guid: 9cf84baddb420804b8f746a1e5de8d10, type: 2}
-    isUnlocked: 1
+    isUnlocked: 0
     isCompleted: 0
     bestScore: 0
   totalTrashCollected: 0
+  totalCoin: 0
+  attackUpgradeLevel: 0
+  speedUpgradeLevel: 0
+  durabilityUpgradeLevel: 0

@@ -34,6 +34,8 @@ MonoBehaviour:
     clueCaption: 
     waitForClose: 0
     clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
   - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
     text: "Kita belum tahu seberapa efektifnya\u2026 tapi ini langkah yang masuk
       akal untuk dicoba."
@@ -46,6 +48,8 @@ MonoBehaviour:
     clueCaption: 
     waitForClose: 0
     clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
   - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
     text: "Yah setidaknya\u2026 lebih baik daripada diam saja kan."
     expressionIndex: 0
@@ -57,8 +61,11 @@ MonoBehaviour:
     clueCaption: 
     waitForClose: 0
     clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
   outroCutscene: {fileID: 0}
   transitionText: Lab-Front
   subTransitionText: 7.00 AM
   nextSceneName: LevelTutorial
   nextDialogueScene: {fileID: 0}
+  nextLevel: {fileID: 11400000, guid: 7e6de005cba5d554dbcf7e1fcb7a8308, type: 2}

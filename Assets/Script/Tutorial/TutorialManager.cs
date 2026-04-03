@@ -47,6 +47,16 @@ public partial class TutorialManager : MonoBehaviour
         if (tutorialData == null ||
             tutorialData.steps.Length == 0) return;
 
+        if (tutorialData.isOneTimeOnly && !string.IsNullOrEmpty(tutorialData.tutorialId))
+        {
+            string flagKey = "TUT_DONE_" + tutorialData.tutorialId;
+            if (SaveSystem.GetBoolFlag(flagKey))
+            {
+                Debug.Log($"[Tutorial] {tutorialData.tutorialId} sudah pernah diselesaikan. Skip.");
+                return; // Batalkan proses mulai tutorial
+            }
+        }
+
         isTutorialActive = true;
         currentStepIndex = 0;
         ShowStep(currentStepIndex);
@@ -73,7 +83,15 @@ public partial class TutorialManager : MonoBehaviour
             return;
         }
 
-        Time.timeScale = 0f;
+        // --- UBAH BAGIAN INI ---
+        if (step.pauseGame)
+            Time.timeScale = 0f;
+        else
+            Time.timeScale = 1f;
+        // -----------------------
+
+        ApplyStepFocus(step);
+
         tutorialUI.ShowStep(step);
     }
 
@@ -402,6 +420,7 @@ public partial class TutorialManager : MonoBehaviour
                              "CutscenePlayer tidak ada di scene!");
             yield break;
         }
+        tutorialUI?.ClearSpotlight();
         tutorialUI.HidePanel();
         yield return StartCoroutine(
             CutscenePlayer.Instance.PlayCutscene(step.cutsceneClip));
@@ -416,6 +435,7 @@ public partial class TutorialManager : MonoBehaviour
                              "DialogueManager tidak ada di scene!");
             yield break;
         }
+        tutorialUI?.ClearSpotlight();
         Time.timeScale = 1f;
         DialogueManager.Instance.StartDialogue(step.completionDialogue);
         yield return new WaitUntil(() =>
@@ -442,7 +462,14 @@ public partial class TutorialManager : MonoBehaviour
         isTutorialActive = false;
         Time.timeScale = 1f;
         playerHealth?.SetInvincible(false);
+        tutorialUI?.ClearSpotlight();
         tutorialUI.HidePanel();
+
+        if (tutorialData != null && tutorialData.isOneTimeOnly && !string.IsNullOrEmpty(tutorialData.tutorialId))
+        {
+            string flagKey = "TUT_DONE_" + tutorialData.tutorialId;
+            SaveSystem.SetBoolFlag(flagKey, true);
+        }
 
         if (showResultOnComplete)
             StartCoroutine(ShowResultSequence());
@@ -453,17 +480,32 @@ public partial class TutorialManager : MonoBehaviour
     private IEnumerator ShowResultSequence()
     {
         yield return new WaitForSecondsRealtime(1f);
+
         GameManager.Instance?.CompleteCurrentLevel();
         GameManager.Instance?.EndSession("Tutorial Selesai");
 
-        ResultUI.Instance?.Show(new ResultConfig
+        // --- PERBAIKAN DI SINI ---
+        // Gunakan pengecekan != null standar Unity, BUKAN operator ?.
+        if (ResultUI.Instance != null)
         {
-            title = "Tutorial Selesai!",
-            continueButtonText = "Mulai Game",
-            nextSceneName = tutorialData.nextSceneName,
-            showRetry = true,
-            showContinue = true
-        });
+            ResultUI.Instance.Show(new ResultConfig
+            {
+                title = "Tutorial Selesai!",
+                continueButtonText = "Mulai Game",
+                nextSceneName = tutorialData.nextSceneName,
+                showRetry = true,
+                showContinue = true
+            });
+        }
+        else
+        {
+            Debug.Log("[TutorialManager] ResultUI tidak ada di scene ini. Mengabaikan panel Result.");
+
+            // Opsional: Jika Anda ingin tutorial tetap otomatis pindah scene 
+            // walau tanpa panel Result, uncomment 2 baris di bawah ini:
+            // if (tutorialData != null && !string.IsNullOrEmpty(tutorialData.nextSceneName))
+            //     GameManager.Instance?.LoadScene(tutorialData.nextSceneName);
+        }
     }
 
     // ==============================

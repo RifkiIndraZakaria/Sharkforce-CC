@@ -170,24 +170,28 @@ public partial class DialogueManager : MonoBehaviour
     {
         isTyping = true;
 
-        string charName = line.character != null
-                          ? line.character.characterName : "";
-        Color nameCol = line.character != null
-                          ? line.character.nameColor : Color.white;
+        string charName = line.character != null ? line.character.characterName : "";
+        Color nameCol = line.character != null ? line.character.nameColor : Color.white;
 
         dialogueUI.SetSpeaker(charName, nameCol);
-        dialogueUI.SetText("");
+
+        // Setel seluruh teks sekaligus, tapi sembunyikan
+        dialogueUI.SetText(line.text);
+        dialogueUI.SetMaxVisibleCharacters(0);
 
         AudioClip typeSound = line.character?.voiceSound;
 
-        for (int i = 0; i < line.text.Length; i++)
+        // Hitung berdasarkan panjang teks murni (tanpa tag HTML/Rich Text)
+        int totalVisibleCharacters = line.text.Length;
+
+        for (int i = 0; i <= totalVisibleCharacters; i++)
         {
-            dialogueUI.SetText(line.text.Substring(0, i + 1));
+            dialogueUI.SetMaxVisibleCharacters(i);
 
             if (typeSound != null && i % 2 == 0)
                 SoundManager.Instance?.PlaySFX(typeSound);
 
-            yield return new WaitForSeconds(0.03f);
+            yield return new WaitForSeconds(0.03f); // Bisa diekspos sebagai public variable untuk atur kecepatan
         }
 
         isTyping = false;
@@ -196,9 +200,7 @@ public partial class DialogueManager : MonoBehaviour
             dialogueUI.ShowNextIndicator(true);
 
         if (isAuto)
-        {
             autoCoroutine = StartCoroutine(AutoAdvance(GetAutoDelay(line)));
-        }
     }
 
     private IEnumerator AutoAdvance(float delay)
@@ -219,15 +221,27 @@ public partial class DialogueManager : MonoBehaviour
 
         if (isTyping)
         {
+            // 1. Hentikan efek ngetik yang sedang berjalan
             StopCoroutine(typeCoroutine);
+
+            // 2. Ambil baris dialog saat ini
             DialogueLine line = currentScene.lines[currentLineIndex];
+
+            // 3. Setel teks utuh ke UI
             dialogueUI.SetText(line.text);
+
+            // 4. MUNCULKAN SEMUA KARAKTERNYA INSTAN (Ini perbaikannya!)
+            dialogueUI.ShowFullText();
+
+            // 5. Kembalikan status typing dan munculkan indikator panah
             isTyping = false;
             dialogueUI.ShowNextIndicator(true);
 
+            // Jika mode auto aktif, mulai timer untuk lanjut otomatis
             if (isAuto)
                 autoCoroutine = StartCoroutine(AutoAdvance(GetAutoDelay(line)));
-            return;
+
+            return; // Keluar dari fungsi agar tidak langsung lompat ke baris berikutnya
         }
 
         StopAutoCoroutine();
@@ -324,6 +338,12 @@ public partial class DialogueManager : MonoBehaviour
         // ── 3. Lanjut ke scene Unity berikutnya ───────────────────
         if (!string.IsNullOrEmpty(currentScene.nextSceneName))
         {
+
+            if (currentScene.nextLevel != null && GameManager.Instance != null)
+            {
+                GameManager.Instance.SetCurrentLevel(currentScene.nextLevel);
+            }
+
             Transition.Instance?.TransitionToScene(
                 currentScene.nextSceneName,
                 currentScene.transitionText,

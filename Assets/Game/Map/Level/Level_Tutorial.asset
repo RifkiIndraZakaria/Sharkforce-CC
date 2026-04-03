@@ -17,9 +17,11 @@ MonoBehaviour:
   levelPreview: {fileID: -2530371845381586656, guid: 77700e1b0c0ed9f448fd3cf3c9c5fd47, type: 3}
   levelType: 0
   description: Tempat dimana seluruh petualangan dimulai
-  mapPosition: {x: 0, y: 0}
-  controlPoint1: {x: -1180, y: -574}
-  controlPoint2: {x: -768, y: -55}
+  mapPosition: {x: -1180, y: -574}
+  pathMode: 0
+  controlPoint1: {x: 0, y: 0}
+  controlPoint2: {x: 0, y: 0}
+  pathWaypoints: []
   requiredLevel: {fileID: 0}
   hasFogCover: 0
   bronzeScore: 100

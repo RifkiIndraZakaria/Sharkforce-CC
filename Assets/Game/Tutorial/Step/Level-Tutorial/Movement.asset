@@ -28,7 +28,7 @@ MonoBehaviour:
     targetPosition: {fileID: 0}
     reachRadius: 1.5
     surviveSeconds: 10
-    currentCount: 0
+    currentCount: 1
     surviveTimer: 0
   - objectiveDescription: Bergerak ke kiri
     objectiveType: 1
@@ -40,7 +40,7 @@ MonoBehaviour:
     targetPosition: {fileID: 0}
     reachRadius: 1.5
     surviveSeconds: 10
-    currentCount: 0
+    currentCount: 1
     surviveTimer: 0
   requireAllObjectives: 1
   triggerBossOnComplete: 0

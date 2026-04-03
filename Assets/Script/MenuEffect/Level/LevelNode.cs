@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections;
@@ -11,7 +11,7 @@ public class LevelNode : MonoBehaviour
     [SerializeField] private Image lockIcon;
     [SerializeField] private TMP_Text levelNameText;
     [SerializeField] private TMP_Text bestScoreText;
-    [SerializeField] private GameObject pulseEffect;  // animasi berkedip
+    [SerializeField] private GameObject pulseEffect;
     [SerializeField] private LevelData levelDataAsset;
 
     [Header("Sprites")]
@@ -25,33 +25,45 @@ public class LevelNode : MonoBehaviour
     [SerializeField] private Color completedColor = new Color(1f, 0.85f, 0.2f);
 
     [Header("Boss")]
-    [SerializeField] private GameObject bossIndicator;      // diamond kuning
-    [SerializeField] private Sprite bossNodeSprite;     // sprite node boss
-    [SerializeField] private Sprite finalBossSprite;    // sprite node final boss
+    [SerializeField] private GameObject bossIndicator;
+    [SerializeField] private Sprite bossNodeSprite;
+    [SerializeField] private Sprite finalBossSprite;
     [SerializeField] private Color bossColor = new Color(1f, 0.85f, 0.2f);
 
     private LevelData levelData;
     private Coroutine pulseCoroutine;
+    private Coroutine revealCoroutine;
+    private CanvasGroup canvasGroup;
+    private RectTransform rectTransform;
+    private Vector3 nodeBaseScale;
+
+    public LevelData Data => levelDataAsset != null ? levelDataAsset : levelData;
+    public RectTransform RectTransform => GetOrCacheRectTransform();
+
+    private void Awake()
+    {
+        canvasGroup = GetComponent<CanvasGroup>();
+        rectTransform = GetComponent<RectTransform>();
+        nodeBaseScale = rectTransform != null
+            ? rectTransform.localScale
+            : transform.localScale;
+        EnsureLevelData();
+    }
 
     private void Start()
     {
-        // Setup diri sendiri saat scene dimuat
-        if (levelDataAsset != null && MapManager.Instance != null)
+        if (Data != null && MapManager.Instance != null)
         {
-            Setup(levelDataAsset, MapManager.Instance.Progress);
-            //Debug.Log("Setup selesai: " + levelDataAsset.levelName);
+            Setup(Data, MapManager.Instance.Progress);
         }
         else
         {
-            Debug.LogWarning("LevelData atau MapManager null di: "
-                             + gameObject.name);
+            Debug.LogWarning("LevelData atau MapManager null di: " + gameObject.name);
         }
     }
 
     public void Setup(LevelData data, MapProgressData progress)
     {
-        //Debug.Log("LevelNode Start: " + gameObject.name);
-
         levelData = data;
         levelNameText.text = data.levelName;
 
@@ -59,32 +71,42 @@ public class LevelNode : MonoBehaviour
         bool completed = progress.IsCompleted(data);
         int score = progress.GetBestScore(data);
 
-        UpdateVisual(unlocked, completed, score);
+        UpdateVisual(unlocked, completed, score, false);
 
         button.interactable = unlocked;
         button.onClick.RemoveAllListeners();
-        // Di LevelNode.Setup()
         button.onClick.AddListener(() =>
         {
-            //Debug.Log("BUTTON CLICKED: " + levelDataAsset.levelName);
-            LevelInfoPanel.Instance?.Show(levelData,
-                MapManager.Instance.Progress);
+            LevelInfoPanel.Instance?.Show(levelData, MapManager.Instance.Progress);
         });
     }
 
-    private void UpdateVisual(bool unlocked, bool completed, int score)
+    private void UpdateVisual(bool unlocked, bool completed, int score, bool forceHidden)
     {
-        // Sembunyikan boss indicator dulu
+        if (!EnsureLevelData())
+            return;
+
+        bool shouldHide = forceHidden ||
+                          (!unlocked && !completed && levelData.requiredLevel != null);
+
+        if (shouldHide)
+        {
+            StopPulse();
+            ApplyVisibility(false, false);
+            return;
+        }
+
+        ApplyVisibility(true, unlocked);
+
         if (bossIndicator != null)
             bossIndicator.SetActive(false);
 
-        // Set sprite berdasarkan tipe level DULU
         switch (levelData.levelType)
         {
             case LevelType.Boss:
                 nodeImage.sprite = bossNodeSprite;
                 if (bossIndicator != null)
-                    bossIndicator.SetActive(unlocked); // hanya tampil saat unlocked
+                    bossIndicator.SetActive(unlocked);
                 break;
             case LevelType.FinalBoss:
                 nodeImage.sprite = finalBossSprite;
@@ -92,7 +114,6 @@ public class LevelNode : MonoBehaviour
                     bossIndicator.SetActive(unlocked);
                 break;
             default:
-                // Normal level — sprite berdasarkan status
                 if (completed)
                     nodeImage.sprite = completedSprite;
                 else if (unlocked)
@@ -102,7 +123,6 @@ public class LevelNode : MonoBehaviour
                 break;
         }
 
-        // Warna dan status tetap sama untuk semua tipe
         if (completed)
         {
             nodeImage.color = completedColor;
@@ -145,7 +165,6 @@ public class LevelNode : MonoBehaviour
 
         while (true)
         {
-            // Scale naik
             float elapsed = 0f;
             while (elapsed < 0.8f)
             {
@@ -156,7 +175,6 @@ public class LevelNode : MonoBehaviour
                 yield return null;
             }
 
-            // Scale turun
             elapsed = 0f;
             while (elapsed < 0.8f)
             {
@@ -169,34 +187,114 @@ public class LevelNode : MonoBehaviour
         }
     }
 
-    // Dipanggil saat level baru di-unlock — animasi garis
-    public void PlayUnlockAnimation()
+    public void PrepareForUnlockReveal()
     {
-        StartCoroutine(UnlockEffect());
+        StopPulse();
+        ApplyVisibility(false, false);
+    }
+
+    public void PlayUnlockAnimation(MapProgressData progress)
+    {
+        if (revealCoroutine != null)
+            StopCoroutine(revealCoroutine);
+
+        RefreshVisual(progress, false);
+        revealCoroutine = StartCoroutine(UnlockEffect());
     }
 
     private IEnumerator UnlockEffect()
     {
-        // Flash putih
+        ApplyVisibility(true, true);
+
+        RectTransform currentRect = GetOrCacheRectTransform();
+        if (currentRect != null)
+            currentRect.localScale = nodeBaseScale * 0.7f;
+        else
+            transform.localScale = nodeBaseScale * 0.7f;
+
+        float fadeDuration = 0.3f;
+        float elapsed = 0f;
         Color original = nodeImage.color;
-        for (int i = 0; i < 3; i++)
+
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / fadeDuration);
+            float eased = 1f - Mathf.Pow(1f - t, 3f);
+
+            if (canvasGroup != null)
+                canvasGroup.alpha = eased;
+
+            Vector3 scale = Vector3.Lerp(nodeBaseScale * 0.7f, nodeBaseScale, eased);
+            if (currentRect != null)
+                currentRect.localScale = scale;
+            else
+                transform.localScale = scale;
+
+            yield return null;
+        }
+
+        if (canvasGroup != null)
+            canvasGroup.alpha = 1f;
+
+        if (currentRect != null)
+            currentRect.localScale = nodeBaseScale;
+        else
+            transform.localScale = nodeBaseScale;
+
+        for (int i = 0; i < 2; i++)
         {
             nodeImage.color = Color.white;
-            yield return new WaitForSeconds(0.1f);
+            yield return new WaitForSeconds(0.08f);
             nodeImage.color = original;
-            yield return new WaitForSeconds(0.1f);
+            yield return new WaitForSeconds(0.08f);
         }
+
+        revealCoroutine = null;
     }
 
-    public void RefreshVisual(MapProgressData progress)
+    public void RefreshVisual(MapProgressData progress, bool forceHidden = false)
     {
-        if (levelData == null) return;
+        if (!EnsureLevelData())
+            return;
 
         bool unlocked = progress.IsUnlocked(levelData);
         bool completed = progress.IsCompleted(levelData);
         int score = progress.GetBestScore(levelData);
 
-        UpdateVisual(unlocked, completed, score);
-        button.interactable = unlocked;
+        UpdateVisual(unlocked, completed, score, forceHidden);
+        button.interactable = unlocked && !forceHidden;
+    }
+
+    private void ApplyVisibility(bool visible, bool interactable)
+    {
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = visible ? 1f : 0f;
+            canvasGroup.interactable = visible && interactable;
+            canvasGroup.blocksRaycasts = visible && interactable;
+        }
+
+        if (button != null)
+            button.interactable = visible && interactable;
+    }
+
+    private bool EnsureLevelData()
+    {
+        if (levelData == null)
+            levelData = levelDataAsset;
+
+        return levelData != null;
+    }
+
+    private RectTransform GetOrCacheRectTransform()
+    {
+        if (rectTransform == null)
+            rectTransform = GetComponent<RectTransform>();
+
+        if (nodeBaseScale == Vector3.zero)
+            nodeBaseScale = rectTransform != null ? rectTransform.localScale : transform.localScale;
+
+        return rectTransform;
     }
 }

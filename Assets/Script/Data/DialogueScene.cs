@@ -43,4 +43,7 @@ public class DialogueScene : ScriptableObject
     [Header("Setelah selesai")]
     public string nextSceneName;
     public DialogueScene nextDialogueScene;
+
+    [Tooltip("Isi dengan LevelData jika setelah dialog ini langsung masuk ke gameplay level tertentu.")]
+    public LevelData nextLevel;
 }

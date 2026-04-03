@@ -4,6 +4,8 @@ using UnityEngine;
 
 public partial class TutorialManager
 {
+    private TutorialFocusOverride focusOverride;
+
     private bool HasObjectives(TutorialStep step)
     {
         return step?.objectives != null && step.objectives.Length > 0;
@@ -25,10 +27,17 @@ public partial class TutorialManager
                 obj.Reset();
         }
 
-        playerHealth?.SetInvincible(step.playerInvincible);
-        ResumePauseMenuIfNeeded();
-        CachePlayerStartPosition();
+        // --- UBAH BAGIAN INI ---
+        if (!step.isMenuTutorial)
+        {
+            playerHealth?.SetInvincible(step.playerInvincible);
+            ResumePauseMenuIfNeeded();
+            CachePlayerStartPosition();
+        }
+        // -----------------------
+
         stepOverride?.ApplyOverride(step);
+        ApplyStepFocus(step);
     }
 
     private void StartObjectivePhase(TutorialStep step, bool objectiveOnlyMode)
@@ -92,5 +101,24 @@ public partial class TutorialManager
             yield return StartCoroutine(BossCinematic.Instance.PlayIntro());
         else
             BossManager.Instance?.StartBattle();
+    }
+
+    private void ApplyStepFocus(TutorialStep step)
+    {
+        if (tutorialUI == null) return;
+
+        if (focusOverride == null)
+            focusOverride = FindAnyObjectByType<TutorialFocusOverride>();
+
+        if (focusOverride != null &&
+            focusOverride.TryGetFocus(step, out RectTransform focusTarget, out Vector2 padding))
+        {
+            // Panggil Spotlight SETELAH atau BERSAMAAN dengan panel muncul
+            tutorialUI.SetSpotlight(focusTarget, padding);
+        }
+        else
+        {
+            tutorialUI.ClearSpotlight();
+        }
     }
 }

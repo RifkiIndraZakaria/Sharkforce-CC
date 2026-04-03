@@ -15,6 +15,14 @@ public class TutorialStep : ScriptableObject
     public string tutorialText;
     public bool waitForInput = true;
 
+    // --- TAMBAHAN BARU ---
+    [Header("Menu / UI Setting")]
+    [Tooltip("Centang jika tutorial ini terjadi di Main Menu atau UI (tanpa player/boss)")]
+    public bool isMenuTutorial = false;
+    [Tooltip("Apakah game perlu di-pause (Time.timeScale = 0)? Hilangkan centang untuk animasi menu yang butuh timeScale 1")]
+    public bool pauseGame = true;
+    // ---------------------
+
     [Header("Objectives")]
     public ObjectiveData[] objectives;
 

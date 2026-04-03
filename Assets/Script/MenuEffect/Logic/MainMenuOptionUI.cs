@@ -4,6 +4,12 @@ using TMPro;
 
 public class MainMenuOptionUI : MonoBehaviour
 {
+    // --- TAMBAHAN: Referensi ke Scriptable Object ---
+    [Header("Game Data References")]
+    [Tooltip("Masukkan file MapProgressData dari folder Project ke sini")]
+    [SerializeField] private MapProgressData mapProgressData;
+    // ------------------------------------------------
+
     [Header("Music")]
     [SerializeField] private Slider musicSlider;
     [SerializeField] private TMP_Text musicValueText;
@@ -111,7 +117,17 @@ public class MainMenuOptionUI : MonoBehaviour
             SaveSystem.DeleteArchiveSave();
             SaveSystem.DeleteAllRegisteredFlags();
             GameManager.Instance?.Data.ResetArchiveProgress(saveAfterReset: false);
-            Debug.Log("Save data direset dari MainMenuOptionUI tanpa MapManager.");
+
+            // --- PERBAIKAN PENTING DI SINI ---
+            // Bersihkan data yang masih menempel di Memory RAM
+            if (mapProgressData != null)
+            {
+                mapProgressData.ResetProgress();
+                mapProgressData.Initialize();
+            }
+            // ---------------------------------
+
+            Debug.Log("Save data dan Memory direset dari MainMenuOptionUI tanpa MapManager.");
         }
 
         CloseResetConfirmation();

@@ -18,9 +18,11 @@ MonoBehaviour:
   levelType: 1
   description: Manusia serakah yang berambisi untuk keuntungan tanpa menyeimbangi
     keberlangsungan
-  mapPosition: {x: 200, y: 50}
-  controlPoint1: {x: 0, y: 0}
-  controlPoint2: {x: 0, y: 0}
+  mapPosition: {x: -768, y: -55}
+  pathMode: 1
+  controlPoint1: {x: -1453, y: -22.3}
+  controlPoint2: {x: -1071, y: 19.8}
+  pathWaypoints: []
   requiredLevel: {fileID: 11400000, guid: 7e6de005cba5d554dbcf7e1fcb7a8308, type: 2}
   hasFogCover: 0
   bronzeScore: 100

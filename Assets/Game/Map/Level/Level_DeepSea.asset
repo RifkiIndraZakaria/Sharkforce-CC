@@ -12,16 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 244731539a8cc11408c9e38a322d1d59, type: 3}
   m_Name: Level_DeepSea
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  levelName: 4
+  levelName: LastDance
   sceneName: 
   levelPreview: {fileID: 0}
-  levelType: 0
+  levelType: 2
   description: 
-  mapPosition: {x: 0, y: 0}
-  controlPoint1: {x: 0, y: 0}
-  controlPoint2: {x: 0, y: 0}
-  requiredLevel: {fileID: 0}
-  hasFogCover: 0
+  mapPosition: {x: 773, y: -117}
+  pathMode: 1
+  controlPoint1: {x: 303.8, y: -368.7}
+  controlPoint2: {x: 575.2, y: -238.32}
+  pathWaypoints: []
+  requiredLevel: {fileID: 11400000, guid: 561c1e37731187640b1229fb448356b5, type: 2}
+  hasFogCover: 1
   bronzeScore: 100
   silverScore: 300
   goldScore: 600

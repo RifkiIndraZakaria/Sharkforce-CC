@@ -12,14 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 244731539a8cc11408c9e38a322d1d59, type: 3}
   m_Name: Level_Ocean
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  levelName: 2
+  levelName: Who Remains
   sceneName: Level2
-  levelPreview: {fileID: -2530371845381586656, guid: 3b7ca29f3ce4bc44296856c6391db006, type: 3}
+  levelPreview: {fileID: 21300000, guid: e7be0758f19f70e4d96a124428237ff5, type: 3}
   levelType: 1
-  description: 
-  mapPosition: {x: 0, y: 0}
-  controlPoint1: {x: 0, y: 0}
-  controlPoint2: {x: 0, y: 0}
+  description: Obsesinya terhadap evolusi menciptakan kenyerian yang tersembunyi
+    yang merugikan banyak orang
+  mapPosition: {x: -128, y: -314}
+  pathMode: 1
+  controlPoint1: {x: -730.6, y: -501.1}
+  controlPoint2: {x: -259.1, y: -316.3}
+  pathWaypoints: []
   requiredLevel: {fileID: 11400000, guid: 1522a04f4416ce445a43b547e098df9b, type: 2}
   hasFogCover: 0
   bronzeScore: 100

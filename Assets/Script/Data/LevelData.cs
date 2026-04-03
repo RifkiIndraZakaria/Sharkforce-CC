@@ -1,10 +1,17 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public enum LevelType
 {
     Normal,
     Boss,
     FinalBoss
+}
+
+public enum LevelPathMode
+{
+    AutoBezier,
+    ManualBezier,
+    Waypoint
 }
 
 [CreateAssetMenu(fileName = "LevelData",
@@ -22,15 +29,21 @@ public class LevelData : ScriptableObject
     [Header("Posisi di Peta")]
     public Vector2 mapPosition;
 
-    [Header("Kurva Bezier — titik kontrol")]
-    public Vector2 controlPoint1; // kontrol kurva dari level sebelumnya
-    public Vector2 controlPoint2; // kontrol kurva menuju level ini
+    [Header("Path Antar Level")]
+    public LevelPathMode pathMode = LevelPathMode.AutoBezier;
+
+    [Header("Manual Bezier")]
+    public Vector2 controlPoint1;
+    public Vector2 controlPoint2;
+
+    [Header("Waypoint")]
+    public Vector2[] pathWaypoints;
 
     [Header("Unlock")]
     public LevelData requiredLevel;
 
     [Header("Kabut")]
-    public bool hasFogCover;   // apakah level ini punya kabut di depannya
+    public bool hasFogCover;
 
     [Header("Score")]
     public int bronzeScore = 100;

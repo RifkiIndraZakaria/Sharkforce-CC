@@ -1,19 +1,10 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections;
 
 /// <summary>
-/// ArchiveDetailPanel — Panel kiri buku yang menampilkan
-/// detail entry yang sedang dipilih dari grid.
-///
-/// SETUP HIERARCHY:
-///   DetailPanel
-///   ├─ ThumbnailImage   (Image — gambar besar object)
-///   ├─ NameText         (TMP_Text)
-///   ├─ PointText        (TMP_Text)
-///   ├─ VariantText      (TMP_Text)
-///   ├─ WhereToFindText  (TMP_Text)
-///   └─ DescriptionText  (TMP_Text)
+/// ArchiveDetailPanel — Menampilkan detail dengan efek Typewriter & Fade
 /// </summary>
 public class ArchiveDetailPanel : MonoBehaviour
 {
@@ -27,14 +18,23 @@ public class ArchiveDetailPanel : MonoBehaviour
 
     [Header("Default (saat belum ada yang dipilih)")]
     [SerializeField] private Sprite defaultThumbnail;
-    [SerializeField] private string defaultName = "[Trash Name]";
-    [SerializeField] private string defaultPoint = "[Point]";
-    [SerializeField] private string defaultVariant = "[Variant]";
-    [SerializeField] private string defaultWhereToFind = "[Where To Find]";
-    [SerializeField] private string defaultDescription = "Pilih object dari daftar di sebelah kanan.";
+    [SerializeField] private string defaultName = "[Pilih Data]";
+    [SerializeField] private string defaultPoint = "-";
+    [SerializeField] private string defaultVariant = "-";
+    [SerializeField] private string defaultWhereToFind = "-";
+    [SerializeField] private string defaultDescription = "Silakan pilih entri dari daftar di sebelah kanan untuk melihat detailnya.";
 
-    [Header("Visibility")]
+    [Header("Visibility & Animation")]
     [SerializeField] private CanvasGroup canvasGroup;
+    [SerializeField] private float fadeDuration = 0.3f;
+    [SerializeField] private float typingSpeed = 0.02f; // Kecepatan ngetik per huruf
+
+    [Header("Audio (Opsional)")]
+    [SerializeField] private AudioClip onShowDetailSound;
+
+    // Untuk melacak coroutine yang sedang berjalan agar tidak tumpang tindih
+    private Coroutine typingCoroutine;
+    private Coroutine fadeCoroutine;
 
     // ──────────────────────────────────────────
     // Unity Lifecycle
@@ -57,19 +57,33 @@ public class ArchiveDetailPanel : MonoBehaviour
             return;
         }
 
+        // Mainkan SFX jika ada
+        if (onShowDetailSound != null && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySFX(onShowDetailSound);
+        }
+
         UpdateContent(data);
     }
 
     public void ShowDefault()
     {
+        // Hentikan animasi sebelumnya jika ada
+        StopCurrentAnimations();
+
         if (thumbnailImage != null)
         {
             thumbnailImage.sprite = defaultThumbnail;
             thumbnailImage.enabled = defaultThumbnail != null;
+            thumbnailImage.color = Color.white; // Reset warna
         }
 
-        SetTexts(defaultName, defaultPoint, defaultVariant,
-                 defaultWhereToFind, defaultDescription);
+        SetTexts(defaultName, defaultPoint, defaultVariant, defaultWhereToFind);
+
+        if (descriptionText != null)
+        {
+            descriptionText.text = defaultDescription;
+        }
     }
 
     public void SetVisibleImmediate(bool visible)
@@ -86,34 +100,81 @@ public class ArchiveDetailPanel : MonoBehaviour
     }
 
     // ──────────────────────────────────────────
-    // Internal
+    // Internal & Animations
     // ──────────────────────────────────────────
 
     private void UpdateContent(ArchiveEntryData data)
     {
-        if (thumbnailImage != null)
-        {
-            thumbnailImage.sprite = data.thumbnail;
-            thumbnailImage.enabled = data.thumbnail != null;
-        }
+        StopCurrentAnimations();
 
+        // 1. Set Teks Statis
         SetTexts(
             data.displayName,
             $"Poin: {data.pointValue}",
             $"Varian: {data.variant}",
-            $"Lokasi: {data.whereToFind}",
-            data.description
+            $"Lokasi: {data.whereToFind}"
         );
+
+        // 2. Mulai Animasi Fade Thumbnail
+        if (thumbnailImage != null && data.thumbnail != null)
+        {
+            thumbnailImage.sprite = data.thumbnail;
+            thumbnailImage.enabled = true;
+            fadeCoroutine = StartCoroutine(FadeInThumbnail());
+        }
+        else if (thumbnailImage != null)
+        {
+            thumbnailImage.enabled = false;
+        }
+
+        // 3. Mulai Efek Typewriter untuk Deskripsi
+        if (descriptionText != null)
+        {
+            typingCoroutine = StartCoroutine(TypewriterEffect(data.description));
+        }
     }
 
-    private void SetTexts(string name, string point,
-                           string variant, string whereToFind,
-                           string description)
+    private void SetTexts(string name, string point, string variant, string whereToFind)
     {
         if (nameText != null) nameText.text = name;
         if (pointText != null) pointText.text = point;
         if (variantText != null) variantText.text = variant;
         if (whereToFindText != null) whereToFindText.text = whereToFind;
-        if (descriptionText != null) descriptionText.text = description;
+    }
+
+    private void StopCurrentAnimations()
+    {
+        if (typingCoroutine != null) StopCoroutine(typingCoroutine);
+        if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);
+    }
+
+    private IEnumerator FadeInThumbnail()
+    {
+        float elapsed = 0f;
+        Color color = thumbnailImage.color;
+        color.a = 0f; // Mulai dari transparan
+        thumbnailImage.color = color;
+
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.unscaledDeltaTime; // unscaled agar tetap jalan meski game pause
+            color.a = Mathf.Lerp(0f, 1f, elapsed / fadeDuration);
+            thumbnailImage.color = color;
+            yield return null;
+        }
+
+        color.a = 1f;
+        thumbnailImage.color = color;
+    }
+
+    private IEnumerator TypewriterEffect(string fullText)
+    {
+        descriptionText.text = ""; // Kosongkan teks di awal
+
+        foreach (char c in fullText)
+        {
+            descriptionText.text += c;
+            yield return new WaitForSecondsRealtime(typingSpeed);
+        }
     }
 }

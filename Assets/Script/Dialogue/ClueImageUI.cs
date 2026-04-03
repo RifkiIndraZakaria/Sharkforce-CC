@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections;
+using DG.Tweening; // Tambahkan ini di paling atas
 
 public class ClueImageUI : MonoBehaviour
 {
@@ -52,102 +53,53 @@ public class ClueImageUI : MonoBehaviour
         closeButton.onClick.AddListener(Hide);
     }
 
-    // Dipanggil dari DialogueManager
     public void Show(Sprite image, string caption, AudioClip customSFX = null, System.Action onClose = null)
     {
         if (isShowing) return;
+        isShowing = true;
 
         clueImage.sprite = image;
         captionText.text = caption;
         onCloseCallback = onClose;
 
-        // --- UBAH LOGIKA AUDIO MENJADI SEPERTI INI ---
-        // Jika ada suara khusus dari dialog, putar suara itu.
-        // Jika tidak ada, putar suara default (jika dipasang di Inspector).
-        if (customSFX != null)
-        {
-            SoundManager.Instance?.PlaySFX(customSFX);
-        }
-        else if (defaultClueSFX != null)
-        {
-            SoundManager.Instance?.PlaySFX(defaultClueSFX);
-        }
-        // ---------------------------------------------
+        if (customSFX != null) SoundManager.Instance?.PlaySFX(customSFX);
+        else if (defaultClueSFX != null) SoundManager.Instance?.PlaySFX(defaultClueSFX);
 
-        StartCoroutine(ShowSequence());
+        canvasGroup.blocksRaycasts = true;
+        clueCard.DOKill();
+        canvasGroup.DOKill();
+
+        // Pastikan mulai dari bawah
+        clueCard.anchoredPosition = cardHidePosition;
+
+        // DOTween: Durasi disamakan persis menjadi 0.4 detik agar harmoni
+        float duration = 0.4f;
+        canvasGroup.DOFade(1f, duration);
+        clueCard.DOAnchorPos(cardShowPosition, duration).SetEase(Ease.OutBack);
+
+        canvasGroup.interactable = true;
     }
 
     public void Hide()
     {
         if (!isShowing) return;
-        StartCoroutine(HideSequence());
-    }
 
-    private IEnumerator ShowSequence()
-    {
-        isShowing = true;
-        canvasGroup.blocksRaycasts = true;
-
-        float elapsed = 0f;
-
-        while (elapsed < slideDuration)
-        {
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / slideDuration);
-
-            // Ease out back — sedikit overshoot seperti memantul
-            float c1 = 1.70158f;
-            float c3 = c1 + 1f;
-            float eased = 1f + c3 * Mathf.Pow(t - 1f, 3f)
-                             + c1 * Mathf.Pow(t - 1f, 2f);
-
-            clueCard.anchoredPosition = Vector2.LerpUnclamped(
-                cardHidePosition, cardShowPosition, eased
-            );
-
-            // Fade in background bersamaan
-            canvasGroup.alpha = Mathf.Lerp(0f, 1f,
-                                Mathf.Clamp01(elapsed / fadeInDuration));
-
-            yield return null;
-        }
-
-        clueCard.anchoredPosition = cardShowPosition;
-        canvasGroup.alpha = 1f;
-        canvasGroup.interactable = true;
-    }
-
-    private IEnumerator HideSequence()
-    {
         canvasGroup.interactable = false;
-
-        float elapsed = 0f;
-
-        while (elapsed < slideDuration)
-        {
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / slideDuration);
-
-            // Ease in cubic — cepat turun
-            float eased = t * t * t;
-
-            clueCard.anchoredPosition = Vector2.LerpUnclamped(
-                cardShowPosition, cardHidePosition, eased
-            );
-
-            canvasGroup.alpha = Mathf.Lerp(1f, 0f,
-                                Mathf.Clamp01(elapsed / fadeInDuration));
-
-            yield return null;
-        }
-
-        clueCard.anchoredPosition = cardHidePosition;
-        canvasGroup.alpha = 0f;
         canvasGroup.blocksRaycasts = false;
-        isShowing = false;
 
-        // Panggil callback setelah tertutup
-        onCloseCallback?.Invoke();
-        onCloseCallback = null;
+        clueCard.DOKill();
+        canvasGroup.DOKill();
+
+        float duration = 0.4f;
+
+        // DOTween: Slide turun sambil background memudar bersamaan
+        canvasGroup.DOFade(0f, duration);
+        clueCard.DOAnchorPos(cardHidePosition, duration).SetEase(Ease.InBack)
+                .OnComplete(() => {
+                    isShowing = false;
+                    onCloseCallback?.Invoke();
+                    onCloseCallback = null;
+                });
     }
+
 }

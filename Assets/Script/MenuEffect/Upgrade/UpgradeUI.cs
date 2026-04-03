@@ -50,6 +50,11 @@ public class UpgradeUI : MonoBehaviour
     [SerializeField] private float baseHealth = 120f;
     [SerializeField] private float healthPerLevel = 20f;
 
+    [Header("Audio (SFX)")]
+    [SerializeField] private AudioClip selectSFX;
+    [SerializeField] private AudioClip upgradeSuccessSFX;
+    [SerializeField] private AudioClip errorSFX; // Opsional: saat koin kurang atau level mentok
+
     private MapProgressData progress;
     private UpgradeOption selectedOption;
 
@@ -92,6 +97,9 @@ public class UpgradeUI : MonoBehaviour
         UpgradeOption option = FindOption(type);
         if (option == null) return;
 
+        if (selectSFX != null)
+            SoundManager.Instance?.PlaySFX(selectSFX);
+
         SelectOption(option);
         RefreshAll();
     }
@@ -102,12 +110,20 @@ public class UpgradeUI : MonoBehaviour
         if (option == null || progress == null) return;
 
         int currentLevel = progress.GetUpgradeLevel(type);
-        if (currentLevel >= GetMaxLevel(option))
-            return;
-
         int cost = GetCurrentCost(option, currentLevel);
-        if (progress.totalCoin < cost)
+
+        // --- CEK GAGAL UPGRADE (Level Max atau Koin Kurang) ---
+        if (currentLevel >= GetMaxLevel(option) || progress.totalCoin < cost)
+        {
+            if (errorSFX != null)
+                SoundManager.Instance?.PlaySFX(errorSFX);
             return;
+        }
+
+        // --- TAMBAHAN KODE SFX BERHASIL ---
+        if (upgradeSuccessSFX != null)
+            SoundManager.Instance?.PlaySFX(upgradeSuccessSFX);
+        // ----------------------------------
 
         progress.totalCoin -= cost;
         progress.SetUpgradeLevel(type, currentLevel + 1);

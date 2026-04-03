@@ -1,4 +1,6 @@
+using System.Collections;
 using UnityEngine;
+using DG.Tweening; // Jangan lupa tambahkan ini
 
 public partial class DialogueManager
 {
@@ -10,12 +12,15 @@ public partial class DialogueManager
 
     private void SetDialogueCanvasVisible(bool isVisible)
     {
-        if (dialogueCanvasGroup == null)
-            return;
+        if (dialogueCanvasGroup == null) return;
 
-        dialogueCanvasGroup.alpha = isVisible ? 1f : 0f;
         dialogueCanvasGroup.interactable = isVisible;
         dialogueCanvasGroup.blocksRaycasts = isVisible;
+
+        float targetAlpha = isVisible ? 1f : 0f;
+
+        // DOTween: Ubah alpha ke targetAlpha dalam waktu 0.3 detik
+        dialogueCanvasGroup.DOFade(targetAlpha, 0.3f).SetEase(Ease.InOutQuad);
     }
 
     private bool TryGetDialogueLine(int index, out DialogueLine line)
@@ -122,5 +127,33 @@ public partial class DialogueManager
 
         StopCoroutine(autoCoroutine);
         autoCoroutine = null;
+    }
+
+    private IEnumerator FadeDialogueCanvas(bool show)
+    {
+        float duration = 0.3f;
+        float elapsed = 0f;
+        float startAlpha = dialogueCanvasGroup.alpha;
+        float targetAlpha = show ? 1f : 0f;
+
+        // Asumsi panel dialog ada di child pertama, kita bisa tambahkan efek scale
+        Transform panel = dialogueCanvasGroup.transform.GetChild(0);
+        Vector3 startScale = show ? new Vector3(0.9f, 0.9f, 1f) : Vector3.one;
+        Vector3 targetScale = show ? Vector3.one : new Vector3(0.9f, 0.9f, 1f);
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float easedT = t * t * (3f - 2f * t); // Smoothstep
+
+            dialogueCanvasGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, easedT);
+            if (panel != null) panel.localScale = Vector3.Lerp(startScale, targetScale, easedT);
+
+            yield return null;
+        }
+
+        dialogueCanvasGroup.alpha = targetAlpha;
+        if (panel != null) panel.localScale = targetScale;
     }
 }

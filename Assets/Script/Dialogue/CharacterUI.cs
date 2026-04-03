@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
+using DG.Tweening;
 
 public class CharacterUI : MonoBehaviour
 {
@@ -21,6 +22,7 @@ public class CharacterUI : MonoBehaviour
     private Vector2 originalPosition;
     private float targetAlpha;
     private int currentCharacterIndex = -1;
+    private Coroutine bounceCoroutine;
 
     private void Awake()
     {
@@ -115,7 +117,27 @@ public class CharacterUI : MonoBehaviour
 
     public void SetHighlight(bool isHighlighted)
     {
+        bool wasDim = targetAlpha == dimAlpha;
         targetAlpha = isHighlighted ? 1f : dimAlpha;
+
+        // DOTween untuk memudarkan (fade) warna karakter
+        canvasGroup.DOFade(targetAlpha, 0.2f);
+
+        // Jika karakter mulai bicara, buat efek lompat (Bounce)
+        if (isHighlighted && wasDim)
+        {
+            // Hentikan animasi lompat sebelumnya agar tidak bertumpuk
+            rectTransform.DOKill();
+
+            // Kembalikan ke posisi awal dulu
+            rectTransform.anchoredPosition = originalPosition;
+
+            // DOTween: Pindah sumbu Y naik 15 pixel, dalam waktu 0.15 detik, 
+            // SetLoops(2, Yoyo) artinya: Naik (1), lalu kembali turun (2).
+            rectTransform.DOAnchorPosY(originalPosition.y + 15f, 0.15f)
+                         .SetLoops(2, LoopType.Yoyo)
+                         .SetEase(Ease.OutQuad);
+        }
     }
 
     public void SetExpression(int expressionIndex)
@@ -158,5 +180,33 @@ public class CharacterUI : MonoBehaviour
         }
 
         rectTransform.anchoredPosition = originalPosition;
+    }
+
+    private IEnumerator BounceAnimation()
+    {
+        float duration = 0.15f;
+        float elapsed = 0f;
+        Vector2 startPos = rectTransform.anchoredPosition;
+        Vector2 targetPos = startPos + new Vector2(0, 15f); // Lompat 15 pixel ke atas
+
+        // Naik
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            rectTransform.anchoredPosition = Vector2.Lerp(startPos, targetPos, elapsed / duration);
+            yield return null;
+        }
+
+        elapsed = 0f;
+
+        // Turun kembali
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            rectTransform.anchoredPosition = Vector2.Lerp(targetPos, startPos, elapsed / duration);
+            yield return null;
+        }
+
+        rectTransform.anchoredPosition = startPos;
     }
 }

@@ -26,10 +26,13 @@ public partial class TutorialUI : MonoBehaviour
     [SerializeField] private GameObject objectiveEntryPrefab;
     [SerializeField] private GameObject objectiveCompleteEffect;
 
+    [Header("Spotlight")]
+    [SerializeField] private TutorialSpotlightOverlay spotlightOverlay;
+
     [Header("Animasi")]
     [SerializeField] private float fadeDuration = 0.4f;
     [SerializeField] private float slideDuration = 0.5f;
-    [SerializeField] private float slideOffset = 250f;
+    //[SerializeField] private float slideOffset = 250f;
 
     private Vector2 panelOriginalPos;
     private Coroutine currentAnimation;
@@ -39,6 +42,7 @@ public partial class TutorialUI : MonoBehaviour
     private void Awake()
     {
         panelOriginalPos = mainPanel.anchoredPosition;
+        EnsureSpotlightOverlay();
 
         SetCanvasState(mainCanvasGroup, 0f, false);
         SetCanvasState(objectiveCanvasGroup, 0f, false);
@@ -232,9 +236,8 @@ public partial class TutorialUI : MonoBehaviour
         mainCanvasGroup.blocksRaycasts = true;
         confirmButton.interactable = false;
 
-        Vector2 startPos = new Vector2(
-            panelOriginalPos.x, panelOriginalPos.y - slideOffset);
-        mainPanel.anchoredPosition = startPos;
+        float dynamicSlideOffset = mainPanel.rect.height + 50f;
+        Vector2 startPos = new Vector2(panelOriginalPos.x, panelOriginalPos.y - dynamicSlideOffset);
 
         float elapsed = 0f;
         while (elapsed < slideDuration)
@@ -343,12 +346,13 @@ public partial class TutorialUI : MonoBehaviour
         }
 
         float elapsed = 0f;
+        float dynamicSlideOffset = mainPanel.rect.height + 50f;
         float startAlphaMain = mainCanvasGroup.alpha;
         float startAlphaObj = objectiveCanvasGroup?.alpha ?? 0f;
         Vector2 startPos = mainPanel.anchoredPosition;
         Vector2 targetPos = new Vector2(
             panelOriginalPos.x,
-            panelOriginalPos.y - slideOffset / 2f);
+            panelOriginalPos.y - dynamicSlideOffset);
 
         while (elapsed < fadeDuration)
         {
