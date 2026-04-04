@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections; // Wajib ditambahkan untuk menggunakan Coroutine
 
 public class UpgradeButtonNotifier : MonoBehaviour
 {
@@ -16,8 +17,26 @@ public class UpgradeButtonNotifier : MonoBehaviour
     [Header("Notification")]
     [SerializeField] private GameObject redDotNotification;
 
+    [Header("Animation Settings")]
+    [SerializeField] private float blinkSpeed = 5f; // Kecepatan kedipan
+    [SerializeField] private float minScale = 0.8f; // Ukuran terkecil saat berdenyut
+    [SerializeField] private float maxScale = 1.2f; // Ukuran terbesar saat berdenyut
+
     [Header("Upgrade Costs")]
     [SerializeField] private UpgradeCostTrack[] upgradeCosts;
+
+    // Tambahan variabel untuk menyimpan status animasi
+    private Coroutine blinkCoroutine;
+    private Vector3 originalScale;
+
+    private void Awake()
+    {
+        // Simpan ukuran asli red dot saat game pertama kali dimulai
+        if (redDotNotification != null)
+        {
+            originalScale = redDotNotification.transform.localScale;
+        }
+    }
 
     private void OnEnable()
     {
@@ -27,6 +46,12 @@ public class UpgradeButtonNotifier : MonoBehaviour
     private void Start()
     {
         RefreshNotification();
+    }
+
+    private void OnDisable()
+    {
+        // Pastikan Coroutine berhenti saat objek dimatikan untuk mencegah error
+        StopBlinking();
     }
 
     public void RefreshNotification()
@@ -63,6 +88,53 @@ public class UpgradeButtonNotifier : MonoBehaviour
         }
 
         redDotNotification.SetActive(shouldShow);
+
+        // --- LOGIKA ANIMASI DITAMBAHKAN DI SINI ---
+        if (shouldShow)
+        {
+            // Mulai animasi jika red dot muncul dan animasi belum berjalan
+            if (blinkCoroutine == null)
+            {
+                blinkCoroutine = StartCoroutine(BlinkAnimation());
+            }
+        }
+        else
+        {
+            // Hentikan animasi jika red dot disembunyikan
+            StopBlinking();
+        }
+    }
+
+    // Coroutine untuk membuat efek denyut (pulsing)
+    private IEnumerator BlinkAnimation()
+    {
+        while (true)
+        {
+            // Menggunakan fungsi Sinus untuk menghasilkan nilai transisi yang halus (bolak-balik)
+            float t = (Mathf.Sin(Time.time * blinkSpeed) + 1f) / 2f;
+            float currentScale = Mathf.Lerp(minScale, maxScale, t);
+
+            // Terapkan skala baru ke red dot
+            redDotNotification.transform.localScale = originalScale * currentScale;
+
+            yield return null; // Tunggu ke frame berikutnya
+        }
+    }
+
+    // Fungsi bantuan untuk menghentikan animasi dan mereset ukuran
+    private void StopBlinking()
+    {
+        if (blinkCoroutine != null)
+        {
+            StopCoroutine(blinkCoroutine);
+            blinkCoroutine = null;
+        }
+
+        // Kembalikan ukuran ke ukuran semula saat animasi berhenti
+        if (redDotNotification != null)
+        {
+            redDotNotification.transform.localScale = originalScale;
+        }
     }
 
     private int GetMaxLevel(UpgradeCostTrack track)

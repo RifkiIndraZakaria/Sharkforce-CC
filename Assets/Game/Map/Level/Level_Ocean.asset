@@ -16,8 +16,8 @@ MonoBehaviour:
   sceneName: Level2
   levelPreview: {fileID: 21300000, guid: e7be0758f19f70e4d96a124428237ff5, type: 3}
   levelType: 1
-  description: Obsesinya terhadap evolusi menciptakan kenyerian yang tersembunyi
-    yang merugikan banyak orang
+  description: Obsesinya terhadap evolusi menciptakan kengerian tersembunyi yang
+    merugikan banyak orang
   mapPosition: {x: -128, y: -314}
   pathMode: 1
   controlPoint1: {x: -730.6, y: -501.1}

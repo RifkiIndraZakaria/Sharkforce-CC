@@ -42,6 +42,16 @@ public class MapManager : MonoBehaviour
     {
         SaveSystem.LoadProgress(mapData.progressData);
         mapData.progressData.Initialize();
+
+        // 1. TAMBAHKAN INI: Inisialisasi semua node secara terpusat agar tidak bentrok
+        foreach (LevelNode node in allNodes)
+        {
+            if (node != null && node.Data != null)
+            {
+                node.Setup(node.Data, mapData.progressData);
+            }
+        }
+
         BuildConnections();
 
         PendingUnlockResult pendingResult = ProcessPendingLevelResult();

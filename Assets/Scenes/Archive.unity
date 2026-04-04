@@ -1016,6 +1016,7 @@ GameObject:
   - component: {fileID: 600102705}
   - component: {fileID: 600102704}
   - component: {fileID: 600102707}
+  - component: {fileID: 600102708}
   m_Layer: 5
   m_Name: TrashBtn
   m_TagString: Untagged
@@ -1057,7 +1058,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -1148,6 +1149,20 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &600102708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 600102702}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d5645e78bfa1294bbba21894f86428c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonSoundUI
+  highlightSound: {fileID: 8300000, guid: 9698c842d3b563b43b53a8ae2ab7eff8, type: 3}
+  clickSound: {fileID: 0}
 --- !u!1 &638939290
 GameObject:
   m_ObjectHideFlags: 0
@@ -8845,6 +8860,7 @@ GameObject:
   - component: {fileID: 1743794565}
   - component: {fileID: 1743794564}
   - component: {fileID: 1743794567}
+  - component: {fileID: 1743794568}
   m_Layer: 5
   m_Name: EnemyBtn
   m_TagString: Untagged
@@ -8886,7 +8902,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -8977,6 +8993,20 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1743794568
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1743794562}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d5645e78bfa1294bbba21894f86428c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonSoundUI
+  highlightSound: {fileID: 8300000, guid: 9698c842d3b563b43b53a8ae2ab7eff8, type: 3}
+  clickSound: {fileID: 0}
 --- !u!1 &1770273995
 GameObject:
   m_ObjectHideFlags: 0

@@ -149,6 +149,12 @@ public class ArchiveUI : MonoBehaviour
         if (tabEnemyText != null)
             tabEnemyText.color = currentTab == ArchiveTab.Enemy
                 ? tabActiveColor : tabInactiveColor;
+
+        if (tabTrashButton != null)
+            tabTrashButton.interactable = currentTab != ArchiveTab.Trash;
+
+        if (tabEnemyButton != null)
+            tabEnemyButton.interactable = currentTab != ArchiveTab.Enemy;
     }
 
     // ──────────────────────────────────────────
@@ -205,10 +211,30 @@ public class ArchiveUI : MonoBehaviour
 
     private void SetNavButtonsInteractable(bool value)
     {
-        if (btnPrevPage != null) btnPrevPage.interactable = value;
-        if (btnNextPage != null) btnNextPage.interactable = value;
-        if (tabTrashButton != null) tabTrashButton.interactable = value;
-        if (tabEnemyButton != null) tabEnemyButton.interactable = value;
+        if (value == false)
+        {
+            // Matikan semua tombol saat animasi sedang berjalan
+            if (btnPrevPage != null) btnPrevPage.interactable = false;
+            if (btnNextPage != null) btnNextPage.interactable = false;
+            if (tabTrashButton != null) tabTrashButton.interactable = false;
+            if (tabEnemyButton != null) tabEnemyButton.interactable = false;
+        }
+        else
+        {
+            // Saat animasi selesai, jangan paksa semua menjadi 'true'.
+            // Kembalikan status tombol Tab ke aturan aslinya:
+            UpdateTabVisual();
+
+            // Kembalikan status tombol Prev/Next sesuai posisi halaman saat ini:
+            ArchiveEntryData[] entries = GetCurrentEntries();
+            int totalPages = Mathf.Max(1, Mathf.CeilToInt((float)entries.Length / itemsPerPage));
+
+            if (btnPrevPage != null)
+                btnPrevPage.interactable = currentPage > 0;
+
+            if (btnNextPage != null)
+                btnNextPage.interactable = currentPage < totalPages - 1;
+        }
     }
 
     private void SetContentVisible(bool visible)

@@ -50,17 +50,17 @@ public class LevelNode : MonoBehaviour
         EnsureLevelData();
     }
 
-    private void Start()
-    {
-        if (Data != null && MapManager.Instance != null)
-        {
-            Setup(Data, MapManager.Instance.Progress);
-        }
-        else
-        {
-            Debug.LogWarning("LevelData atau MapManager null di: " + gameObject.name);
-        }
-    }
+    //private void Start()
+    //{
+    //    if (Data != null && MapManager.Instance != null)
+    //    {
+    //        Setup(Data, MapManager.Instance.Progress);
+    //    }
+    //    else
+    //    {
+    //        Debug.LogWarning("LevelData atau MapManager null di: " + gameObject.name);
+    //    }
+    //}
 
     public void Setup(LevelData data, MapProgressData progress)
     {
@@ -215,6 +215,10 @@ public class LevelNode : MonoBehaviour
         float fadeDuration = 0.3f;
         float elapsed = 0f;
         Color original = nodeImage.color;
+
+        // TAMBAHKAN BARIS INI: Paksa alpha menjadi 0 di awal sebelum loop animasi berjalan
+        if (canvasGroup != null)
+            canvasGroup.alpha = 0f;
 
         while (elapsed < fadeDuration)
         {

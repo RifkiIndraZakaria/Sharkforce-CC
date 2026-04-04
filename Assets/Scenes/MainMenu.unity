@@ -401,8 +401,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 1688182687
+  m_fontColor: {r: 0.62352943, g: 0.62352943, b: 0.62352943, a: 0.39215687}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -425,7 +425,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -485,6 +485,7 @@ GameObject:
   - component: {fileID: 295607098}
   - component: {fileID: 295607097}
   - component: {fileID: 295607100}
+  - component: {fileID: 295607101}
   m_Layer: 5
   m_Name: Archive
   m_TagString: Untagged
@@ -531,7 +532,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 3
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 0.43137255}
     m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
@@ -620,6 +621,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSoundUI
   highlightSound: {fileID: 8300000, guid: db71a7a2d2cbd75468d8610fae42b7bb, type: 3}
   clickSound: {fileID: 8300000, guid: fd91ae18e38ba294bafefc73ea6a8ee7, type: 3}
+--- !u!95 &295607101
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 295607095}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: d5836f91fb23a9b4e9b246a58a8d2e77, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &319132867
 GameObject:
   m_ObjectHideFlags: 0
@@ -660,7 +683,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.17669678, y: -0.08831787}
+  m_AnchoredPosition: {x: 0.17675781, y: -0.08831787}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &364897740
@@ -823,8 +846,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 1688182687
+  m_fontColor: {r: 0.62352943, g: 0.62352943, b: 0.62352943, a: 0.39215687}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -847,7 +870,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -1098,7 +1121,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -1275,6 +1298,7 @@ GameObject:
   - component: {fileID: 599569142}
   - component: {fileID: 599569141}
   - component: {fileID: 599569144}
+  - component: {fileID: 599569145}
   m_Layer: 5
   m_Name: Quit
   m_TagString: Untagged
@@ -1321,7 +1345,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 3
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 0.43137255}
     m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
@@ -1410,6 +1434,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSoundUI
   highlightSound: {fileID: 8300000, guid: db71a7a2d2cbd75468d8610fae42b7bb, type: 3}
   clickSound: {fileID: 8300000, guid: fd91ae18e38ba294bafefc73ea6a8ee7, type: 3}
+--- !u!95 &599569145
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 599569139}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: d5836f91fb23a9b4e9b246a58a8d2e77, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &817479608
 GameObject:
   m_ObjectHideFlags: 0
@@ -1423,6 +1469,7 @@ GameObject:
   - component: {fileID: 817479611}
   - component: {fileID: 817479610}
   - component: {fileID: 817479613}
+  - component: {fileID: 817479614}
   m_Layer: 5
   m_Name: Credit
   m_TagString: Untagged
@@ -1469,7 +1516,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 3
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 0.43137255}
     m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
@@ -1558,6 +1605,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSoundUI
   highlightSound: {fileID: 8300000, guid: db71a7a2d2cbd75468d8610fae42b7bb, type: 3}
   clickSound: {fileID: 8300000, guid: fd91ae18e38ba294bafefc73ea6a8ee7, type: 3}
+--- !u!95 &817479614
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 817479608}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: d5836f91fb23a9b4e9b246a58a8d2e77, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &893572456
 GameObject:
   m_ObjectHideFlags: 0
@@ -1876,6 +1945,7 @@ GameObject:
   - component: {fileID: 1069695869}
   - component: {fileID: 1069695873}
   - component: {fileID: 1069695872}
+  - component: {fileID: 1069695874}
   m_Layer: 5
   m_Name: Start
   m_TagString: Untagged
@@ -1892,8 +1962,8 @@ RectTransform:
   m_GameObject: {fileID: 1069695867}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.8152919, y: 1.8152919, z: 1.8152919}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.815292, y: 1.815292, z: 1.815292}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 429558398}
   m_Father: {fileID: 1851753851}
@@ -1922,7 +1992,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 3
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 0.43137255}
     m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
@@ -2029,6 +2099,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSoundUI
   highlightSound: {fileID: 8300000, guid: db71a7a2d2cbd75468d8610fae42b7bb, type: 3}
   clickSound: {fileID: 8300000, guid: fd91ae18e38ba294bafefc73ea6a8ee7, type: 3}
+--- !u!95 &1069695874
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1069695867}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: d5836f91fb23a9b4e9b246a58a8d2e77, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1202444193
 GameObject:
   m_ObjectHideFlags: 0
@@ -2448,6 +2540,7 @@ GameObject:
   - component: {fileID: 1461599236}
   - component: {fileID: 1461599235}
   - component: {fileID: 1461599238}
+  - component: {fileID: 1461599239}
   m_Layer: 5
   m_Name: Option
   m_TagString: Untagged
@@ -2494,7 +2587,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 3
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 0.43137255}
     m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
@@ -2583,6 +2676,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSoundUI
   highlightSound: {fileID: 8300000, guid: db71a7a2d2cbd75468d8610fae42b7bb, type: 3}
   clickSound: {fileID: 8300000, guid: fd91ae18e38ba294bafefc73ea6a8ee7, type: 3}
+--- !u!95 &1461599239
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1461599233}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: d5836f91fb23a9b4e9b246a58a8d2e77, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1487465521
 GameObject:
   m_ObjectHideFlags: 0
@@ -2925,8 +3040,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 1688182687
+  m_fontColor: {r: 0.62352943, g: 0.62352943, b: 0.62352943, a: 0.39215687}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2949,7 +3064,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -3062,8 +3177,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 1688182687
+  m_fontColor: {r: 0.62352943, g: 0.62352943, b: 0.62352943, a: 0.39215687}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3086,7 +3201,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535

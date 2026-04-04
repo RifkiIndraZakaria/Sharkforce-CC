@@ -20,6 +20,7 @@ public class ArchiveGridItem : MonoBehaviour,
     [SerializeField] private Image thumbnailImage;
     [SerializeField] private GameObject lockOverlay;   // GameObject berisi ikon gembok
     [SerializeField] private Image backgroundImage;
+    [SerializeField] private Button selfButton;
 
     [Header("Warna")]
     [SerializeField] private Color unlockedColor = new Color(0.9f, 0.9f, 0.9f, 1f);
