@@ -53,12 +53,16 @@ public class ObjectiveEntryUI : MonoBehaviour
 
     public void SetCompleted()
     {
+        // TAMBAHKAN BARIS INI: Batalkan jika UI ini atau background-nya sudah terhapus
+        if (this == null || background == null || progressText == null) return;
+
         progressText.text = "Selesai!";
         background.color = completedColor;
 
         if (checkmark != null)
             checkmark.gameObject.SetActive(true);
 
-        descriptionText.fontStyle = FontStyles.Strikethrough;
+        if (descriptionText != null)
+            descriptionText.fontStyle = FontStyles.Strikethrough;
     }
 }

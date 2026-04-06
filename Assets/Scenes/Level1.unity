@@ -17146,12 +17146,12 @@ RectTransform:
   - {fileID: 325697564}
   - {fileID: 1346072972}
   - {fileID: 354302421}
-  - {fileID: 488517155}
   - {fileID: 712399711}
-  - {fileID: 1231946299}
+  - {fileID: 488517155}
   - {fileID: 878912194}
   - {fileID: 1053025156}
   - {fileID: 711096285}
+  - {fileID: 1231946299}
   - {fileID: 1983696963}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -22085,7 +22085,7 @@ CanvasGroup:
   m_Enabled: 1
   m_Alpha: 0
   m_Interactable: 1
-  m_BlocksRaycasts: 1
+  m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
 --- !u!222 &932167342
 CanvasRenderer:

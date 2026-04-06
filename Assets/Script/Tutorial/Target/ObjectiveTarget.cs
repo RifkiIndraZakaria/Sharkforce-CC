@@ -47,6 +47,9 @@ public class ObjectiveTarget : MonoBehaviour
     // ── OnDestroyed ───────────────────────────────────────────────
     private void OnDestroy()
     {
+        // Cegah eksekusi jika object hancur karena scene sedang ditutup/ganti level
+        if (!gameObject.scene.isLoaded) return;
+
         if (reportMode != ReportMode.OnDestroyed) return;
         if (string.IsNullOrEmpty(objectiveId)) return;
 

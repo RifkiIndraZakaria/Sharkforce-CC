@@ -203,11 +203,19 @@ public class PauseMenuUI : MonoBehaviour
             return;
 
         isTransitioning = true;
-        Time.timeScale = 1f; // pastikan timeScale normal sebelum pindah scene
+
+        // HAPUS Time.timeScale = 1f; dari sini
+
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
+
         StartCoroutine(HidePanel(() =>
         {
+            // PINDAHKAN KE SINI: 
+            // Waktu baru dikembalikan normal tepat sebelum pindah scene, 
+            // sehingga tidak ada gameplay yang berjalan selama animasi menu.
+            Time.timeScale = 1f;
+
             if (Transition.Instance != null)
                 Transition.Instance.TransitionToScene(mainMenuScene);
             else

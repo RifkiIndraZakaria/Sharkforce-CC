@@ -55,6 +55,12 @@ public class PlayerAnimator : MonoBehaviour
             return;
         }
 
+        if (!movement.enabled)
+        {
+            animator.SetBool("isMoving", false);
+            return;
+        }
+
         HandleMovementAnim();
         HandleFlip();
         HandleTilt();

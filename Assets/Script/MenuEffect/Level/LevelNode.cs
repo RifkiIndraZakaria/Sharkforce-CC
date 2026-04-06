@@ -77,7 +77,8 @@ public class LevelNode : MonoBehaviour
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(() =>
         {
-            LevelInfoPanel.Instance?.Show(levelData, MapManager.Instance.Progress);
+            // Mengirim 'this' (objek LevelNode ini) alih-alih hanya levelData
+            LevelInfoPanel.Instance?.Show(this, MapManager.Instance.Progress);
         });
     }
 

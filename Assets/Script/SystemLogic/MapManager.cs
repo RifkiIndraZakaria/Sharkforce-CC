@@ -409,4 +409,36 @@ public class MapManager : MonoBehaviour
         RefreshMap(false);
         Debug.Log("Save data direset!");
     }
+
+    // FUNGSI BARU: Mencari node sebelah kiri/kanan yang sudah di-unlock
+    public LevelNode GetAdjacentUnlockedNode(LevelNode currentNode, bool getNext)
+    {
+        if (currentNode == null) return null;
+
+        // Kumpulkan semua node yang sudah terbuka (unlocked)
+        List<LevelNode> unlockedNodes = new List<LevelNode>();
+        foreach (LevelNode node in allNodes)
+        {
+            if (node != null && node.Data != null && Progress.IsUnlocked(node.Data))
+            {
+                unlockedNodes.Add(node);
+            }
+        }
+
+        // Urutkan dari Kiri ke Kanan berdasarkan posisi X di Map
+        unlockedNodes.Sort((a, b) => a.RectTransform.anchoredPosition.x.CompareTo(b.RectTransform.anchoredPosition.x));
+
+        // Cari posisi node yang sedang dipilih saat ini di dalam list
+        int currentIndex = unlockedNodes.IndexOf(currentNode);
+        if (currentIndex == -1) return null;
+
+        // Kembalikan node selanjutnya atau sebelumnya
+        if (getNext && currentIndex < unlockedNodes.Count - 1)
+            return unlockedNodes[currentIndex + 1];
+
+        if (!getNext && currentIndex > 0)
+            return unlockedNodes[currentIndex - 1];
+
+        return null; // Tidak ada node lagi di arah tersebut
+    }
 }

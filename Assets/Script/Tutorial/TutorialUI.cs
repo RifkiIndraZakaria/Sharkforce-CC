@@ -155,6 +155,7 @@ public partial class TutorialUI : MonoBehaviour
     {
         foreach (var entry in objectiveEntries)
         {
+            if (entry == null) continue; // Skip jika entry UI sudah hancur
             if (entry.ObjectiveData != obj) continue;
 
             // SurviveTime menampilkan detik, bukan count
@@ -189,8 +190,12 @@ public partial class TutorialUI : MonoBehaviour
     public void ShowSingleObjectiveComplete(ObjectiveData obj)
     {
         foreach (var entry in objectiveEntries)
+        {
+            if (entry == null) continue; // Skip jika entry UI sudah hancur
+
             if (entry.ObjectiveData == obj)
                 entry.SetCompleted();
+        }
     }
 
     public void ShowAllObjectivesComplete()

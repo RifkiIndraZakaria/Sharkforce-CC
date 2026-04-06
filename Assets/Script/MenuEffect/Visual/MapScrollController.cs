@@ -4,24 +4,43 @@ using UnityEngine.EventSystems;
 public class MapScrollController : MonoBehaviour,
     IBeginDragHandler, IDragHandler, IEndDragHandler
 {
-    [Header("References")]
-    [SerializeField] private RectTransform mapContent; // parent semua node dan garis
+    public static MapScrollController Instance { get; private set; } // Tambahan Singleton
 
-    [Header("Setting")]
+    [Header("References")]
+    [SerializeField] private RectTransform mapContent;
+
+    [Header("Drag Setting")]
     [SerializeField] private float dragSpeed = 1f;
-    [SerializeField] private float minX = -2000f; // batas kiri
-    [SerializeField] private float maxX = 0f;     // batas kanan
-    [SerializeField] private float inertiaMult = 0.92f;  // efek meluncur setelah drag
+    [SerializeField] private float minX = -2000f;
+    [SerializeField] private float maxX = 0f;
+    [SerializeField] private float inertiaMult = 0.92f;
+
+    [Header("Zoom Setting")]
+    [SerializeField] private float zoomScale = 1.3f; // Seberapa besar zoomnya
+    [SerializeField] private float zoomDuration = 0.4f;
+    [SerializeField] private float focusOffsetX = 200f; // Geser map ke kiri agar tidak tertutup info panel
+    [SerializeField] private float focusOffsetY = 0f;
 
     private Vector2 lastDragPos;
     private Vector2 velocity;
     private bool isDragging;
 
+    private Vector3 originalScale;
+    private float originalY;
+    private Coroutine zoomCoroutine;
+    private bool isFocused = false; // Jika true, matikan fungsi drag
+
+    private void Awake()
+    {
+        Instance = this;
+        originalScale = mapContent.localScale;
+        originalY = mapContent.anchoredPosition.y;
+    }
+
     private void Update()
     {
-        if (isDragging) return;
+        if (isDragging || isFocused) return; // Jangan terapkan inersia saat zoom
 
-        // Efek inersia setelah drag dilepas
         if (velocity.magnitude > 0.1f)
         {
             velocity *= inertiaMult;
@@ -34,6 +53,7 @@ public class MapScrollController : MonoBehaviour,
 
     public void OnBeginDrag(PointerEventData eventData)
     {
+        if (isFocused) return; // Kunci layar saat sedang fokus level
         isDragging = true;
         lastDragPos = eventData.position;
         velocity = Vector2.zero;
@@ -41,6 +61,7 @@ public class MapScrollController : MonoBehaviour,
 
     public void OnDrag(PointerEventData eventData)
     {
+        if (isFocused) return; // Kunci layar saat sedang fokus level
         Vector2 delta = eventData.position - lastDragPos;
         lastDragPos = eventData.position;
         velocity = delta;
@@ -56,31 +77,57 @@ public class MapScrollController : MonoBehaviour,
         isDragging = false;
     }
 
-    // Auto scroll ke posisi level tertentu
-    public void ScrollToLevel(Vector2 levelMapPosition)
+    // --- FUNGSI ZOOM BARU ---
+    public void FocusOnNode(RectTransform nodeRect)
     {
-        StartCoroutine(SmoothScrollTo(levelMapPosition));
+        isFocused = true;
+        velocity = Vector2.zero; // Hentikan luncuran
+        if (zoomCoroutine != null) StopCoroutine(zoomCoroutine);
+        zoomCoroutine = StartCoroutine(ZoomRoutine(nodeRect.anchoredPosition, zoomScale, true));
     }
 
-    private System.Collections.IEnumerator SmoothScrollTo(Vector2 target)
+    public void ResetFocus()
+    {
+        isFocused = false;
+        if (zoomCoroutine != null) StopCoroutine(zoomCoroutine);
+        zoomCoroutine = StartCoroutine(ZoomRoutine(mapContent.anchoredPosition, 1f, false));
+    }
+
+    private System.Collections.IEnumerator ZoomRoutine(Vector2 targetNodePos, float targetScale, bool zoomingIn)
     {
         float elapsed = 0f;
-        float duration = 0.5f;
-        Vector2 start = mapContent.anchoredPosition;
-        Vector2 end = new Vector2(
-            Mathf.Clamp(-target.x + Screen.width / 2f, minX, maxX),
-            mapContent.anchoredPosition.y
-        );
+        Vector3 startScale = mapContent.localScale;
+        Vector3 endScale = originalScale * targetScale;
 
-        while (elapsed < duration)
+        Vector2 startPos = mapContent.anchoredPosition;
+        Vector2 endPos;
+
+        if (zoomingIn)
+        {
+            // Menghitung target agar node berada di tengah, tapi sedikit digeser ke kiri (dikurangi focusOffsetX)
+            // agar node tidak tertutupi oleh panel informasi yang muncul di kanan
+            float targetX = (-targetNodePos.x * targetScale) - focusOffsetX;
+            float targetY = (-targetNodePos.y * targetScale) + focusOffsetY;
+            endPos = new Vector2(targetX, targetY);
+        }
+        else
+        {
+            // Saat kembali, pastikan posisi tidak keluar batas
+            endPos = new Vector2(Mathf.Clamp(startPos.x, minX, maxX), originalY);
+        }
+
+        while (elapsed < zoomDuration)
         {
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            float e = 1f - Mathf.Pow(1f - t, 3f);
-            mapContent.anchoredPosition = Vector2.Lerp(start, end, e);
+            float t = Mathf.Clamp01(elapsed / zoomDuration);
+            float e = 1f - Mathf.Pow(1f - t, 3f); // Animasi smooth ease-out
+
+            mapContent.localScale = Vector3.Lerp(startScale, endScale, e);
+            mapContent.anchoredPosition = Vector2.Lerp(startPos, endPos, e);
             yield return null;
         }
 
-        mapContent.anchoredPosition = end;
+        mapContent.localScale = endScale;
+        mapContent.anchoredPosition = endPos;
     }
 }

@@ -31,10 +31,10 @@ public class Transition : MonoBehaviour
 
         Instance = this;
         //DontDestroyOnLoad(gameObject);
-        rootCanvas = GetComponent<Canvas>();
+        //rootCanvas = GetComponent<Canvas>();
 
-        if (rootCanvas != null)
-            rootCanvas.sortingOrder = 9999;
+        //if (rootCanvas != null)
+        //    rootCanvas.sortingOrder = 9999;
 
         // UBAH ALPHA MENJADI 1f (Bukan 0f)
         // Agar saat scene baru dimuat, layarnya langsung start dalam kondisi hitam penuh.
@@ -224,10 +224,10 @@ public class Transition : MonoBehaviour
         gameObject.SetActive(true);
         StopAllCoroutines();
 
-        if (rootCanvas != null)
-            rootCanvas.sortingOrder = 9999;
+        //if (rootCanvas != null)
+        //    rootCanvas.sortingOrder = 9999;
 
-        transform.SetAsLastSibling();
+        //transform.SetAsLastSibling();
 
         if (transitionText != null)
             transitionText.alpha = 0f;
