@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 17da450501f719240a1f74ea39907548
+guid: b1c2eeb44430fa04d8cbb7d8187eb696
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8985410025426860867
-    second: Robo_0
+      213: 5046699178409638282
+    second: level3smoke_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,9 +46,9 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Robo_0
+      name: level3smoke_0
       rect:
         serializedVersion: 2
-        x: 1879
-        y: 476
-        width: 89
-        height: 38
+        x: 1577
+        y: 0
+        width: 1434
+        height: 1233
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 34b3dc6bfc692bc70800000000000000
-      internalID: 8985410025426860867
+      spriteID: a89bc590a2a790640800000000000000
+      internalID: 5046699178409638282
       vertices: []
       indices: 
       edges: []
@@ -164,7 +164,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -174,7 +174,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Robo_0: 8985410025426860867
+      level3smoke_0: 5046699178409638282
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

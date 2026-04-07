@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 43a43a11fd3ff394fafaf2fcb3e84e4b
+guid: f50df5f1da5325c4d9fa66864b19bfac
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4123511357578181943
-    second: 2. Boss-Cloud_0
+      213: -5889749906266933800
+    second: level3_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: 2. Boss-Cloud_0
+      name: level3_0
       rect:
         serializedVersion: 2
-        x: 1484
-        y: 0
-        width: 816
-        height: 724
+        x: 2152
+        y: 776
+        width: 77
+        height: 26
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 73d7cbf7bb7a93930800000000000000
-      internalID: 4123511357578181943
+      spriteID: 8d5b11d5aa7634ea0800000000000000
+      internalID: -5889749906266933800
       vertices: []
       indices: 
       edges: []
@@ -164,7 +164,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -174,7 +174,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      2. Boss-Cloud_0: 4123511357578181943
+      level3_0: -5889749906266933800
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

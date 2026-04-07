@@ -1638,8 +1638,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -670, y: -81}
-  m_SizeDelta: {x: 214.475, y: 168.05}
+  m_AnchoredPosition: {x: -608.5, y: -76.2}
+  m_SizeDelta: {x: 219.74, y: 207.56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &450048880
 MonoBehaviour:
@@ -1661,7 +1661,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -4548796474974412338, guid: 765b9a67b988aeb45ba05f9bba52064f, type: 3}
+  m_Sprite: {fileID: -5830527214089153635, guid: e257125314a2f0f44ac5530d359bf714, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2297,7 +2297,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 8985410025426860867, guid: 04d04961eb84c1747ba9eb47d9b3789e, type: 3}
+  m_Sprite: {fileID: -5889749906266933800, guid: f50df5f1da5325c4d9fa66864b19bfac, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4087,8 +4087,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 767.9895, y: -220.478}
-  m_SizeDelta: {x: 1069.342, y: 993.755}
+  m_AnchoredPosition: {x: -0.000020027, y: 0.0000014305}
+  m_SizeDelta: {x: 4600.57, y: 2051.2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1182409647
 MonoBehaviour:
@@ -4104,13 +4104,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
+  m_Maskable: 0
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 4123511357578181943, guid: 43a43a11fd3ff394fafaf2fcb3e84e4b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b1c2eeb44430fa04d8cbb7d8187eb696, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4137,8 +4137,8 @@ CanvasGroup:
   m_GameObject: {fileID: 1182409644}
   m_Enabled: 1
   m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
 --- !u!1 &1185877689
 GameObject:
@@ -4851,8 +4851,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -659.03906, y: -177.354}
-  m_SizeDelta: {x: -1306.0791, y: -354.708}
+  m_AnchoredPosition: {x: 0.0028076172, y: -0.0021362305}
+  m_SizeDelta: {x: 1381.5, y: 616.78}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1359919115
 GameObject:
@@ -7317,8 +7317,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -8, y: -5}
-  m_SizeDelta: {x: 3220.016, y: 1433.121}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 4609.43, y: 2051.48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1931451008
 MonoBehaviour:
@@ -7340,7 +7340,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -7182560683964714204, guid: 1cc05966c7f26344b88f92b76cff28bc, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 6a319e05f8e17324db4b98c01726218b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7467,8 +7467,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 42, y: -273}
-  m_SizeDelta: {x: 39.144, y: 39.144}
+  m_AnchoredPosition: {x: 264, y: -249}
+  m_SizeDelta: {x: 578.85, y: 578.85}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2011222407
 MonoBehaviour:
@@ -7490,7 +7490,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1915776564401465818, guid: 8d0839646dbadee4098c1f1148f327f1, type: 3}
+  m_Sprite: {fileID: -8971143343992950655, guid: a14718cac0b901c46a47b39f15e7750b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
