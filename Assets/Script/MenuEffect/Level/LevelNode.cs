@@ -24,6 +24,10 @@ public class LevelNode : MonoBehaviour
     [SerializeField] private Color lockedColor = new Color(0.4f, 0.4f, 0.4f);
     [SerializeField] private Color completedColor = new Color(1f, 0.85f, 0.2f);
 
+    [Header("Environment Decor (Boss Image)")]
+    [SerializeField] private CanvasGroup environmentDecorGroup; // Tarik objek Boss dari DecorLayer ke sini
+    [SerializeField] private float decorFadeDuration = 0.5f;
+
     [Header("Boss")]
     [SerializeField] private GameObject bossIndicator;
     [SerializeField] private Sprite bossNodeSprite;
@@ -94,10 +98,16 @@ public class LevelNode : MonoBehaviour
         {
             StopPulse();
             ApplyVisibility(false, false);
+            if (environmentDecorGroup != null) environmentDecorGroup.alpha = 0f;
             return;
         }
 
         ApplyVisibility(true, unlocked);
+
+        if (environmentDecorGroup != null)
+        {
+            environmentDecorGroup.alpha = unlocked || completed ? 1f : 0f;
+        }
 
         if (bossIndicator != null)
             bossIndicator.SetActive(false);
@@ -192,6 +202,7 @@ public class LevelNode : MonoBehaviour
     {
         StopPulse();
         ApplyVisibility(false, false);
+        if (environmentDecorGroup != null) environmentDecorGroup.alpha = 0f;
     }
 
     public void PlayUnlockAnimation(MapProgressData progress)
@@ -246,6 +257,18 @@ public class LevelNode : MonoBehaviour
             currentRect.localScale = nodeBaseScale;
         else
             transform.localScale = nodeBaseScale;
+
+        if (environmentDecorGroup != null)
+        {
+            float decorElapsed = 0f;
+            while (decorElapsed < decorFadeDuration)
+            {
+                decorElapsed += Time.deltaTime;
+                environmentDecorGroup.alpha = Mathf.Lerp(0f, 1f, decorElapsed / decorFadeDuration);
+                yield return null;
+            }
+            environmentDecorGroup.alpha = 1f;
+        }
 
         for (int i = 0; i < 2; i++)
         {

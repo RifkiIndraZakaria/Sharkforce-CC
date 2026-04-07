@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using TMPro;
 
 /// <summary>
 /// ArchiveGridItem — Satu slot di grid archive.
@@ -21,6 +22,7 @@ public class ArchiveGridItem : MonoBehaviour,
     [SerializeField] private GameObject lockOverlay;   // GameObject berisi ikon gembok
     [SerializeField] private Image backgroundImage;
     [SerializeField] private Button selfButton;
+    [SerializeField] private GameObject newBadgeObject;
 
     [Header("Warna")]
     [SerializeField] private Color unlockedColor = new Color(0.9f, 0.9f, 0.9f, 1f);
@@ -36,6 +38,9 @@ public class ArchiveGridItem : MonoBehaviour,
     private bool isUnlocked = false;
     private bool isSelected = false;
     private System.Action<ArchiveEntryData> onClickCallback;
+    private System.Action<ArchiveEntryData> onSelectedCallback;
+    private ArchiveEntryData currentData;
+
 
     // ──────────────────────────────────────────
     // Setup
@@ -49,6 +54,13 @@ public class ArchiveGridItem : MonoBehaviour,
         onClickCallback = onClick;
 
         Refresh();
+
+        if (newBadgeObject != null)
+        {
+            // Tampilkan "NEW" jika item terbuka (unlocked) DAN belum ada di daftar "seen"
+            bool isNew = isUnlocked && !GameManager.Instance.Data.seenArchiveEntries.Contains(data.entryId);
+            newBadgeObject.SetActive(isNew);
+        }
     }
 
     private void Refresh()
@@ -96,6 +108,14 @@ public class ArchiveGridItem : MonoBehaviour,
     public void OnClick()
     {
         if (!isUnlocked) return;
+
+        // TAMBAHAN: Matikan tulisan NEW dan simpan catatannya
+        if (newBadgeObject != null && newBadgeObject.activeSelf)
+        {
+            newBadgeObject.SetActive(false);
+            GameManager.Instance.MarkArchiveEntryAsSeen(entryData.entryId);
+        }
+
         onClickCallback?.Invoke(entryData);
     }
 

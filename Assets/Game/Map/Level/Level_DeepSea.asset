@@ -19,8 +19,8 @@ MonoBehaviour:
   description: 
   mapPosition: {x: 773, y: -117}
   pathMode: 1
-  controlPoint1: {x: 303.8, y: -368.7}
-  controlPoint2: {x: 575.2, y: -238.32}
+  controlPoint1: {x: 143.5, y: 87.6}
+  controlPoint2: {x: 448.8, y: 68.8}
   pathWaypoints: []
   requiredLevel: {fileID: 11400000, guid: 561c1e37731187640b1229fb448356b5, type: 2}
   hasFogCover: 1

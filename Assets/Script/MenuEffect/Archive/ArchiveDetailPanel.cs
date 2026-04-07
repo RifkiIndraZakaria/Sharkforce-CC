@@ -15,6 +15,8 @@ public class ArchiveDetailPanel : MonoBehaviour
     [SerializeField] private TMP_Text variantText;
     [SerializeField] private TMP_Text whereToFindText;
     [SerializeField] private TMP_Text descriptionText;
+    [SerializeField] private TMP_Text hpText;
+    [SerializeField] private TMP_Text abilityText;
 
     [Header("Default (saat belum ada yang dipilih)")]
     [SerializeField] private Sprite defaultThumbnail;
@@ -23,6 +25,8 @@ public class ArchiveDetailPanel : MonoBehaviour
     [SerializeField] private string defaultVariant = "-";
     [SerializeField] private string defaultWhereToFind = "-";
     [SerializeField] private string defaultDescription = "Silakan pilih entri dari daftar di sebelah kanan untuk melihat detailnya.";
+    [SerializeField] private string defaultHp = "-";
+    [SerializeField] private string defaultAbility = "-";
 
     [Header("Visibility & Animation")]
     [SerializeField] private CanvasGroup canvasGroup;
@@ -58,9 +62,18 @@ public class ArchiveDetailPanel : MonoBehaviour
         }
 
         // Mainkan SFX jika ada
-        if (onShowDetailSound != null && SoundManager.Instance != null)
+        if (SoundManager.Instance != null)
         {
-            SoundManager.Instance.PlaySFX(onShowDetailSound);
+            // Jika data memiliki suara kustom, mainkan suara tersebut
+            if (data.customSelectSound != null)
+            {
+                SoundManager.Instance.PlaySFX(data.customSelectSound);
+            }
+            // Jika tidak ada suara kustom, baru mainkan suara default panel
+            else if (onShowDetailSound != null)
+            {
+                SoundManager.Instance.PlaySFX(onShowDetailSound);
+            }
         }
 
         UpdateContent(data);
@@ -78,7 +91,7 @@ public class ArchiveDetailPanel : MonoBehaviour
             thumbnailImage.color = Color.white; // Reset warna
         }
 
-        SetTexts(defaultName, defaultPoint, defaultVariant, defaultWhereToFind);
+        SetTexts(defaultName, defaultPoint, defaultVariant, defaultWhereToFind, defaultHp, defaultAbility);
 
         if (descriptionText != null)
         {
@@ -110,9 +123,11 @@ public class ArchiveDetailPanel : MonoBehaviour
         // 1. Set Teks Statis
         SetTexts(
             data.displayName,
-            $"Poin: {data.pointValue}",
+            $"Poin   : {data.pointValue}",
             $"Varian: {data.variant}",
-            $"Lokasi: {data.whereToFind}"
+            $"Lokasi: {data.whereToFind}",
+            $"HP: {data.hpValue}",             // <-- Ambil data HP
+            $"Ability: {data.abilityDescription}"
         );
 
         // 2. Mulai Animasi Fade Thumbnail
@@ -134,12 +149,14 @@ public class ArchiveDetailPanel : MonoBehaviour
         }
     }
 
-    private void SetTexts(string name, string point, string variant, string whereToFind)
+    private void SetTexts(string name, string point, string variant, string whereToFind, string hp, string ability)
     {
         if (nameText != null) nameText.text = name;
         if (pointText != null) pointText.text = point;
         if (variantText != null) variantText.text = variant;
         if (whereToFindText != null) whereToFindText.text = whereToFind;
+        if (hpText != null) hpText.text = hp;
+        if (abilityText != null) abilityText.text = ability;
     }
 
     private void StopCurrentAnimations()

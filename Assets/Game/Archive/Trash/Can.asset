@@ -18,5 +18,8 @@ MonoBehaviour:
   pointValue: 22
   variant: Anorganik - Logam
   whereToFind: Level 1
+  hpValue: 20
+  abilityDescription: None
+  customSelectSound: {fileID: 0}
   description: Kaleng minuman yang cukup tahan lama di lingkungan laut. Bisa terkorosi
     namun tetap mencemari.

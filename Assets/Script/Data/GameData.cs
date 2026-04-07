@@ -15,6 +15,9 @@ public class GameData : ScriptableObject
     public int coin;
     public string deathCause;
 
+    [Header("Archive - Status Seen (Sudah Dilihat)")]
+    public List<string> seenArchiveEntries = new List<string>();
+
     [Header("Archive - Sampah")]
     public List<string> discoveredTrash = new List<string>();
     public List<string> destroyedTrash = new List<string>();
@@ -59,6 +62,7 @@ public class GameData : ScriptableObject
 
     public void ResetArchiveProgress(bool saveAfterReset = true)
     {
+        seenArchiveEntries.Clear();
         discoveredTrash.Clear();
         destroyedTrash.Clear();
         discoveredEnemies.Clear();

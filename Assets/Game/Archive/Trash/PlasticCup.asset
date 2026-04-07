@@ -18,5 +18,8 @@ MonoBehaviour:
   pointValue: 15
   variant: Anorganik - Plastik
   whereToFind: Level 1
+  hpValue: 15
+  abilityDescription: None
+  customSelectSound: {fileID: 0}
   description: Gelas plastik sekali pakai yang ringan dan terbawa arus. Berkontribusi
     besar terhadap polusi laut.

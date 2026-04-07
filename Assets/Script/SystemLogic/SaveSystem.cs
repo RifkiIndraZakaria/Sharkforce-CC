@@ -99,6 +99,8 @@ public static class SaveSystem
             data.discoveredEnemies.AddRange(saveData.discoveredEnemies);
         if (saveData.defeatedEnemies != null)
             data.defeatedEnemies.AddRange(saveData.defeatedEnemies);
+        if (saveData.seenArchiveEntries != null)
+            data.seenArchiveEntries.AddRange(saveData.seenArchiveEntries);
 
         Debug.Log("Archive progress dimuat");
     }
@@ -227,6 +229,7 @@ public class ArchiveSaveData
     public string[] destroyedTrash;
     public string[] discoveredEnemies;
     public string[] defeatedEnemies;
+    public string[] seenArchiveEntries;
 
     public ArchiveSaveData(GameData data)
     {
@@ -234,5 +237,6 @@ public class ArchiveSaveData
         destroyedTrash = data.destroyedTrash.ToArray();
         discoveredEnemies = data.discoveredEnemies.ToArray();
         defeatedEnemies = data.defeatedEnemies.ToArray();
+        seenArchiveEntries = data.seenArchiveEntries.ToArray();
     }
 }

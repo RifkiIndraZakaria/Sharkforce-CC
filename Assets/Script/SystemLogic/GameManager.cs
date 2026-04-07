@@ -169,4 +169,17 @@ public partial class GameManager : MonoBehaviour
         PlayerPrefs.Save();
         Debug.Log($"Hasil level disimpan: {levelName}, score: {score}");
     }
+
+    // Fungsi untuk mematikan status "NEW"
+    public void MarkArchiveEntryAsSeen(string entryId)
+    {
+        if (string.IsNullOrEmpty(entryId)) return;
+
+        // Jika belum ada di catatan, masukkan ke catatan lalu Save
+        if (!gameData.seenArchiveEntries.Contains(entryId))
+        {
+            gameData.seenArchiveEntries.Add(entryId);
+            SaveSystem.SaveArchiveProgress(gameData);
+        }
+    }
 }

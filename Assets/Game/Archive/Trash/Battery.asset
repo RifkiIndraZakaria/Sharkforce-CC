@@ -18,5 +18,7 @@ MonoBehaviour:
   pointValue: 55
   variant: B3
   whereToFind: Level 1
+  hpValue: 35
+  abilityDescription: Stun
   description: Limbah berbahaya yang mengandung zat kimia beracun. Sangat merusak
     lingkungan laut jika bocor.

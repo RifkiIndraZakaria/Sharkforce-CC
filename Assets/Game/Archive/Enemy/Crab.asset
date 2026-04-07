@@ -18,4 +18,6 @@ MonoBehaviour:
   pointValue: 50
   variant: Insect
   whereToFind: Level1
+  hpValue: 20
+  abilityDescription: Stun
   description: LoremIpsum

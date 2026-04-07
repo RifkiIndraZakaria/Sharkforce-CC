@@ -18,5 +18,8 @@ MonoBehaviour:
   pointValue: 10
   variant: Organik
   whereToFind: Level 1
+  hpValue: 10
+  abilityDescription: None
+  customSelectSound: {fileID: 0}
   description: Sisa makanan yang cepat membusuk dan menarik mikroorganisme laut.
     Mudah hancur namun tetap mengganggu kualitas air.

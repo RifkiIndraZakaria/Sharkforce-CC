@@ -18,5 +18,8 @@ MonoBehaviour:
   pointValue: 12
   variant: Anorganik - Plastic
   whereToFind: Level 1
+  hpValue: 10
+  abilityDescription: None
+  customSelectSound: {fileID: 0}
   description: Tutup botol kecil yang sulit terurai dan sering menjadi mikroplastik.
     Jumlahnya banyak dan mudah tersebar.

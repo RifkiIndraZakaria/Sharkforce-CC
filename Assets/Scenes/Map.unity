@@ -536,6 +536,8 @@ MonoBehaviour:
   unlockedColor: {r: 1, g: 1, b: 1, a: 1}
   lockedColor: {r: 1, g: 1, b: 1, a: 1}
   completedColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  environmentDecorGroup: {fileID: 576663071}
+  decorFadeDuration: 0.5
   bossIndicator: {fileID: 0}
   bossNodeSprite: {fileID: 0}
   finalBossSprite: {fileID: 0}
@@ -1615,6 +1617,7 @@ GameObject:
   - component: {fileID: 450048879}
   - component: {fileID: 450048881}
   - component: {fileID: 450048880}
+  - component: {fileID: 450048882}
   m_Layer: 5
   m_Name: Boss1
   m_TagString: Untagged
@@ -1679,6 +1682,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 450048878}
   m_CullTransparentMesh: 1
+--- !u!225 &450048882
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 450048878}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!1 &474242066
 GameObject:
   m_ObjectHideFlags: 0
@@ -2251,6 +2266,7 @@ GameObject:
   - component: {fileID: 576663068}
   - component: {fileID: 576663070}
   - component: {fileID: 576663069}
+  - component: {fileID: 576663071}
   m_Layer: 5
   m_Name: Boss3
   m_TagString: Untagged
@@ -2315,6 +2331,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 576663067}
   m_CullTransparentMesh: 1
+--- !u!225 &576663071
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 576663067}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!1 &647087036
 GameObject:
   m_ObjectHideFlags: 0
@@ -5206,7 +5234,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -128.8, y: -314.2}
+  m_AnchoredPosition: {x: 175.20003, y: -319.2}
   m_SizeDelta: {x: 80, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1535726776
@@ -5234,6 +5262,8 @@ MonoBehaviour:
   unlockedColor: {r: 1, g: 1, b: 1, a: 1}
   lockedColor: {r: 1, g: 1, b: 1, a: 1}
   completedColor: {r: 1, g: 1, b: 1, a: 1}
+  environmentDecorGroup: {fileID: 2011222409}
+  decorFadeDuration: 0.5
   bossIndicator: {fileID: 2011222405}
   bossNodeSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
   finalBossSprite: {fileID: 0}
@@ -6406,7 +6436,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -131, y: -313}
+  m_AnchoredPosition: {x: 173, y: -318}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1732419018
@@ -6570,6 +6600,8 @@ MonoBehaviour:
   unlockedColor: {r: 1, g: 1, b: 1, a: 1}
   lockedColor: {r: 1, g: 1, b: 1, a: 1}
   completedColor: {r: 1, g: 0.8509804, b: 0.2, a: 1}
+  environmentDecorGroup: {fileID: 450048882}
+  decorFadeDuration: 0.5
   bossIndicator: {fileID: 450048878}
   bossNodeSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
   finalBossSprite: {fileID: 0}
@@ -7444,6 +7476,7 @@ GameObject:
   - component: {fileID: 2011222406}
   - component: {fileID: 2011222408}
   - component: {fileID: 2011222407}
+  - component: {fileID: 2011222409}
   m_Layer: 5
   m_Name: Boss2
   m_TagString: Untagged
@@ -7508,6 +7541,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2011222405}
   m_CullTransparentMesh: 1
+--- !u!225 &2011222409
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2011222405}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!1 &2079208237
 GameObject:
   m_ObjectHideFlags: 0
@@ -7576,6 +7621,8 @@ MonoBehaviour:
   unlockedColor: {r: 1, g: 1, b: 1, a: 1}
   lockedColor: {r: 1, g: 1, b: 1, a: 1}
   completedColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  environmentDecorGroup: {fileID: 0}
+  decorFadeDuration: 0.5
   bossIndicator: {fileID: 0}
   bossNodeSprite: {fileID: 0}
   finalBossSprite: {fileID: 0}
