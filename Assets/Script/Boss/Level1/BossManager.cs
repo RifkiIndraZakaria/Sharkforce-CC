@@ -286,7 +286,7 @@ public class BossManager : MonoBehaviour
             battleCoroutine = null;
         }
 
-        TutorialManager.Instance?.ReportCustomObjective("BossDefeated");
+        ObjectiveManager.Instance?.ReportCustomObjective("BossDefeated");
         StartCoroutine(bossCinematic.PlayDeathSequence());
     }
 

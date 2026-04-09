@@ -12,6 +12,7 @@ public class SoundManager : MonoBehaviour
     [Header("Audio Sources")]
     [SerializeField] private AudioSource musicSource;
     [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioSource loopingSfxSource;
 
     private const string MUSIC_KEY = "MusicVolume";
     private const string SFX_KEY = "SFXVolume";
@@ -73,6 +74,65 @@ public class SoundManager : MonoBehaviour
         sfxSource.PlayOneShot(clip, SFXVolume);
     }
 
+    public void PlayLoopingSFX(AudioClip clip)
+    {
+        if (clip == null || loopingSfxSource == null)
+            return;
+
+        if (loopingSfxSource.isPlaying && loopingSfxSource.clip == clip)
+            return;
+
+        loopingSfxSource.Stop();
+        loopingSfxSource.clip = clip;
+        loopingSfxSource.loop = true;
+        loopingSfxSource.volume = SFXVolume;
+        loopingSfxSource.Play();
+    }
+
+    public void StopLoopingSFX(float fadeDuration = 0f)
+    {
+        if (loopingSfxSource == null)
+            return;
+
+        if (!loopingSfxSource.isPlaying && loopingSfxSource.clip == null)
+            return;
+
+        StopCoroutine(nameof(FadeOutLoopingSFX));
+
+        if (fadeDuration <= 0f)
+        {
+            loopingSfxSource.Stop();
+            loopingSfxSource.clip = null;
+            loopingSfxSource.loop = false;
+            loopingSfxSource.volume = SFXVolume;
+            return;
+        }
+
+        StartCoroutine(FadeOutLoopingSFX(fadeDuration));
+    }
+
+    public void PauseLoopingSFX()
+    {
+        if (loopingSfxSource == null || !loopingSfxSource.isPlaying)
+            return;
+
+        loopingSfxSource.Pause();
+    }
+
+    public void ResumeLoopingSFX()
+    {
+        if (loopingSfxSource == null)
+            return;
+
+        if (loopingSfxSource.clip == null)
+            return;
+
+        if (loopingSfxSource.isPlaying)
+            return;
+
+        loopingSfxSource.UnPause();
+    }
+
     public void SetMusicVolume(float value)
     {
         MusicVolume = Mathf.Clamp01(value);
@@ -101,6 +161,9 @@ public class SoundManager : MonoBehaviour
         float db = value > 0.001f ? Mathf.Log10(value) * 20f : -80f;
         audioMixer.SetFloat("SFXVolume", db);
         sfxSource.volume = value;
+
+        if (loopingSfxSource != null && loopingSfxSource.clip != null)
+            loopingSfxSource.volume = value;
     }
 
     private IEnumerator FadeMusic(AudioClip newClip, float duration)
@@ -155,6 +218,24 @@ public class SoundManager : MonoBehaviour
         musicSource.Stop();
         musicSource.volume = MusicVolume;
         currentMusicClip = null;
+    }
+
+    private IEnumerator FadeOutLoopingSFX(float duration)
+    {
+        float startVolume = loopingSfxSource.volume;
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            loopingSfxSource.volume = Mathf.Lerp(startVolume, 0f, elapsed / duration);
+            yield return null;
+        }
+
+        loopingSfxSource.Stop();
+        loopingSfxSource.clip = null;
+        loopingSfxSource.loop = false;
+        loopingSfxSource.volume = SFXVolume;
     }
 
     public AudioClip GetCurrentMusic()

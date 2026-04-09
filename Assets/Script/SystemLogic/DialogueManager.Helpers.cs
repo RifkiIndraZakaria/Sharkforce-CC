@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using DG.Tweening; // Jangan lupa tambahkan ini
 
@@ -56,6 +56,14 @@ public partial class DialogueManager
 
     private void UpdateCharacterVisuals(DialogueLine line, bool leftSpeaking)
     {
+        if (currentScene != null &&
+            currentScene.presentationMode == DialoguePresentationMode.TextOnly)
+        {
+            leftCharacterUI?.HideInstant();
+            rightCharacterUI?.HideInstant();
+            return;
+        }
+
         if (currentScene.leftCharacters != null)
         {
             leftCharacterUI.UpdateCharacter(
@@ -156,4 +164,30 @@ public partial class DialogueManager
         dialogueCanvasGroup.alpha = targetAlpha;
         if (panel != null) panel.localScale = targetScale;
     }
+
+    private void ConfigurePresentation(DialogueScene scene)
+    {
+        if (scene == null)
+            return;
+
+        if (scene.presentationMode == DialoguePresentationMode.TextOnly)
+        {
+            locationUI?.HideInstant();
+            leftCharacterUI?.HideInstant();
+            rightCharacterUI?.HideInstant();
+            return;
+        }
+
+        locationUI?.SetLocation(scene.locationName, scene.background, scene.useTransparentBackground);
+        leftCharacterUI?.SlideIn(scene.leftCharacters, 0);
+        rightCharacterUI?.SlideIn(scene.rightCharacters, 0);
+    }
+
+    private void RestorePresentationDefaults()
+    {
+        locationUI?.HideInstant();
+        leftCharacterUI?.HideInstant();
+        rightCharacterUI?.HideInstant();
+    }
 }
+

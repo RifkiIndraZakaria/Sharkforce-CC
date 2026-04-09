@@ -26,15 +26,23 @@ public partial class TutorialManager : MonoBehaviour
     private TutorialStep CurrentStep =>
         tutorialData.steps[currentStepIndex];
 
-    private ObjectiveData[] CurrentObjectives =>
-        CurrentStep.objectives;
-
     private void Awake() { Instance = this; }
+
+    private void OnEnable()
+    {
+        SubscribeObjectiveEvents();
+    }
+
+    private void OnDisable()
+    {
+        UnsubscribeObjectiveEvents();
+    }
 
     private void Start()
     {
         playerMovement = FindAnyObjectByType<PlayerFollowMouse>();
         playerHealth = FindAnyObjectByType<PlayerHealth>();
+        SubscribeObjectiveEvents();
         StartTutorial();
     }
 
@@ -142,207 +150,6 @@ public partial class TutorialManager : MonoBehaviour
     }
 
     // ==============================
-    // Update — cek objective berbasis frame
-    // ==============================
-
-    private void Update()
-    {
-        if (!isWaitingObjective || isCompleting) return;
-        if (CurrentObjectives == null) return;
-
-        foreach (var obj in CurrentObjectives)
-        {
-            if (obj.IsCompleted) continue;
-
-            switch (obj.objectiveType)
-            {
-                // ── Move: gerak ke arah tertentu ──────────────────
-                case TutorialObjectiveType.Move:
-                    CheckMoveObjective(obj);
-                    break;
-
-                // ── ReachPosition: dekati Transform target ─────────
-                case TutorialObjectiveType.ReachPosition:
-                    CheckReachPositionObjective(obj);
-                    break;
-
-                // ── SurviveTime: bertahan selama N detik ───────────
-                case TutorialObjectiveType.SurviveTime:
-                    CheckSurviveTimeObjective(obj);
-                    break;
-            }
-        }
-
-        CheckAllObjectivesComplete();
-    }
-
-    // ── Move ──────────────────────────────────────────────────────
-    private void CheckMoveObjective(ObjectiveData obj)
-    {
-        if (playerMovement == null) return;
-
-        Vector2 moved = (Vector2)playerMovement.transform.position
-                        - playerStartPosition;
-        float dot = Vector2.Dot(moved.normalized,
-                        obj.moveDirection.normalized);
-
-        if (dot > 0.5f && moved.magnitude >= obj.moveDistance)
-            IncrementObjective(obj);
-    }
-
-    // ── ReachPosition ─────────────────────────────────────────────
-    private void CheckReachPositionObjective(ObjectiveData obj)
-    {
-        if (playerMovement == null) return;
-        if (obj.targetPosition == null)
-        {
-            Debug.LogWarning($"[TutorialManager] Objective '{obj.objectiveDescription}' " +
-                             "tipe ReachPosition tapi targetPosition belum di-assign!");
-            return;
-        }
-
-        float dist = Vector2.Distance(
-            (Vector2)playerMovement.transform.position,
-            (Vector2)obj.targetPosition.position);
-
-        if (dist <= obj.reachRadius)
-            IncrementObjective(obj);
-    }
-
-    // ── SurviveTime ───────────────────────────────────────────────
-    private void CheckSurviveTimeObjective(ObjectiveData obj)
-    {
-        if (playerHealth != null && playerHealth.IsDead)
-        {
-            obj.surviveTimer = 0f;
-            tutorialUI.UpdateSurviveProgress(obj, 0,
-                Mathf.RoundToInt(obj.surviveSeconds)); // ← BENAR
-            return;
-        }
-
-        obj.surviveTimer += Time.deltaTime;
-        // Update progress bar dengan nilai detik, bukan count
-        int secondsLeft = Mathf.CeilToInt(
-            obj.surviveSeconds - obj.surviveTimer);
-        tutorialUI.UpdateSurviveProgress(obj,
-            Mathf.RoundToInt(obj.surviveTimer),
-            Mathf.RoundToInt(obj.surviveSeconds));
-
-        if (obj.surviveTimer >= obj.surviveSeconds)
-            IncrementObjective(obj);
-    }
-
-    // ==============================
-    // Report methods — dipanggil dari script lain
-    // ==============================
-
-    // ── Dash ──────────────────────────────────────────────────────
-    public void ReportDash()
-    {
-        if (!isWaitingObjective) return;
-        ReportObjective(TutorialObjectiveType.Dash, "", "");
-    }
-
-    // ── DestroyByTag (sistem lama, tetap kompatibel) ──────────────
-    public void ReportDestroyObject(string tag)
-    {
-        if (!isWaitingObjective) return;
-        ReportObjective(TutorialObjectiveType.DestroyByTag, tag, "");
-    }
-
-    // ── DestroyObject by ID (BARU) ────────────────────────────────
-    // Dipanggil oleh ObjectiveTarget.OnDestroy()
-    public void ReportDestroyById(string id)
-    {
-        if (!isWaitingObjective) return;
-        ReportObjective(TutorialObjectiveType.DestroyObject, "", id);
-    }
-
-    // ── CollectItem ───────────────────────────────────────────────
-    public void ReportCollectItem(string tag)
-    {
-        if (!isWaitingObjective) return;
-        ReportObjective(TutorialObjectiveType.CollectItem, tag, "");
-    }
-
-    // ── EnterWater ────────────────────────────────────────────────
-    public void ReportEnterWater()
-    {
-        if (!isWaitingObjective) return;
-        ReportObjective(TutorialObjectiveType.EnterWater, "", "");
-    }
-
-    // ── EnterZone by ID (BARU) ────────────────────────────────────
-    // Dipanggil oleh ObjectiveTarget.OnTriggerEnter2D()
-    public void ReportEnterZone(string id)
-    {
-        if (!isWaitingObjective) return;
-        ReportObjective(TutorialObjectiveType.EnterZone, "", id);
-    }
-
-    // ── Custom ────────────────────────────────────────────────────
-    public void ReportCustomObjective(string id)
-    {
-        if (!isWaitingObjective) return;
-        ReportObjective(TutorialObjectiveType.Custom, "", id);
-    }
-
-    // ── Core matching logic ───────────────────────────────────────
-    /// <summary>
-    /// Cocokkan laporan dengan objective yang belum selesai.
-    /// Matching priority:
-    ///   1. objectiveType harus sama
-    ///   2. Jika tipe pakai tag → targetTag harus cocok
-    ///   3. Jika tipe pakai id  → objectiveId harus cocok
-    /// </summary>
-    private void ReportObjective(TutorialObjectiveType type,
-                                  string tag, string id)
-    {
-        if (CurrentObjectives == null) return;
-
-        foreach (var obj in CurrentObjectives)
-        {
-            if (obj.IsCompleted) continue;
-            if (obj.objectiveType != type) continue;
-
-            // Cocokkan tag jika relevan
-            if (!string.IsNullOrEmpty(obj.targetTag) &&
-                obj.targetTag != tag) continue;
-
-            // Cocokkan id jika relevan
-            if (!string.IsNullOrEmpty(obj.objectiveId) &&
-                obj.objectiveId != id) continue;
-
-            IncrementObjective(obj);
-            break; // satu laporan = satu objective
-        }
-    }
-
-    // ==============================
-    // Increment & Check
-    // ==============================
-
-    private void IncrementObjective(ObjectiveData obj)
-    {
-        obj.currentCount++;
-        tutorialUI.UpdateObjectiveProgress(obj);
-
-        if (obj.IsCompleted)
-            tutorialUI.ShowSingleObjectiveComplete(obj);
-
-        CheckAllObjectivesComplete();
-    }
-
-    private void CheckAllObjectivesComplete()
-    {
-        if (isCompleting) return;
-        if (CurrentObjectives == null || CurrentObjectives.Length == 0) return;
-
-        if (AreCurrentObjectivesComplete())
-            StartCoroutine(CompleteStep());
-    }
-
-    // ==============================
     // Complete Step
     // ==============================
 
@@ -353,8 +160,9 @@ public partial class TutorialManager : MonoBehaviour
 
         SoundManager.Instance?.PlaySFX(CurrentStep.completionSound);
         tutorialUI.ShowAllObjectivesComplete();
+        ObjectiveManager.Instance?.ClearObjectives();
 
-        if (CurrentObjectives != null && CurrentObjectives.Length > 0)
+        if (CurrentStep.objectives != null && CurrentStep.objectives.Length > 0)
             GameManager.Instance?.CompleteObjective(
                 CurrentStep.objectiveScoreReward);
 
@@ -460,8 +268,10 @@ public partial class TutorialManager : MonoBehaviour
     private void CompleteTutorial()
     {
         isTutorialActive = false;
+        isWaitingObjective = false;
         Time.timeScale = 1f;
         playerHealth?.SetInvincible(false);
+        ObjectiveManager.Instance?.ClearObjectives();
         tutorialUI?.ClearSpotlight();
         tutorialUI.HidePanel();
 
@@ -521,5 +331,47 @@ public partial class TutorialManager : MonoBehaviour
         if (!hasObjectives) return;
 
         StartObjectivePhase(step, objectiveOnlyMode: false);
+    }
+
+    private void SubscribeObjectiveEvents()
+    {
+        if (ObjectiveManager.Instance == null)
+            return;
+
+        ObjectiveManager.Instance.ObjectiveUpdated -= HandleObjectiveUpdated;
+        ObjectiveManager.Instance.ObjectiveCompleted -= HandleObjectiveCompleted;
+        ObjectiveManager.Instance.ObjectivesSatisfied -= HandleObjectivesSatisfied;
+
+        ObjectiveManager.Instance.ObjectiveUpdated += HandleObjectiveUpdated;
+        ObjectiveManager.Instance.ObjectiveCompleted += HandleObjectiveCompleted;
+        ObjectiveManager.Instance.ObjectivesSatisfied += HandleObjectivesSatisfied;
+    }
+
+    private void UnsubscribeObjectiveEvents()
+    {
+        if (ObjectiveManager.Instance == null)
+            return;
+
+        ObjectiveManager.Instance.ObjectiveUpdated -= HandleObjectiveUpdated;
+        ObjectiveManager.Instance.ObjectiveCompleted -= HandleObjectiveCompleted;
+        ObjectiveManager.Instance.ObjectivesSatisfied -= HandleObjectivesSatisfied;
+    }
+
+    private void HandleObjectiveUpdated(ObjectiveRuntimeState objective)
+    {
+        tutorialUI?.UpdateObjectiveProgress(objective);
+    }
+
+    private void HandleObjectiveCompleted(ObjectiveRuntimeState objective)
+    {
+        tutorialUI?.ShowSingleObjectiveComplete(objective);
+    }
+
+    private void HandleObjectivesSatisfied()
+    {
+        if (!isWaitingObjective || isCompleting)
+            return;
+
+        StartCoroutine(CompleteStep());
     }
 }

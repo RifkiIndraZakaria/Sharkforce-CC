@@ -1,6 +1,18 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
 
+/// <summary>
+/// MapProgressData — ScriptableObject untuk data PERSISTEN lintas sesi.
+/// Disimpan ke disk via SaveSystem.SaveProgress().
+///
+/// ALUR KOIN:
+///   1. Pemain selesai level → GameManager.CompleteCurrentLevel() dipanggil
+///   2. MapManager.OnLevelCompleted(level, score) dipanggil
+///   3. MapProgressData.CompleteLevel(level, score, trash) dieksekusi
+///   4. Koin dihitung: earnedCoins = score / scorePerCoin (parameter)
+///   5. totalCoin += earnedCoins  (akumulasi persisten)
+///   6. SaveSystem.SaveProgress() menyimpan ke disk
+/// </summary>
 [CreateAssetMenu(fileName = "MapProgressData",
                  menuName = "Game/Map/Map Progress Data")]
 public class MapProgressData : ScriptableObject
@@ -19,19 +31,47 @@ public class MapProgressData : ScriptableObject
         public bool isUnlocked;
         public bool isCompleted;
         public int bestScore;
+        public int playCount;   // berapa kali level ini dimainkan (baru)
     }
 
+    // ══════════════════════════════════════════
+    // PERSISTENT FIELDS
+    // ══════════════════════════════════════════
+
     public List<LevelProgress> levelProgresses = new List<LevelProgress>();
-    public int totalTrashCollected; // untuk pojok kiri atas
-    public int totalCoin; // akumulasi dari semua level
+
+    [Tooltip("Total sampah yang dikumpulkan dari semua sesi.")]
+    public int totalTrashCollected;
+
+    [Tooltip("Total koin akumulasi dari semua sesi. Ini yang dipakai di UpgradeUI.")]
+    public int totalCoin;
+
+    [Tooltip("Total skor akumulasi dari semua sesi.")]
+    public int totalScoreAllTime;
+
     public int attackUpgradeLevel;
     public int speedUpgradeLevel;
     public int durabilityUpgradeLevel;
 
+    // ══════════════════════════════════════════
+    // QUERY
+    // ══════════════════════════════════════════
+
     public LevelProgress GetProgress(LevelData level)
     {
+        if (level == null) return null;
         foreach (var p in levelProgresses)
             if (p.level == level) return p;
+        return null;
+    }
+
+    /// <summary>Cari progress berdasarkan levelName (untuk load dari JSON).</summary>
+    public LevelProgress GetProgress(string levelName)
+    {
+        if (string.IsNullOrEmpty(levelName)) return null;
+        foreach (var p in levelProgresses)
+            if (p.level != null && p.level.levelName == levelName)
+                return p;
         return null;
     }
 
@@ -53,56 +93,59 @@ public class MapProgressData : ScriptableObject
         return p != null ? p.bestScore : 0;
     }
 
-    public void CompleteLevel(LevelData level, int score, int trashCount)
+    // ══════════════════════════════════════════
+    // LEVEL COMPLETION
+    // ══════════════════════════════════════════
+
+    /// <summary>
+    /// Catat level selesai, update best score, tambah koin akumulasi,
+    /// dan unlock level berikutnya.
+    ///
+    /// scorePerCoin harus diambil dari GameData.scorePerCoin agar konsisten.
+    /// </summary>
+    public void CompleteLevel(LevelData level, int score, int trashCount,
+                              float scorePerCoin = 100f)
     {
         var p = GetProgress(level);
-        if (p == null) return;
+        if (p == null)
+        {
+            Debug.LogWarning($"[MapProgressData] LevelProgress untuk '{level?.levelName}' tidak ditemukan.");
+            return;
+        }
 
         p.isCompleted = true;
-        totalTrashCollected += trashCount;
+        p.playCount = Mathf.Max(1, p.playCount + 1);
 
-        // 1. Simpan rekor skor tertinggi (Hanya untuk UI Bintang/Highscore)
+        // Best score — hanya update jika lebih tinggi
         if (score > p.bestScore)
-        {
             p.bestScore = score;
-        }
 
-        // 2. SISTEM KOIN BARU: Selalu tambahkan koin setiap kali selesai bermain
-        // Asumsi nilai konversi: 100 skor = 1 koin (Sesuaikan dengan di GameData)
-        int earnedCoins = Mathf.FloorToInt(score / 100f);
+        // Akumulasi global
+        totalTrashCollected += Mathf.Max(0, trashCount);
+        totalScoreAllTime += Mathf.Max(0, score);
 
+        // Konversi skor ke koin menggunakan parameter scorePerCoin
+        int earnedCoins = Mathf.FloorToInt(score / Mathf.Max(1f, scorePerCoin));
         if (earnedCoins > 0)
-        {
             totalCoin += earnedCoins;
-        }
 
-        // 3. Unlock level berikutnya
+        // Unlock level berikutnya
+        UnlockNextLevels(level);
+    }
+
+    private void UnlockNextLevels(LevelData completedLevel)
+    {
         foreach (var next in levelProgresses)
         {
-            if (next.level.requiredLevel == level)
-            {
+            if (next == null || next.level == null) continue;
+            if (next.level.requiredLevel == completedLevel)
                 next.isUnlocked = true;
-            }
         }
     }
 
-
-    public void ResetProgress()
-    {
-        totalTrashCollected = 0;
-        foreach (var p in levelProgresses)
-        {
-            p.isCompleted = false;
-            p.bestScore = 0;
-            p.isUnlocked = p.level.requiredLevel == null;
-        }
-
-        totalCoin = 0;
-        totalTrashCollected = 0;
-        attackUpgradeLevel = 0;
-        speedUpgradeLevel = 0;
-        durabilityUpgradeLevel = 0;
-    }
+    // ══════════════════════════════════════════
+    // UPGRADE
+    // ══════════════════════════════════════════
 
     public int GetUpgradeLevel(UpgradeType type)
     {
@@ -118,38 +161,49 @@ public class MapProgressData : ScriptableObject
     public void SetUpgradeLevel(UpgradeType type, int level)
     {
         int safeLevel = Mathf.Max(0, level);
-
         switch (type)
         {
-            case UpgradeType.Attack:
-                attackUpgradeLevel = safeLevel;
-                break;
-            case UpgradeType.Speed:
-                speedUpgradeLevel = safeLevel;
-                break;
-            case UpgradeType.Durability:
-                durabilityUpgradeLevel = safeLevel;
-                break;
+            case UpgradeType.Attack: attackUpgradeLevel = safeLevel; break;
+            case UpgradeType.Speed: speedUpgradeLevel = safeLevel; break;
+            case UpgradeType.Durability: durabilityUpgradeLevel = safeLevel; break;
         }
     }
 
-    // Cari progress berdasarkan nama level (untuk load dari JSON)
-    public LevelProgress GetProgress(string levelName)
+    // ══════════════════════════════════════════
+    // RESET & INIT
+    // ══════════════════════════════════════════
+
+    /// <summary>Reset semua progress (dipanggil dari OptionUI atau MapManager).</summary>
+    public void ResetProgress()
     {
         foreach (var p in levelProgresses)
-            if (p.level != null && p.level.levelName == levelName)
-                return p;
-        return null;
+        {
+            if (p == null) continue;
+            p.isCompleted = false;
+            p.bestScore = 0;
+            p.playCount = 0;
+            p.isUnlocked = p.level != null && p.level.requiredLevel == null;
+        }
+
+        totalCoin = 0;
+        totalTrashCollected = 0;
+        totalScoreAllTime = 0;
+        attackUpgradeLevel = 0;
+        speedUpgradeLevel = 0;
+        durabilityUpgradeLevel = 0;
     }
 
+    /// <summary>
+    /// Pastikan level pertama (tanpa requiredLevel) selalu terbuka.
+    /// Dipanggil setelah LoadProgress() selesai.
+    /// </summary>
     public void Initialize()
     {
         foreach (var p in levelProgresses)
         {
-            if (p.level == null) continue;
+            if (p == null || p.level == null) continue;
             if (p.level.requiredLevel == null)
                 p.isUnlocked = true;
         }
     }
-
 }

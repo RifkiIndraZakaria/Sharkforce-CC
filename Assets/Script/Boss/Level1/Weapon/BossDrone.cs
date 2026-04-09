@@ -321,6 +321,15 @@ public class BossDrone : MonoBehaviour
 
         foreach (var hit in hits)
         {
+            SeaweedWave rumput = hit.GetComponent<SeaweedWave>();
+            if (rumput != null)
+            {
+                // Dorongannya sedikit lebih pelan dibanding bom besar
+                float arah = (hit.transform.position.x > transform.position.x) ? 8f : -8f;
+                rumput.HitByShockwave(arah);
+                continue;
+            }
+
             PlayerHealth ph = hit.GetComponent<PlayerHealth>();
             if (ph == null || ph.IsDead) continue;
 

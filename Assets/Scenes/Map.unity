@@ -848,6 +848,50 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &245936392
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 245936394}
+  - component: {fileID: 245936393}
+  m_Layer: 0
+  m_Name: DisplayManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &245936393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 245936392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0508d1fa7e453f4880f0b2fe7793923, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DisplaySettingsManager
+--- !u!4 &245936394
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 245936392}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.02125, y: -1.35484, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &269623233
 GameObject:
   m_ObjectHideFlags: 0
@@ -1117,7 +1161,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -9136834448258697486, guid: 4cedebe35bca74a48ae8396ab0a0b2c7, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4cedebe35bca74a48ae8396ab0a0b2c7, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2512,6 +2556,7 @@ MonoBehaviour:
   audioMixer: {fileID: 24100000, guid: b3f5f2bb5d1cab74f9e5d331e12f78b9, type: 2}
   musicSource: {fileID: 1345925604}
   sfxSource: {fileID: 1688104097}
+  loopingSfxSource: {fileID: 0}
 --- !u!4 &657805110
 Transform:
   m_ObjectHideFlags: 0
@@ -2567,7 +2612,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -9136834448258697486, guid: 4cedebe35bca74a48ae8396ab0a0b2c7, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4cedebe35bca74a48ae8396ab0a0b2c7, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3423,8 +3468,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0.8300171, y: 0.4699707}
+  m_SizeDelta: {x: 117.96, y: 66.35}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &921173350
 MonoBehaviour:
@@ -3527,9 +3572,9 @@ MonoBehaviour:
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 1980, y: 1080}
+  m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 1
+  m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -3555,7 +3600,7 @@ Canvas:
   m_VertexColorAlwaysGammaSpace: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
-  m_SortingLayerID: 0
+  m_SortingLayerID: 835602445
   m_SortingOrder: 0
   m_TargetDisplay: 0
 --- !u!224 &951401329
@@ -3787,22 +3832,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   gameData: {fileID: 11400000, guid: 611d5315fbc98e141a89ff837edb214f, type: 2}
   sceneConfigs:
-  - sceneName: MainMenu
-    sceneType: 0
-  - sceneName: Archive
-    sceneType: 4
-  - sceneName: Option
-    sceneType: 9
-  - sceneName: Credit
-    sceneType: 10
+  - sceneName: FirstEncounter
+    sceneType: 2
   - sceneName: StoryPrologue
     sceneType: 1
-  - sceneName: LevelTutorial
-    sceneType: 5
-  - sceneName: Map
-    sceneType: 3
+  - sceneName: Archive
+    sceneType: 4
+  - sceneName: Credit
+    sceneType: 10
   - sceneName: Level1
     sceneType: 6
+  - sceneName: Level2
+    sceneType: 7
+  - sceneName: LevelTutorial
+    sceneType: 5
+  - sceneName: MainMenu
+    sceneType: 0
+  - sceneName: Map
+    sceneType: 3
+  - sceneName: Option
+    sceneType: 9
+  - sceneName: Upgrade
+    sceneType: 8
 --- !u!4 &1078013588
 Transform:
   m_ObjectHideFlags: 0
@@ -5019,6 +5070,50 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1359919115}
   m_CullTransparentMesh: 1
+--- !u!1 &1369365317
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1369365319}
+  - component: {fileID: 1369365318}
+  m_Layer: 0
+  m_Name: CursorManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1369365318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1369365317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 706077696359e3a4ebbcbb67d48e89aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CursorStateManager
+--- !u!4 &1369365319
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1369365317}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.00508, y: -2.28602, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1380435455
 GameObject:
   m_ObjectHideFlags: 0
@@ -7428,7 +7523,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -9136834448258697486, guid: 4cedebe35bca74a48ae8396ab0a0b2c7, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4cedebe35bca74a48ae8396ab0a0b2c7, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7869,3 +7964,5 @@ SceneRoots:
   - {fileID: 1763429613}
   - {fileID: 1078013588}
   - {fileID: 657805110}
+  - {fileID: 1369365319}
+  - {fileID: 245936394}

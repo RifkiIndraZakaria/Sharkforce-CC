@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 19fb7d3e6b264de47a1cade1099ad9fc, type: 3}
-  m_Name: PlayerMapProggress
+  m_Name: PlayerMapProgress
   m_EditorClassIdentifier: Assembly-CSharp::MapProgressData
   levelProgresses:
   - level: {fileID: 11400000, guid: 7e6de005cba5d554dbcf7e1fcb7a8308, type: 2}

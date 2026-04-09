@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections;
@@ -12,6 +12,7 @@ public class LocationUI : MonoBehaviour
     public void SetLocation(string name, Sprite background,
                             bool transparent = false)
     {
+        StopAllCoroutines();
         locationText.text = name;
 
         if (backgroundImage != null)
@@ -37,6 +38,23 @@ public class LocationUI : MonoBehaviour
 
         if (!string.IsNullOrEmpty(name))
             StartCoroutine(ShowBanner());
+    }
+
+    public void HideInstant()
+    {
+        StopAllCoroutines();
+
+        if (locationText != null)
+            locationText.text = string.Empty;
+
+        if (backgroundImage != null)
+        {
+            backgroundImage.sprite = null;
+            backgroundImage.color = Color.clear;
+        }
+
+        if (locationBanner != null)
+            locationBanner.alpha = 0f;
     }
 
     private IEnumerator ShowBanner()

@@ -13,17 +13,14 @@ MonoBehaviour:
   m_Name: GameData
   m_EditorClassIdentifier: Assembly-CSharp::GameData
   lifeTime: 0.1095806
-  trashCollected: 88
-  objectiveCompleted: 1
-  totalScore: 1130
-  coin: 11
-  deathCause: 
-  discoveredTrash:
-  - glassbottle
-  destroyedTrash:
-  - glassbottle
-  discoveredEnemies:
-  - mobcrab
-  defeatedEnemies:
-  - mobcrab
+  trashCollected: 3
+  objectiveCompleted: 3
+  totalScore: 225
+  coin: 2
+  deathCause: Tutorial Selesai
+  seenArchiveEntries: []
+  discoveredTrash: []
+  destroyedTrash: []
+  discoveredEnemies: []
+  defeatedEnemies: []
   scorePerCoin: 100

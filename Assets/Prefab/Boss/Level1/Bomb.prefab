@@ -112,3 +112,4 @@ MonoBehaviour:
   fallSpeed: 3
   warningDuration: 1.2
   rotationSpeed: 150
+  sfxExplode: {fileID: 8300000, guid: b632073f4028ad841990e32286720386, type: 3}

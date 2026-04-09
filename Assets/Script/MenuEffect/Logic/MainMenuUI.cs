@@ -17,8 +17,18 @@ public class MainMenuUI : MonoBehaviour
     [Header("Scene")]
     [SerializeField] private string gameScene = "LevelTutorial";
     [SerializeField] private string archiveScene = "Archive";
-    [SerializeField] private string optionScene = "Option";  // tambahkan
-    [SerializeField] private string creditScene = "Credit";  // tambahkan
+    [SerializeField] private string optionScene = "Option";
+    [SerializeField] private string creditScene = "Credit";
+
+    [Header("Transition Text")]
+    [SerializeField] private string startTransitionText = "Tutorial";
+    [SerializeField] private string startSubTransitionText = "";
+    [SerializeField] private string archiveTransitionText = "Archive";
+    [SerializeField] private string archiveSubTransitionText = "";
+    [SerializeField] private string optionTransitionText = "Options";
+    [SerializeField] private string optionSubTransitionText = "";
+    [SerializeField] private string creditTransitionText = "Credits";
+    [SerializeField] private string creditSubTransitionText = "";
 
     [Header("Transisi")]
     [SerializeField] private float transitionDuration = 0.5f;
@@ -38,22 +48,22 @@ public class MainMenuUI : MonoBehaviour
 
     public void OnStart()
     {
-        StartCoroutine(TransitionToScene(gameScene));
+        OpenScene(gameScene, startTransitionText, startSubTransitionText);
     }
 
     public void OnArchive()
     {
-        StartCoroutine(TransitionToScene(archiveScene));
+        OpenScene(archiveScene, archiveTransitionText, archiveSubTransitionText);
     }
 
     public void OnOption()
     {
-        StartCoroutine(TransitionToScene(optionScene));
+        OpenScene(optionScene, optionTransitionText, optionSubTransitionText);
     }
 
     public void OnCredit()
     {
-        StartCoroutine(TransitionToScene(creditScene));
+        OpenScene(creditScene, creditTransitionText, creditSubTransitionText);
     }
 
     public void OnQuit()
@@ -64,6 +74,20 @@ public class MainMenuUI : MonoBehaviour
     // ========================
     // Transisi scene
     // ========================
+
+    private void OpenScene(string sceneName, string transitionText = "", string subTransitionText = "")
+    {
+        if (string.IsNullOrWhiteSpace(sceneName))
+            return;
+
+        if (Transition.Instance != null)
+        {
+            Transition.Instance.TransitionToScene(sceneName, transitionText, subTransitionText);
+            return;
+        }
+
+        StartCoroutine(TransitionToScene(sceneName));
+    }
 
     private IEnumerator TransitionToScene(string sceneName)
     {

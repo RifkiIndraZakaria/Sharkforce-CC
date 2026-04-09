@@ -13,6 +13,7 @@ public class CrabEnemy : MonoBehaviour, IDamageable
         ApproachingTrash, // State baru untuk mendekati sampah
         PreparingJump,
         Jumping,
+        Retreating,
         Stunned,
         Dying,
         Dead
@@ -275,9 +276,11 @@ public class CrabEnemy : MonoBehaviour, IDamageable
 
     private IEnumerator RetreatRoutine()
     {
-        currentState = CrabState.Dying;
+        currentState = CrabState.Retreating;
         rb.gravityScale = 0f;
         rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+        transform.rotation = Quaternion.identity;
 
         Vector2 startPos = transform.position;
         float elapsed = 0f;
@@ -293,6 +296,7 @@ public class CrabEnemy : MonoBehaviour, IDamageable
 
         transform.position = spawnPosition;
         rb.gravityScale = 3f;
+        spriteRenderer.color = originalColor;
         StartCoroutine(EmergeRoutine());
     }
 
@@ -344,7 +348,7 @@ public class CrabEnemy : MonoBehaviour, IDamageable
     public void TakeHit(float damage = 1f)
     {
         if (isDead) return;
-        if (currentState == CrabState.Dying || currentState == CrabState.Dead) return;
+        if (currentState == CrabState.Dead) return;
 
         currentHealth -= damage;
 

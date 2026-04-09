@@ -11,6 +11,13 @@ public class HealthBarUI : MonoBehaviour
     [SerializeField] private Color colorMid = new Color(1f, 0.7f, 0f);
     [SerializeField] private Color colorLow = new Color(0.9f, 0.1f, 0.1f);
 
+    [Header("Glow Efek")]
+    [SerializeField] private Image glowImage; // Masukkan objek HealthGlow ke sini
+    [SerializeField] private float glowThreshold = 0.5f; // Batas HP (50%) untuk mulai glow
+    [SerializeField] private float criticalThreshold = 0.25f; // Batas HP (25%) untuk denyut cepat
+    [SerializeField] private float pulseSpeedMid = 3f; // Kecepatan kedip saat kuning
+    [SerializeField] private float pulseSpeedLow = 8f; // Kecepatan kedip saat merah (kritis)
+
     [Header("Animasi")]
     [SerializeField] private float smoothSpeed = 5f;
 
@@ -39,6 +46,13 @@ public class HealthBarUI : MonoBehaviour
         // Set nilai awal supaya bar tidak langsung kosong
         mat.SetFloat(FillAmountID, 1f);
         mat.SetColor(FillColorID, colorHigh);
+        // Pastikan glow mati di awal
+        if (glowImage != null)
+        {
+            Color startColor = glowImage.color;
+            startColor.a = 0f;
+            glowImage.color = startColor;
+        }
         RefreshImmediate();
     }
 
@@ -55,6 +69,8 @@ public class HealthBarUI : MonoBehaviour
 
         mat.SetFloat(FillAmountID, currentFill);
         mat.SetColor(FillColorID, GetHealthColor(currentFill));
+
+        UpdateGlowEffect();
     }
 
     public void UpdateHealthBar(float healthPercent)
@@ -68,6 +84,36 @@ public class HealthBarUI : MonoBehaviour
             return Color.Lerp(colorMid, colorHigh, (percent - 0.5f) * 2f);
         else
             return Color.Lerp(colorLow, colorMid, percent * 2f);
+    }
+
+    private void UpdateGlowEffect()
+    {
+        if (glowImage == null) return;
+
+        // Jika HP berada di bawah threshold (contoh: 50%)
+        if (currentFill <= glowThreshold)
+        {
+            // Tentukan kecepatan denyut. Makin rendah HP, makin cepat.
+            float currentPulseSpeed = currentFill <= criticalThreshold ? pulseSpeedLow : pulseSpeedMid;
+
+            // Salin warna bar darah saat ini (kuning atau merah)
+            Color targetGlowColor = GetHealthColor(currentFill);
+
+            // Buat efek denyut naik turun (0 sampai 1)
+            float pulse = (Mathf.Sin(Time.time * currentPulseSpeed) + 1f) / 2f;
+
+            // Batasi opacity agar tidak terlalu menutupi layar (maksimal 60%)
+            targetGlowColor.a = pulse * 0.6f;
+
+            glowImage.color = targetGlowColor;
+        }
+        else
+        {
+            // Pudar perlahan jika darah kembali penuh (misal setelah ambil item heal)
+            Color fadeColor = glowImage.color;
+            fadeColor.a = Mathf.Lerp(fadeColor.a, 0f, Time.deltaTime * 5f);
+            glowImage.color = fadeColor;
+        }
     }
 
     private void OnDestroy()

@@ -19,8 +19,6 @@ public class Transition : MonoBehaviour
     [SerializeField] private float fadeInDuration = 0.5f; // terang kembali
     [SerializeField] private float textFadeDuration = 0.3f;
 
-    private Canvas rootCanvas;
-
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -31,26 +29,14 @@ public class Transition : MonoBehaviour
 
         Instance = this;
         //DontDestroyOnLoad(gameObject);
-        //rootCanvas = GetComponent<Canvas>();
 
-        //if (rootCanvas != null)
-        //    rootCanvas.sortingOrder = 9999;
-
-        // UBAH ALPHA MENJADI 1f (Bukan 0f)
-        // Agar saat scene baru dimuat, layarnya langsung start dalam kondisi hitam penuh.
-        // Nanti otomatis dibuat transparan kembali oleh metode FadeIn() dari DialogueManager.
-        canvasGroup.alpha = 1f;
+        // Transparan di awal
+        canvasGroup.alpha = 0f;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
 
         if (transitionText != null) transitionText.alpha = 0f;
         if (subText != null) subText.alpha = 0f;
-    }
-
-    private void Start()
-    {
-        // Otomatis lakukan Fade In setiap kali scene baru dimulai
-        FadeIn();
     }
 
     // ==============================
@@ -62,7 +48,6 @@ public class Transition : MonoBehaviour
                                   string locationText = "",
                                   string subLocationText = "")
     {
-        PrepareForTransition();
         StartCoroutine(TransitionSequence(sceneName, null,
                         locationText, subLocationText));
     }
@@ -72,7 +57,6 @@ public class Transition : MonoBehaviour
                                      string locationText = "",
                                      string subLocationText = "")
     {
-        PrepareForTransition();
         StartCoroutine(TransitionSequence("", dialogueScene,
                         locationText, subLocationText));
     }
@@ -80,7 +64,6 @@ public class Transition : MonoBehaviour
     // Hanya fade in (saat scene baru dimuat)
     public void FadeIn()
     {
-        PrepareForTransition();
         StartCoroutine(FadeInOnly());
     }
 
@@ -93,6 +76,10 @@ public class Transition : MonoBehaviour
                                            string locationText,
                                            string subLocationText)
     {
+        bool hasDisplayText = HasDisplayText(locationText, subLocationText);
+
+        ResetTextVisual();
+
         // 1. Blokir input
         canvasGroup.blocksRaycasts = true;
 
@@ -100,14 +87,15 @@ public class Transition : MonoBehaviour
         yield return StartCoroutine(FadeToBlack());
 
         // 3. Tampilkan teks lokasi
-        if (!string.IsNullOrEmpty(locationText))
+        if (hasDisplayText)
             yield return StartCoroutine(ShowText(locationText, subLocationText));
 
         // 4. Tahan sebentar
         yield return new WaitForSecondsRealtime(holdDuration);
 
         // 5. Sembunyikan teks
-        yield return StartCoroutine(HideText());
+        if (hasDisplayText)
+            yield return StartCoroutine(HideText());
 
         // 6. Muat scene atau dialogue baru
         if (!string.IsNullOrEmpty(sceneName))
@@ -126,25 +114,14 @@ public class Transition : MonoBehaviour
         canvasGroup.blocksRaycasts = false;
     }
 
-    public void SnapToBlack()
-    {
-        PrepareForTransition();
-        if (canvasGroup != null)
-        {
-            canvasGroup.alpha = 1f;
-            canvasGroup.blocksRaycasts = true;
-        }
-    }
-
     private IEnumerator FadeToBlack()
     {
-        float startAlpha = canvasGroup.alpha; // Ambil nilai alpha saat ini
         float elapsed = 0f;
         while (elapsed < fadeOutDuration)
         {
             elapsed += Time.unscaledDeltaTime;
-            // Gunakan startAlpha, jangan hardcode 0f, agar tidak kembali transparan
-            canvasGroup.alpha = Mathf.Lerp(startAlpha, 1f, elapsed / fadeOutDuration);
+            canvasGroup.alpha = Mathf.Lerp(0f, 1f,
+                                 elapsed / fadeOutDuration);
             yield return null;
         }
         canvasGroup.alpha = 1f;
@@ -164,10 +141,24 @@ public class Transition : MonoBehaviour
         canvasGroup.interactable = false;
     }
 
+    public void SnapToBlack()
+    {
+        if (canvasGroup == null)
+            return;
+
+        StopAllCoroutines();
+        ResetTextVisual();
+        canvasGroup.alpha = 1f;
+        canvasGroup.blocksRaycasts = true;
+    }
+
     private IEnumerator ShowText(string main, string sub)
     {
-        transitionText.text = main;
-        subText.text = sub;
+        if (transitionText != null)
+            transitionText.text = main;
+
+        if (subText != null)
+            subText.text = sub;
 
         float elapsed = 0f;
         while (elapsed < textFadeDuration)
@@ -175,12 +166,22 @@ public class Transition : MonoBehaviour
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / textFadeDuration);
 
-            transitionText.alpha = Mathf.Lerp(0f, 1f, t);
-            if (!string.IsNullOrEmpty(sub))
+            if (transitionText != null)
+                transitionText.alpha = string.IsNullOrWhiteSpace(main)
+                    ? 0f
+                    : Mathf.Lerp(0f, 1f, t);
+
+            if (subText != null && !string.IsNullOrWhiteSpace(sub))
                 subText.alpha = Mathf.Lerp(0f, 0.7f, t);
 
             yield return null;
         }
+
+        if (transitionText != null)
+            transitionText.alpha = string.IsNullOrWhiteSpace(main) ? 0f : 1f;
+
+        if (subText != null)
+            subText.alpha = string.IsNullOrWhiteSpace(sub) ? 0f : 0.7f;
     }
 
     private IEnumerator HideText()
@@ -191,11 +192,16 @@ public class Transition : MonoBehaviour
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / textFadeDuration);
 
-            transitionText.alpha = Mathf.Lerp(1f, 0f, t);
-            subText.alpha = Mathf.Lerp(0.7f, 0f, t);
+            if (transitionText != null)
+                transitionText.alpha = Mathf.Lerp(transitionText.alpha, 0f, t);
+
+            if (subText != null)
+                subText.alpha = Mathf.Lerp(subText.alpha, 0f, t);
 
             yield return null;
         }
+
+        ResetTextVisual();
     }
 
     private IEnumerator FadeInOnly()
@@ -206,33 +212,35 @@ public class Transition : MonoBehaviour
 
     public IEnumerator FadeToBlackOnly()
     {
-        PrepareForTransition();
         canvasGroup.blocksRaycasts = true;
-        float startAlpha = canvasGroup.alpha;
         float elapsed = 0f;
         while (elapsed < fadeOutDuration)
         {
             elapsed += Time.unscaledDeltaTime;
-            canvasGroup.alpha = Mathf.Lerp(startAlpha, 1f, elapsed / fadeOutDuration);
+            canvasGroup.alpha = Mathf.Lerp(0f, 1f,
+                                 elapsed / fadeOutDuration);
             yield return null;
         }
         canvasGroup.alpha = 1f;
     }
 
-    private void PrepareForTransition()
+    private bool HasDisplayText(string main, string sub)
     {
-        gameObject.SetActive(true);
-        StopAllCoroutines();
+        return !string.IsNullOrWhiteSpace(main) || !string.IsNullOrWhiteSpace(sub);
+    }
 
-        //if (rootCanvas != null)
-        //    rootCanvas.sortingOrder = 9999;
-
-        //transform.SetAsLastSibling();
-
+    private void ResetTextVisual()
+    {
         if (transitionText != null)
+        {
+            transitionText.text = string.Empty;
             transitionText.alpha = 0f;
+        }
 
         if (subText != null)
+        {
+            subText.text = string.Empty;
             subText.alpha = 0f;
+        }
     }
 }

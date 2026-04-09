@@ -14,9 +14,16 @@ public class BossBomb : MonoBehaviour
     [SerializeField] private float fallSpeed = 8f;
     [SerializeField] private float warningDuration = 1.2f;
 
+    [Header("Knockback")]
+    [SerializeField] private float knockbackForce = 8f;
+    [SerializeField] private float knockbackDuration = 0.4f;
+    [SerializeField] private float upwardKnockbackBias = 0.5f;
+
     // --- TAMBAHAN BARU: Pengaturan Rotasi ---
     [Header("Rotation Setting")]
     [SerializeField] private float rotationSpeed = 150f; // Seberapa cepat bom berputar saat jatuh
+
+    [SerializeField] private AudioClip sfxExplode;
 
     private Vector3 targetPosition;
     private bool hasExploded = false;
@@ -129,6 +136,7 @@ public class BossBomb : MonoBehaviour
 
         if (warningCircle != null) Destroy(warningCircle);
 
+        SoundManager.Instance?.PlaySFX(sfxExplode);
         CameraShake.Instance?.Shake(0.4f, 1f);
 
         if (explosionEffectPrefab != null)
@@ -138,6 +146,16 @@ public class BossBomb : MonoBehaviour
 
         foreach (var hit in hits)
         {
+            SeaweedWave rumput = hit.GetComponent<SeaweedWave>();
+            if (rumput != null)
+            {
+                // Jika rumput di sebelah kanan bom, dorong ke kanan (positif 10)
+                // Jika di kiri, dorong ke kiri (negatif 10)
+                float arah = (hit.transform.position.x > transform.position.x) ? 10f : -10f;
+                rumput.HitByShockwave(arah);
+                continue; // Lanjut ke objek berikutnya di dalam loop
+            }
+
             DestructibleObject trash = hit.GetComponent<DestructibleObject>();
             if (trash != null)
             {
@@ -157,6 +175,7 @@ public class BossBomb : MonoBehaviour
             if (dash != null && dash.IsDashing) continue;
 
             ph.TakeDamage(damage, DeathCause.HitObstacle);
+            ApplyPlayerKnockback(hit.transform);
         }
 
         Destroy(gameObject);
@@ -166,5 +185,22 @@ public class BossBomb : MonoBehaviour
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, explosionRadius);
+    }
+
+    private void ApplyPlayerKnockback(Transform playerTransform)
+    {
+        if (playerTransform == null)
+            return;
+
+        PlayerKnockback knockback = playerTransform.GetComponent<PlayerKnockback>();
+        if (knockback == null)
+            return;
+
+        Vector2 knockbackDirection = ((Vector2)playerTransform.position - (Vector2)transform.position).normalized;
+        if (knockbackDirection.sqrMagnitude <= 0.0001f)
+            knockbackDirection = Vector2.up;
+
+        knockbackDirection.y += upwardKnockbackBias;
+        knockback.ApplyKnockback(knockbackDirection.normalized, knockbackForce, knockbackDuration);
     }
 }

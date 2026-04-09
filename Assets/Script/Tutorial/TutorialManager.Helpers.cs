@@ -20,12 +20,7 @@ public partial class TutorialManager
     {
         isWaitingObjective = false;
         isCompleting = false;
-
-        if (step.objectives != null)
-        {
-            foreach (var obj in step.objectives)
-                obj.Reset();
-        }
+        ObjectiveManager.Instance?.ClearObjectives();
 
         // --- UBAH BAGIAN INI ---
         if (!step.isMenuTutorial)
@@ -48,10 +43,24 @@ public partial class TutorialManager
 
         ActivateStepOverrideObjects(step);
 
+        ObjectiveManager objectiveManager = ObjectiveManager.Instance;
+        if (objectiveManager == null)
+        {
+            isWaitingObjective = false;
+            Debug.LogError("[TutorialManager] ObjectiveManager tidak ditemukan.");
+            return;
+        }
+
+        objectiveManager.BeginSession(
+            step.objectives,
+            step.requireAllObjectives,
+            new ObjectiveContext(playerMovement, playerHealth, playerStartPosition)
+        );
+
         if (objectiveOnlyMode)
-            tutorialUI.ShowObjectivesOnly(step.objectives);
+            tutorialUI.ShowObjectivesOnly(objectiveManager.ActiveObjectives);
         else
-            tutorialUI.ShowObjectives(step.objectives);
+            tutorialUI.ShowObjectives(objectiveManager.ActiveObjectives);
     }
 
     private void ActivateStepOverrideObjects(TutorialStep step)
@@ -80,17 +89,10 @@ public partial class TutorialManager
             playerStartPosition = playerMovement.transform.position;
     }
 
-    private bool AreCurrentObjectivesComplete()
-    {
-        return CurrentStep.requireAllObjectives
-            ? CurrentObjectives.All(o => o.IsCompleted)
-            : CurrentObjectives.Any(o => o.IsCompleted);
-    }
-
     private bool IsBossCompletionStep()
     {
-        return CurrentObjectives != null &&
-               CurrentObjectives.Any(o =>
+        return CurrentStep.objectives != null &&
+               CurrentStep.objectives.Any(o =>
                    o.objectiveId == "BossDefeated" ||
                    o.targetTag == "BossDefeated");
     }

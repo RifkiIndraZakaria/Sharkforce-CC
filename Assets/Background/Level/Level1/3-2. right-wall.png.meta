@@ -5,12 +5,6 @@ TextureImporter:
   - first:
       213: -2471352358186959233
     second: 3-2. right-wall_0
-  - first:
-      213: 8800122421775788534
-    second: 3-2. right-wall_1
-  - first:
-      213: 2148656508477563388
-    second: 3-2. right-wall_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -148,12 +142,12 @@ TextureImporter:
       name: 3-2. right-wall_0
       rect:
         serializedVersion: 2
-        x: 1699
+        x: 1914
         y: 0
-        width: 221
-        height: 1080
+        width: 437
+        height: 1439
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -170,7 +164,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 9e1e961b97657384fac663000ce23cc9
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -181,8 +175,6 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       3-2. right-wall_0: -2471352358186959233
-      3-2. right-wall_1: 8800122421775788534
-      3-2. right-wall_2: 2148656508477563388
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

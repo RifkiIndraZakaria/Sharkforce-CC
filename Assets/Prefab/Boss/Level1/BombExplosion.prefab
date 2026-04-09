@@ -9854,7 +9854,7 @@ MonoBehaviour:
   delay: 0.05
   enemyLayerMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 1024
 --- !u!1 &2978023998757652161
 GameObject:
   m_ObjectHideFlags: 0

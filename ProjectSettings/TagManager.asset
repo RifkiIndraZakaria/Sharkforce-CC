@@ -65,5 +65,8 @@ TagManager:
   - name: Water
     uniqueID: 3352841033
     locked: 0
+  - name: UI
+    uniqueID: 835602445
+    locked: 0
   m_RenderingLayers:
   - Default

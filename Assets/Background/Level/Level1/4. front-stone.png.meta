@@ -11,15 +11,6 @@ TextureImporter:
   - first:
       213: -6841247214201527162
     second: 4. front-stone_2
-  - first:
-      213: -5330555214301417239
-    second: 4. front-stone_3
-  - first:
-      213: 1896184455960320399
-    second: 4. front-stone_4
-  - first:
-      213: 4077621039191859169
-    second: 4. front-stone_5
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -61,9 +52,9 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
@@ -157,12 +148,12 @@ TextureImporter:
       name: 4. front-stone_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 1920
-        height: 164
+        x: 250
+        y: 490
+        width: 30
+        height: 7
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -175,11 +166,55 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: 4. front-stone_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2351
+        height: 372
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea249288f02b8cfb0800000000000000
+      internalID: -4627252837344525650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 4. front-stone_2
+      rect:
+        serializedVersion: 2
+        x: 277
+        y: 361
+        width: 51
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68423e8b7e10f01a0800000000000000
+      internalID: -6841247214201527162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 04d308cedc7dd75459f47b812bb9da91
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -192,10 +227,6 @@ TextureImporter:
       4. front-stone_0: -6167195673755719159
       4. front-stone_1: -4627252837344525650
       4. front-stone_2: -6841247214201527162
-      4. front-stone_3: -5330555214301417239
-      4. front-stone_4: 1896184455960320399
-      4. front-stone_5: 4077621039191859169
-      4. front-stone_6: 65866353
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

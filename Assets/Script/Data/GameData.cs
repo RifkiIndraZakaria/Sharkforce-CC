@@ -2,20 +2,50 @@
 using System.Collections.Generic;
 using System;
 
+/// <summary>
+/// GameData — ScriptableObject untuk data SESI (satu kali main).
+/// Data ini di-reset setiap StartSession() dipanggil oleh GameManager.
+///
+/// ARSITEKTUR SKOR & KOIN:
+///   • totalScore  — skor kotor selama sesi ini (trash + objective)
+///   • sessionCoin — koin yang DIPEROLEH dari sesi ini (totalScore / scorePerCoin)
+///                   Ini BUKAN totalCoin persisten. Nilainya ditransfer ke
+///                   MapProgressData.totalCoin saat level selesai.
+///   • coin        — alias publik untuk sessionCoin (backward-compatible)
+///
+/// Data archive (discoveredTrash, dll) bersifat persisten dan dimuat
+/// dari disk oleh SaveSystem.LoadArchiveProgress() saat game pertama jalan.
+/// </summary>
 [CreateAssetMenu(fileName = "GameData", menuName = "Game/GameData")]
 public class GameData : ScriptableObject
 {
     public event Action<int, int> OnScoreChanged;
+
+    // ══════════════════════════════════════════
+    // SESSION DATA (di-reset tiap StartSession)
+    // ══════════════════════════════════════════
 
     [Header("Session")]
     public float lifeTime;
     public int trashCollected;
     public int objectiveCompleted;
     public int totalScore;
+
+    /// <summary>
+    /// Koin yang diperoleh dalam sesi ini (bukan total akumulasi).
+    /// Dihitung ulang otomatis setiap AddScore().
+    /// Ditransfer ke MapProgressData.totalCoin saat level selesai.
+    /// </summary>
+    [Tooltip("Koin yang diperoleh sesi ini. Bukan total persisten.")]
     public int coin;
+
     public string deathCause;
 
-    [Header("Archive - Status Seen (Sudah Dilihat)")]
+    // ══════════════════════════════════════════
+    // PERSISTENT ARCHIVE DATA
+    // ══════════════════════════════════════════
+
+    [Header("Archive - Status Seen")]
     public List<string> seenArchiveEntries = new List<string>();
 
     [Header("Archive - Sampah")]
@@ -26,9 +56,19 @@ public class GameData : ScriptableObject
     public List<string> discoveredEnemies = new List<string>();
     public List<string> defeatedEnemies = new List<string>();
 
+    // ══════════════════════════════════════════
+    // SETTINGS
+    // ══════════════════════════════════════════
+
     [Header("Settings")]
+    [Tooltip("Berapa skor yang dibutuhkan untuk mendapat 1 koin. Harus sama dengan MapProgressData.")]
     public float scorePerCoin = 100f;
 
+    // ══════════════════════════════════════════
+    // SESSION CONTROL
+    // ══════════════════════════════════════════
+
+    /// <summary>Reset semua data sesi. Dipanggil oleh GameManager.StartSession().</summary>
     public void ResetSession()
     {
         lifeTime = 0f;
@@ -41,10 +81,18 @@ public class GameData : ScriptableObject
         NotifyScoreChanged();
     }
 
+    // ══════════════════════════════════════════
+    // SCORE
+    // ══════════════════════════════════════════
+
+    /// <summary>
+    /// Tambahkan skor dan hitung ulang koin sesi.
+    /// amount boleh negatif (untuk penalti), tapi totalScore tidak akan kurang dari 0.
+    /// </summary>
     public void AddScore(int amount)
     {
-        totalScore += amount;
-        coin = Mathf.FloorToInt(totalScore / scorePerCoin);
+        totalScore = Mathf.Max(0, totalScore + amount);
+        coin = Mathf.FloorToInt(totalScore / Mathf.Max(1f, scorePerCoin));
         NotifyScoreChanged();
     }
 
@@ -60,6 +108,10 @@ public class GameData : ScriptableObject
         return $"{minutes:00}:{seconds:00}";
     }
 
+    // ══════════════════════════════════════════
+    // ARCHIVE
+    // ══════════════════════════════════════════
+
     public void ResetArchiveProgress(bool saveAfterReset = true)
     {
         seenArchiveEntries.Clear();
@@ -72,52 +124,47 @@ public class GameData : ScriptableObject
             SaveSystem.SaveArchiveProgress(this);
     }
 
-    // Archive methods
     public void DiscoverTrash(string trashName)
     {
-        if (!discoveredTrash.Contains(trashName))
-        {
-            discoveredTrash.Add(trashName);
-            SaveSystem.SaveArchiveProgress(this);
-        }
+        if (string.IsNullOrEmpty(trashName)) return;
+        if (discoveredTrash.Contains(trashName)) return;
+
+        discoveredTrash.Add(trashName);
+        SaveSystem.SaveArchiveProgress(this);
     }
 
     public void DestroyTrash(string trashName)
     {
-        bool changed = false;
+        if (string.IsNullOrEmpty(trashName)) return;
 
         DiscoverTrash(trashName);
+
         if (!destroyedTrash.Contains(trashName))
         {
             destroyedTrash.Add(trashName);
-            changed = true;
-        }
-
-        if (changed)
-            SaveSystem.SaveArchiveProgress(this);
-    }
-
-    public void DiscoverEnemy(string enemyName)
-    {
-        if (!discoveredEnemies.Contains(enemyName))
-        {
-            discoveredEnemies.Add(enemyName);
             SaveSystem.SaveArchiveProgress(this);
         }
     }
 
-    public void DefeatEnemy(string enemyName)
+    public void DiscoverEnemy(string enemyId)
     {
-        bool changed = false;
+        if (string.IsNullOrEmpty(enemyId)) return;
+        if (discoveredEnemies.Contains(enemyId)) return;
 
-        DiscoverEnemy(enemyName);
-        if (!defeatedEnemies.Contains(enemyName))
+        discoveredEnemies.Add(enemyId);
+        SaveSystem.SaveArchiveProgress(this);
+    }
+
+    public void DefeatEnemy(string enemyId)
+    {
+        if (string.IsNullOrEmpty(enemyId)) return;
+
+        DiscoverEnemy(enemyId);
+
+        if (!defeatedEnemies.Contains(enemyId))
         {
-            defeatedEnemies.Add(enemyName);
-            changed = true;
-        }
-
-        if (changed)
+            defeatedEnemies.Add(enemyId);
             SaveSystem.SaveArchiveProgress(this);
+        }
     }
 }

@@ -50,10 +50,10 @@ public class PlayerUpgradeApplier : MonoBehaviour
         playerFollowMouse?.ApplySpeedUpgrade(progress.speedUpgradeLevel, speedPerLevel);
         playerHealth?.ApplyDurabilityUpgrade(progress.durabilityUpgradeLevel, healthPerLevel);
 
-        Debug.Log(
-            $"[PlayerUpgradeApplier] Finished upgrades | finalAttack={playerDash?.DashDamage.ToString() ?? "null"} | finalSpeed={playerFollowMouse?.maxSpeed.ToString("F2") ?? "null"} | finalHealth={playerHealth?.MaxHealth.ToString("F0") ?? "null"}",
-            this
-        );
+        //Debug.Log(
+        //    $"[PlayerUpgradeApplier] Finished upgrades | finalAttack={playerDash?.DashDamage.ToString() ?? "null"} | finalSpeed={playerFollowMouse?.maxSpeed.ToString("F2") ?? "null"} | finalHealth={playerHealth?.MaxHealth.ToString("F0") ?? "null"}",
+        //    this
+        //);
     }
 
     private void ResolveReferences()

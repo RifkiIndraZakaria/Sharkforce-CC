@@ -12,6 +12,7 @@ public class PlayerStun : MonoBehaviour
     private Rigidbody2D rb;
     private GameObject activeStunEffect;
     private PlayerReferenceBinder referenceBinder;
+    private RigidbodyConstraints2D originalConstraints;
 
     public bool IsStunned { get; private set; }
 
@@ -22,6 +23,12 @@ public class PlayerStun : MonoBehaviour
         playerHealth = referenceBinder != null ? referenceBinder.PlayerHealth : GetComponent<PlayerHealth>();
         dash = referenceBinder != null ? referenceBinder.PlayerDash : GetComponent<PlayerDash>();
         rb = referenceBinder != null ? referenceBinder.PlayerRigidbody : GetComponent<Rigidbody2D>();
+    }
+
+    private void OnDisable()
+    {
+        if (rb != null)
+            rb.constraints = originalConstraints;
     }
 
     public void ApplyStun(float duration)
@@ -38,6 +45,7 @@ public class PlayerStun : MonoBehaviour
             yield break;
 
         IsStunned = true;
+        originalConstraints = rb.constraints;
 
         // 1. Hentikan aksi yang sedang berjalan
         if (dash != null && dash.IsDashing) dash.ForceStopDash();
@@ -48,6 +56,8 @@ public class PlayerStun : MonoBehaviour
 
         // 3. Hentikan momentum fisik
         rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+        rb.constraints = RigidbodyConstraints2D.FreezePosition | RigidbodyConstraints2D.FreezeRotation;
 
         // 4. Munculkan efek visual jika ada
         if (stunEffectPrefab != null)
@@ -64,9 +74,12 @@ public class PlayerStun : MonoBehaviour
 
         if (BossCinematic.Instance != null && BossCinematic.Instance.IsPlayingCinematic)
         {
+            rb.constraints = originalConstraints;
             IsStunned = false;
             yield break;
         }
+
+        rb.constraints = originalConstraints;
 
         if (playerHealth != null && playerHealth.IsDead) yield break;
         if (movement != null) movement.enabled = true;

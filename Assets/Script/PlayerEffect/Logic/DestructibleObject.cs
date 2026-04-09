@@ -444,7 +444,7 @@ public partial class DestructibleObject : MonoBehaviour, IDamageable
 
     private void DestroyObject(GameObject destroyer = null)
     {
-        TutorialManager.Instance?.ReportDestroyObject(data.objectName);
+        ObjectiveManager.Instance?.ReportDestroyObject(data.objectName);
         if (isDestroyed) return;
         isDestroyed = true;
 

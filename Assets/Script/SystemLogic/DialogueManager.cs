@@ -98,10 +98,7 @@ public partial class DialogueManager : MonoBehaviour
         currentLineIndex = 0;
         dialogueHistory.Clear();
 
-        locationUI.SetLocation(scene.locationName, scene.background);
-
-        leftCharacterUI.SlideIn(scene.leftCharacters, 0);
-        rightCharacterUI.SlideIn(scene.rightCharacters, 0);
+        ConfigurePresentation(scene);
 
         ShowLine(currentLineIndex);
     }
@@ -341,7 +338,7 @@ public partial class DialogueManager : MonoBehaviour
 
             if (currentScene.nextLevel != null && GameManager.Instance != null)
             {
-                GameManager.Instance.SetCurrentLevel(currentScene.nextLevel);
+                GameManager.Instance.BeginLevelSession(currentScene.nextLevel);
             }
 
             Transition.Instance?.TransitionToScene(
@@ -356,5 +353,8 @@ public partial class DialogueManager : MonoBehaviour
         {
             dialogueCanvasGroup.alpha = 0f;
         }
+
+        RestorePresentationDefaults();
     }
 }
+

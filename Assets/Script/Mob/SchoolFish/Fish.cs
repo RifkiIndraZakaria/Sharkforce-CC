@@ -25,10 +25,13 @@ public class Fish : MonoBehaviour
     private Vector2 velocity;
     private Vector2 scatterDirection;
     private float bobTimer;
+    private float flipTimeoutTimer;
+    private const float MAX_FLIP_TIME = 0.3f;
 
     // Status animasi
     private bool isFacingRight = false; // Jika sprite asli menghadap KIRI, biarkan false
     private bool isFlipping = false;
+
 
     // ── Public ────────────────────────────────────────────────
     public Vector2 LogicalPosition => logicalPosition;
@@ -133,8 +136,18 @@ public class Fish : MonoBehaviour
     // ── Logika Visual & Animasi (Flip) ────────────────────────
     private void UpdateVisuals()
     {
-        // Jika sedang dalam proses animasi balik badan, abaikan input arah baru
-        if (isFlipping) return;
+        // Jika sedang flipping, jalankan timer failsafe
+        if (isFlipping)
+        {
+            flipTimeoutTimer -= Time.deltaTime;
+            // Jika melebihi batas waktu tapi event tidak terpanggil, panggil paksa!
+            if (flipTimeoutTimer <= 0f)
+            {
+                Debug.LogWarning("[Fish] Failsafe aktif! Animation Event OnFlipFinished tidak terpanggil.");
+                OnFlipFinished();
+            }
+            return; // Abaikan input arah baru selama proses flip berlangsung
+        }
 
         // Cek arah gerak ikan berdasarkan velocity
         if (Mathf.Abs(velocity.x) > 0.1f)
@@ -153,6 +166,7 @@ public class Fish : MonoBehaviour
     {
         isFlipping = true;
         isFacingRight = movingRight;
+        flipTimeoutTimer = MAX_FLIP_TIME; // Reset timer failsafe
 
         // 1. Matikan visual normal, nyalakan visual flip
         if (normalRoot != null) normalRoot.SetActive(false);
@@ -165,7 +179,7 @@ public class Fish : MonoBehaviour
         }
         else
         {
-            // Fallback instan: Jika tidak sengaja lupa pasang Animator
+            // Fallback instan
             OnFlipFinished();
         }
     }
@@ -176,21 +190,18 @@ public class Fish : MonoBehaviour
     /// </summary>
     public void OnFlipFinished()
     {
-        // 1. Matikan visual flip, kembalikan ke visual normal
         if (flipRoot != null) flipRoot.SetActive(false);
         if (normalRoot != null) normalRoot.SetActive(true);
 
-        // 2. Balik arah menggunakan Local Scale X pada NormalRoot
-        // PENTING: Jika sprite asli menghadap KIRI, rumusnya: isFacingRight ? -1f : 1f;
-        // PENTING: Jika sprite asli menghadap KANAN, rumusnya: isFacingRight ? 1f : -1f;
-        float scaleX = isFacingRight ? -1f : 1f;
+        // UBAH BARIS INI: 
+        // Jika sprite asli menghadap KANAN, maka saat bergerak ke KANAN scale = 1, saat ke KIRI scale = -1
+        float scaleX = isFacingRight ? 1f : -1f;
 
         if (normalRoot != null)
         {
             normalRoot.transform.localScale = new Vector3(scaleX, 1f, 1f);
         }
 
-        // 3. Status selesai
         isFlipping = false;
     }
 

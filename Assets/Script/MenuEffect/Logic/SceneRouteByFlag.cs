@@ -11,6 +11,10 @@ public class SceneRouteByFlag : MonoBehaviour
     [SerializeField] private string firstScene = "StoryPrologue";
     [SerializeField] private string repeatScene = "Maps";
     [SerializeField] private bool useTransition = true;
+    [SerializeField] private string firstTransitionText = "";
+    [SerializeField] private string firstSubTransitionText = "";
+    [SerializeField] private string repeatTransitionText = "";
+    [SerializeField] private string repeatSubTransitionText = "";
 
     private void Awake()
     {
@@ -20,7 +24,7 @@ public class SceneRouteByFlag : MonoBehaviour
 
     public void Route()
     {
-        string targetScene = GetTargetScene();
+        SceneTransitionRequest route = GetTargetRoute();
 
         if (!string.IsNullOrWhiteSpace(flagKey) &&
             markFlagAsSeenOnFirstRoute &&
@@ -29,16 +33,35 @@ public class SceneRouteByFlag : MonoBehaviour
             SaveSystem.SetBoolFlag(flagKey, true);
         }
 
-        LoadScene(targetScene);
+        LoadScene(route);
     }
 
     public string GetTargetScene()
+    {
+        return GetTargetRoute().sceneName;
+    }
+
+    public SceneTransitionRequest GetTargetRoute()
     {
         bool hasSeen = string.IsNullOrWhiteSpace(flagKey)
             ? defaultFlagValue
             : SaveSystem.GetBoolFlag(flagKey, defaultFlagValue);
 
-        return hasSeen ? repeatScene : firstScene;
+        return hasSeen
+            ? new SceneTransitionRequest
+            {
+                sceneName = repeatScene,
+                useTransition = useTransition,
+                transitionText = repeatTransitionText,
+                subTransitionText = repeatSubTransitionText
+            }
+            : new SceneTransitionRequest
+            {
+                sceneName = firstScene,
+                useTransition = useTransition,
+                transitionText = firstTransitionText,
+                subTransitionText = firstSubTransitionText
+            };
     }
 
     public void ResetFlag()
@@ -49,21 +72,9 @@ public class SceneRouteByFlag : MonoBehaviour
         Debug.Log($"SceneRouteByFlag: flag '{flagKey}' direset.", this);
     }
 
-    private void LoadScene(string sceneName)
+    private void LoadScene(SceneTransitionRequest request)
     {
-        if (string.IsNullOrWhiteSpace(sceneName))
-        {
-            Debug.LogWarning("SceneRouteByFlag: sceneName kosong.", this);
-            return;
-        }
-
-        if (useTransition && Transition.Instance != null)
-        {
-            Transition.Instance.TransitionToScene(sceneName);
-            return;
-        }
-
-        GameManager.Instance?.LoadScene(sceneName);
+        SceneTransitionLoader.Load(request, this);
     }
 
     [ContextMenu("Route Now")]

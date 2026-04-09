@@ -94,15 +94,4 @@ public class ObjectiveData
     [Tooltip("Berapa detik player harus bertahan.")]
     public float surviveSeconds = 10f;
 
-    // ── Runtime (disembunyikan dari Inspector) ────────────────────
-    [HideInInspector] public int currentCount = 0;
-    [HideInInspector] public float surviveTimer = 0f;
-
-    public bool IsCompleted => currentCount >= requiredCount;
-
-    public void Reset()
-    {
-        currentCount = 0;
-        surviveTimer = 0f;
-    }
 }

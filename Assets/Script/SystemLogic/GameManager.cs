@@ -42,14 +42,26 @@ public partial class GameManager : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
+        Debug.Log($"[GameManager] Awake on {name}, instance sekarang: {Instance}");
+
+        //if (Instance != null && Instance != this)
+        //{
+        //    Debug.LogWarning($"[GameManager] Destroy duplicate: {name}");
+        //    Destroy(gameObject);
+        //    return;
+        //}
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        Debug.Log($"[GameManager] Set Instance: {name}");
+
+        if (GetComponent<CursorStateManager>() == null)
+            gameObject.AddComponent<CursorStateManager>();
+        if (GetComponent<DisplaySettingsManager>() == null)
+            gameObject.AddComponent<DisplaySettingsManager>();
+        if (GetComponent<ObjectiveManager>() == null)
+            gameObject.AddComponent<ObjectiveManager>();
+
         SaveSystem.LoadArchiveProgress(gameData);
     }
 
@@ -60,6 +72,7 @@ public partial class GameManager : MonoBehaviour
 
     private void OnDisable()
     {
+        Debug.LogWarning($"[GameManager] OnDisable: {name}", this);
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
@@ -80,17 +93,30 @@ public partial class GameManager : MonoBehaviour
         gameData.lifeTime += Time.deltaTime;
     }
 
+    private void OnDestroy()
+    {
+        Debug.LogWarning($"[GameManager] OnDestroy: {name}", this);
+    }
+
+    // ══════════════════════════════════════════
+    // SESSION
+    // ══════════════════════════════════════════
+
     public void StartSession()
     {
         gameData.ResetSession();
         isTracking = true;
     }
 
-    public void EndSession(string deathCause)
+    public void EndSession(string cause)
     {
         isTracking = false;
-        gameData.deathCause = deathCause;
+        gameData.deathCause = cause;
     }
+
+    // ══════════════════════════════════════════
+    // SCORE & TRASH
+    // ══════════════════════════════════════════
 
     public void AddTrash(string trashName)
     {
@@ -110,72 +136,89 @@ public partial class GameManager : MonoBehaviour
         gameData.AddScore(scoreReward);
     }
 
+    // ══════════════════════════════════════════
+    // LEVEL COMPLETION
+    // ══════════════════════════════════════════
+
+    /// <summary>
+    /// Simpan hasil level ke PlayerPrefs agar dibaca MapManager saat kembali ke Map.
+    /// Dipanggil sebelum Show() di ResultUI agar MapManager bisa memproses hasilnya.
+    /// </summary>
+    public void CompleteCurrentLevel()
+    {
+        string levelName = currentLevel != null
+            ? currentLevel.levelName
+            : SceneManager.GetActiveScene().name;
+
+        string sceneName = currentLevel != null
+            ? currentLevel.sceneName
+            : SceneManager.GetActiveScene().name;
+
+        SaveLevelResult(levelName, sceneName, gameData.totalScore, gameData.trashCollected);
+
+        if (currentLevel == null)
+            Debug.Log($"[GameManager] CompleteCurrentLevel: currentLevel null, pakai nama scene '{levelName}'");
+    }
+
+    private void SaveLevelResult(string levelName, string sceneName, int score, int trash)
+    {
+        PlayerPrefs.SetString("LastCompletedLevel", levelName);
+        PlayerPrefs.SetString("LastCompletedScene", sceneName);
+        PlayerPrefs.SetInt("LastScore", score);
+        PlayerPrefs.SetInt("LastTrash", trash);
+        PlayerPrefs.Save();
+        Debug.Log($"[GameManager] Hasil level disimpan: level={levelName}, scene={sceneName}, score={score}, trash={trash}");
+    }
+
+    // ══════════════════════════════════════════
+    // SCENE
+    // ══════════════════════════════════════════
+
     public void LoadScene(string sceneName)
     {
         SceneManager.LoadScene(sceneName);
     }
 
-    // Helper — cek tipe scene saat ini
     public SceneType GetCurrentSceneType()
     {
         string currentScene = SceneManager.GetActiveScene().name;
-
         return TryGetSceneType(currentScene, out SceneType sceneType)
             ? sceneType
             : SceneType.MainMenu;
     }
 
-    // Di GameManager.cs
+    public void BeginLevelSession(LevelData level)
+    {
+        if (level == null)
+        {
+            Debug.LogError("[GameManager] BeginLevelSession: level null!");
+            return;
+        }
+
+        currentLevel = level;
+        Debug.Log($"[GameManager] BeginLevelSession: {level.levelName}");
+        StartSession();
+    }
+
     public void SetCurrentLevel(LevelData level)
     {
         if (level == null)
         {
-            Debug.LogError("SetCurrentLevel: level null!");
+            Debug.LogError("[GameManager] SetCurrentLevel: level null!");
             return;
         }
-
-        Debug.Log($"SetCurrentLevel: {level.levelName}, type: {level.GetType().FullName}");
+        Debug.Log($"[GameManager] SetCurrentLevel: {level.levelName}");
         currentLevel = level;
     }
 
-    // Dipanggil saat level selesai
-    public void CompleteCurrentLevel()
-    {
+    // ══════════════════════════════════════════
+    // ARCHIVE
+    // ══════════════════════════════════════════
 
-        if (currentLevel == null)
-        {
-            // Coba cari level berdasarkan scene aktif
-            string sceneName = UnityEngine.SceneManagement
-                               .SceneManager.GetActiveScene().name;
-
-            // Simpan hasil dengan nama scene sebagai identifier
-            SaveLevelResult(sceneName, gameData.totalScore,
-                            gameData.trashCollected);
-
-            Debug.Log($"CurrentLevel null, pakai nama scene: {sceneName}");
-            return;
-        }
-
-        SaveLevelResult(currentLevel.levelName, gameData.totalScore,
-                        gameData.trashCollected);
-    }
-
-    // Simpan hasil level sementara
-    private void SaveLevelResult(string levelName, int score, int trash)
-    {
-        PlayerPrefs.SetString("LastCompletedLevel", levelName);
-        PlayerPrefs.SetInt("LastScore", score);
-        PlayerPrefs.SetInt("LastTrash", trash);
-        PlayerPrefs.Save();
-        Debug.Log($"Hasil level disimpan: {levelName}, score: {score}");
-    }
-
-    // Fungsi untuk mematikan status "NEW"
     public void MarkArchiveEntryAsSeen(string entryId)
     {
         if (string.IsNullOrEmpty(entryId)) return;
 
-        // Jika belum ada di catatan, masukkan ke catatan lalu Save
         if (!gameData.seenArchiveEntries.Contains(entryId))
         {
             gameData.seenArchiveEntries.Add(entryId);

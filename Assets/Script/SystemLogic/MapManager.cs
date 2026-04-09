@@ -43,13 +43,10 @@ public class MapManager : MonoBehaviour
         SaveSystem.LoadProgress(mapData.progressData);
         mapData.progressData.Initialize();
 
-        // 1. TAMBAHKAN INI: Inisialisasi semua node secara terpusat agar tidak bentrok
         foreach (LevelNode node in allNodes)
         {
             if (node != null && node.Data != null)
-            {
                 node.Setup(node.Data, mapData.progressData);
-            }
         }
 
         BuildConnections();
@@ -74,8 +71,7 @@ public class MapManager : MonoBehaviour
 
         foreach (MapConnection connection in connections)
         {
-            if (connection == null || connection.drawer == null)
-                continue;
+            if (connection == null || connection.drawer == null) continue;
 
             LevelData targetLevel = connection.toNode != null ? connection.toNode.Data : null;
             bool isTemporarilyHidden = targetLevel != null && hiddenLevels != null && hiddenLevels.Contains(targetLevel);
@@ -93,10 +89,7 @@ public class MapManager : MonoBehaviour
         mapHUD?.UpdateCoinCount();
 
         UpgradeButtonNotifier notifier = FindFirstObjectByType<UpgradeButtonNotifier>();
-        if (notifier != null)
-        {
-            notifier.RefreshNotification();
-        }
+        notifier?.RefreshNotification();
     }
 
     public void OnLevelCompleted(LevelData level, int score)
@@ -114,53 +107,69 @@ public class MapManager : MonoBehaviour
     {
         if (level == null)
         {
-            Debug.LogError("LevelData null!");
+            Debug.LogError("[MapManager] LevelData null!");
             return;
         }
 
         if (!Progress.IsUnlocked(level)) return;
 
-        GameManager.Instance?.SetCurrentLevel(level);
+        GameManager.Instance?.BeginLevelSession(level);
         Transition.Instance?.TransitionToScene(level.sceneName, level.levelName);
     }
+
+    // ══════════════════════════════════════════
+    // PENDING RESULT (dari PlayerPrefs setelah balik ke Map)
+    // ══════════════════════════════════════════
 
     private PendingUnlockResult ProcessPendingLevelResult()
     {
         string levelName = PlayerPrefs.GetString("LastCompletedLevel", "");
-        if (string.IsNullOrEmpty(levelName))
+        string sceneName = PlayerPrefs.GetString("LastCompletedScene", "");
+
+        if (string.IsNullOrEmpty(levelName) && string.IsNullOrEmpty(sceneName))
             return new PendingUnlockResult();
 
         int score = PlayerPrefs.GetInt("LastScore", 0);
         int trash = PlayerPrefs.GetInt("LastTrash", 0);
 
-        PendingUnlockResult result = new PendingUnlockResult();
-        LevelData completedLevel = FindLevelByName(levelName);
-        if (completedLevel != null)
-            result = ApplyLevelCompletion(completedLevel, score, trash, true);
-
+        // Hapus PlayerPrefs SEBELUM apply agar tidak diproses dua kali
         PlayerPrefs.DeleteKey("LastCompletedLevel");
+        PlayerPrefs.DeleteKey("LastCompletedScene");
         PlayerPrefs.DeleteKey("LastScore");
         PlayerPrefs.DeleteKey("LastTrash");
         PlayerPrefs.Save();
 
-        return result;
+        LevelData completedLevel = FindLevelByIdentifier(levelName, sceneName);
+        if (completedLevel == null)
+        {
+            Debug.LogWarning($"[MapManager] Level '{levelName}' / scene '{sceneName}' tidak ditemukan di MapProgressData.");
+            return new PendingUnlockResult();
+        }
+
+        return ApplyLevelCompletion(completedLevel, score, trash, true);
     }
 
+    /// <summary>
+    /// Terapkan hasil level ke MapProgressData dan simpan.
+    /// scorePerCoin diambil dari GameData agar konsisten dengan sistem skor.
+    /// </summary>
     private PendingUnlockResult ApplyLevelCompletion(LevelData level,
                                                      int score,
                                                      int trash,
                                                      bool saveProgress)
     {
         PendingUnlockResult result = new PendingUnlockResult();
-        if (level == null)
-            return result;
+        if (level == null) return result;
 
         HashSet<LevelData> unlockedBefore = new HashSet<LevelData>(
             mapData.progressData.levelProgresses
                 .Where(p => p != null && p.level != null && p.isUnlocked)
                 .Select(p => p.level));
 
-        mapData.progressData.CompleteLevel(level, score, trash);
+        // Ambil scorePerCoin dari GameData agar satu sumber kebenaran
+        float scorePerCoin = GameManager.Instance?.Data.scorePerCoin ?? 100f;
+
+        mapData.progressData.CompleteLevel(level, score, trash, scorePerCoin);
         result.completedLevel = level;
         result.newlyUnlockedLevels = mapData.progressData.levelProgresses
             .Where(p => p != null && p.level != null && p.isUnlocked && !unlockedBefore.Contains(p.level))
@@ -175,16 +184,17 @@ public class MapManager : MonoBehaviour
         return result;
     }
 
+    // ══════════════════════════════════════════
+    // UNLOCK ANIMATION
+    // ══════════════════════════════════════════
+
     private IEnumerator PlayUnlockSequence(PendingUnlockResult result)
     {
         HashSet<LevelData> hiddenLevels = new HashSet<LevelData>(result.newlyUnlockedLevels);
         RefreshMap(false, hiddenLevels);
 
         foreach (LevelData unlockedLevel in result.newlyUnlockedLevels)
-        {
-            LevelNode node = FindNode(unlockedLevel);
-            node?.PrepareForUnlockReveal();
-        }
+            FindNode(unlockedLevel)?.PrepareForUnlockReveal();
 
         yield return null;
 
@@ -207,6 +217,10 @@ public class MapManager : MonoBehaviour
 
         RefreshMap(true);
     }
+
+    // ══════════════════════════════════════════
+    // CONNECTIONS
+    // ══════════════════════════════════════════
 
     private void BuildConnections()
     {
@@ -236,74 +250,62 @@ public class MapManager : MonoBehaviour
 
             if (TryGetNodesFromLineName(drawer.gameObject.name, nodeByLevel, out fromNode, out toNode))
             {
-                connections.Add(new MapConnection
-                {
-                    drawer = drawer,
-                    fromNode = fromNode,
-                    toNode = toNode
-                });
+                connections.Add(new MapConnection { drawer = drawer, fromNode = fromNode, toNode = toNode });
                 continue;
             }
 
-            if (fallbackIndex >= orderedTargets.Count)
-                continue;
+            if (fallbackIndex >= orderedTargets.Count) continue;
 
             toNode = orderedTargets[fallbackIndex++];
-            if (toNode != null && toNode.Data != null && toNode.Data.requiredLevel != null)
+            if (toNode?.Data?.requiredLevel != null)
                 nodeByLevel.TryGetValue(toNode.Data.requiredLevel, out fromNode);
 
-            if (fromNode == null || toNode == null)
-                continue;
+            if (fromNode == null || toNode == null) continue;
 
-            connections.Add(new MapConnection
-            {
-                drawer = drawer,
-                fromNode = fromNode,
-                toNode = toNode
-            });
+            connections.Add(new MapConnection { drawer = drawer, fromNode = fromNode, toNode = toNode });
         }
     }
 
     private void DrawConnection(MapConnection connection, bool animated)
     {
-        if (connection == null || connection.drawer == null || connection.fromNode == null || connection.toNode == null)
-            return;
+        if (connection?.drawer == null || connection.fromNode == null || connection.toNode == null) return;
 
         LevelData targetLevel = connection.toNode.Data;
-        if (targetLevel == null)
-            return;
+        if (targetLevel == null) return;
 
         switch (targetLevel.pathMode)
         {
             case LevelPathMode.Waypoint:
-                connection.drawer.DrawWaypointPathBetweenNodes(connection.fromNode.RectTransform,
-                                                               connection.toNode.RectTransform,
-                                                               targetLevel.pathWaypoints,
-                                                               true,
-                                                               animated);
+                connection.drawer.DrawWaypointPathBetweenNodes(
+                    connection.fromNode.RectTransform,
+                    connection.toNode.RectTransform,
+                    targetLevel.pathWaypoints,
+                    true, animated);
                 break;
 
             case LevelPathMode.ManualBezier:
-                connection.drawer.DrawBezierBetweenNodes(connection.fromNode.RectTransform,
-                                                         connection.toNode.RectTransform,
-                                                         targetLevel.controlPoint1,
-                                                         targetLevel.controlPoint2,
-                                                         true,
-                                                         true,
-                                                         animated);
+                connection.drawer.DrawBezierBetweenNodes(
+                    connection.fromNode.RectTransform,
+                    connection.toNode.RectTransform,
+                    targetLevel.controlPoint1,
+                    targetLevel.controlPoint2,
+                    true, true, animated);
                 break;
 
             default:
-                connection.drawer.DrawBezierBetweenNodes(connection.fromNode.RectTransform,
-                                                         connection.toNode.RectTransform,
-                                                         targetLevel.controlPoint1,
-                                                         targetLevel.controlPoint2,
-                                                         false,
-                                                         true,
-                                                         animated);
+                connection.drawer.DrawBezierBetweenNodes(
+                    connection.fromNode.RectTransform,
+                    connection.toNode.RectTransform,
+                    targetLevel.controlPoint1,
+                    targetLevel.controlPoint2,
+                    false, true, animated);
                 break;
         }
     }
+
+    // ══════════════════════════════════════════
+    // HELPERS
+    // ══════════════════════════════════════════
 
     private bool TryGetNodesFromLineName(string lineName,
                                          Dictionary<LevelData, LevelNode> nodeByLevel,
@@ -313,26 +315,22 @@ public class MapManager : MonoBehaviour
         fromNode = null;
         toNode = null;
 
-        if (string.IsNullOrEmpty(lineName) || !lineName.StartsWith("Line"))
-            return false;
+        if (string.IsNullOrEmpty(lineName) || !lineName.StartsWith("Line")) return false;
 
         string[] parts = lineName.Substring(4).Split('-');
-        if (parts.Length != 2)
-            return false;
+        if (parts.Length != 2) return false;
 
-        int fromDepth;
-        int toDepth;
-        if (!int.TryParse(parts[0], out fromDepth) || !int.TryParse(parts[1], out toDepth))
+        if (!int.TryParse(parts[0], out int fromDepth) || !int.TryParse(parts[1], out int toDepth))
             return false;
 
         fromNode = nodeByLevel.Values
-            .Where(node => node.Data != null && GetLevelDepth(node.Data) == fromDepth)
-            .OrderBy(node => GetLevelVisualOrder(node.Data))
+            .Where(n => n.Data != null && GetLevelDepth(n.Data) == fromDepth)
+            .OrderBy(n => GetLevelVisualOrder(n.Data))
             .FirstOrDefault();
 
         toNode = nodeByLevel.Values
-            .Where(node => node.Data != null && GetLevelDepth(node.Data) == toDepth)
-            .OrderBy(node => GetLevelVisualOrder(node.Data))
+            .Where(n => n.Data != null && GetLevelDepth(n.Data) == toDepth)
+            .OrderBy(n => GetLevelVisualOrder(n.Data))
             .FirstOrDefault();
 
         return fromNode != null && toNode != null;
@@ -340,62 +338,84 @@ public class MapManager : MonoBehaviour
 
     private int GetLineSortKey(BezierCurveDrawer drawer)
     {
-        if (drawer == null)
-            return int.MaxValue;
-
+        if (drawer == null) return int.MaxValue;
         string lineName = drawer.gameObject.name;
         if (string.IsNullOrEmpty(lineName) || !lineName.StartsWith("Line"))
             return drawer.transform.GetSiblingIndex() + 1000;
-
         string[] parts = lineName.Substring(4).Split('-');
-        int toDepth;
-        if (parts.Length == 2 && int.TryParse(parts[1], out toDepth))
-            return toDepth;
-
-        return drawer.transform.GetSiblingIndex() + 1000;
+        return parts.Length == 2 && int.TryParse(parts[1], out int toDepth)
+            ? toDepth
+            : drawer.transform.GetSiblingIndex() + 1000;
     }
 
     private int GetLevelDepth(LevelData level)
     {
         int depth = 0;
         HashSet<LevelData> visited = new HashSet<LevelData>();
-
         while (level != null && level.requiredLevel != null && visited.Add(level))
         {
             depth++;
             level = level.requiredLevel;
         }
-
         return depth;
     }
 
     private float GetLevelVisualOrder(LevelData level)
     {
         LevelNode node = FindNode(level);
-        if (node != null && node.RectTransform != null)
-            return node.RectTransform.anchoredPosition.x;
-
-        return 0f;
+        return node?.RectTransform != null ? node.RectTransform.anchoredPosition.x : 0f;
     }
 
     private LevelNode FindNode(LevelData level)
-    {
-        return allNodes.FirstOrDefault(node => node != null && node.Data == level);
-    }
+        => allNodes.FirstOrDefault(n => n != null && n.Data == level);
 
     private MapConnection FindConnectionTo(LevelData level)
-    {
-        return connections.FirstOrDefault(connection =>
-            connection != null && connection.toNode != null && connection.toNode.Data == level);
-    }
+        => connections.FirstOrDefault(c => c?.toNode?.Data == level);
 
-    private LevelData FindLevelByName(string levelName)
+    private LevelData FindLevelByIdentifier(string levelName, string sceneName)
     {
         foreach (var progress in mapData.progressData.levelProgresses)
-            if (progress.level != null && progress.level.levelName == levelName)
+        {
+            if (progress?.level == null)
+                continue;
+
+            if (!string.IsNullOrWhiteSpace(levelName) && progress.level.levelName == levelName)
                 return progress.level;
+
+            if (!string.IsNullOrWhiteSpace(sceneName) && progress.level.sceneName == sceneName)
+                return progress.level;
+        }
+
         return null;
     }
+
+    // ══════════════════════════════════════════
+    // NAVIGATION
+    // ══════════════════════════════════════════
+
+    public LevelNode GetAdjacentUnlockedNode(LevelNode currentNode, bool getNext)
+    {
+        if (currentNode == null) return null;
+
+        List<LevelNode> unlockedNodes = allNodes
+            .Where(n => n != null && n.Data != null && Progress.IsUnlocked(n.Data))
+            .OrderBy(n => n.RectTransform.anchoredPosition.x)
+            .ToList();
+
+        int currentIndex = unlockedNodes.IndexOf(currentNode);
+        if (currentIndex == -1) return null;
+
+        if (getNext && currentIndex < unlockedNodes.Count - 1)
+            return unlockedNodes[currentIndex + 1];
+        if (!getNext && currentIndex > 0)
+            return unlockedNodes[currentIndex - 1];
+
+        return null;
+    }
+
+    // ══════════════════════════════════════════
+    // RESET
+    // ══════════════════════════════════════════
 
     [ContextMenu("Reset Save Data")]
     public void ResetSaveData()
@@ -407,38 +427,6 @@ public class MapManager : MonoBehaviour
         mapData.progressData.Initialize();
         GameManager.Instance?.Data.ResetArchiveProgress(saveAfterReset: false);
         RefreshMap(false);
-        Debug.Log("Save data direset!");
-    }
-
-    // FUNGSI BARU: Mencari node sebelah kiri/kanan yang sudah di-unlock
-    public LevelNode GetAdjacentUnlockedNode(LevelNode currentNode, bool getNext)
-    {
-        if (currentNode == null) return null;
-
-        // Kumpulkan semua node yang sudah terbuka (unlocked)
-        List<LevelNode> unlockedNodes = new List<LevelNode>();
-        foreach (LevelNode node in allNodes)
-        {
-            if (node != null && node.Data != null && Progress.IsUnlocked(node.Data))
-            {
-                unlockedNodes.Add(node);
-            }
-        }
-
-        // Urutkan dari Kiri ke Kanan berdasarkan posisi X di Map
-        unlockedNodes.Sort((a, b) => a.RectTransform.anchoredPosition.x.CompareTo(b.RectTransform.anchoredPosition.x));
-
-        // Cari posisi node yang sedang dipilih saat ini di dalam list
-        int currentIndex = unlockedNodes.IndexOf(currentNode);
-        if (currentIndex == -1) return null;
-
-        // Kembalikan node selanjutnya atau sebelumnya
-        if (getNext && currentIndex < unlockedNodes.Count - 1)
-            return unlockedNodes[currentIndex + 1];
-
-        if (!getNext && currentIndex > 0)
-            return unlockedNodes[currentIndex - 1];
-
-        return null; // Tidak ada node lagi di arah tersebut
+        Debug.Log("[MapManager] Save data direset!");
     }
 }

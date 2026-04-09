@@ -390,7 +390,6 @@ MonoBehaviour:
   proximityBlastRadius: 1.2
   lifetime: 6
   emergeDuration: 0.5
-  emergeDistance: 0.5
   explosionDamage: 20
   crabDetectionRadius: 5
   explosionRadius: 2
@@ -403,6 +402,6 @@ MonoBehaviour:
   eyeTrackingSpeed: 15
   rotationSpeed: 180
   showWarningIndicator: 1
-  sfxHum: {fileID: 0}
-  sfxExplode: {fileID: 0}
+  sfxHum: {fileID: 8300000, guid: 99e5d14b491ad6442bb776920b659cf8, type: 3}
+  sfxExplode: {fileID: 8300000, guid: 1c84e127ffb65874fbb70da2ad0f194c, type: 3}
   sfxDestroyed: {fileID: 0}

@@ -85,7 +85,7 @@ public partial class TutorialUI : MonoBehaviour
         currentAnimation = StartCoroutine(AnimateShowPanel());
     }
 
-    public void ShowObjectives(ObjectiveData[] objectives)
+    public void ShowObjectives(IReadOnlyList<ObjectiveRuntimeState> objectives)
     {
         if (!HasObjectiveUiReferences())
             return;
@@ -100,7 +100,7 @@ public partial class TutorialUI : MonoBehaviour
         currentAnimation = StartCoroutine(AnimateToObjectiveMode());
     }
 
-    public void ShowObjectivesOnly(ObjectiveData[] objectives)
+    public void ShowObjectivesOnly(IReadOnlyList<ObjectiveRuntimeState> objectives)
     {
         if (!HasObjectiveUiReferences())
             return;
@@ -122,7 +122,7 @@ public partial class TutorialUI : MonoBehaviour
     // Spawn entries
     // ==============================
 
-    private void SpawnObjectiveEntries(ObjectiveData[] objectives)
+    private void SpawnObjectiveEntries(IReadOnlyList<ObjectiveRuntimeState> objectives)
     {
         ClearObjectiveEntries();
 
@@ -151,49 +151,35 @@ public partial class TutorialUI : MonoBehaviour
     /// Update progress berdasarkan ObjectiveData.
     /// Otomatis pilih format teks yang sesuai dengan tipe objective.
     /// </summary>
-    public void UpdateObjectiveProgress(ObjectiveData obj)
+    public void UpdateObjectiveProgress(ObjectiveRuntimeState obj)
     {
         foreach (var entry in objectiveEntries)
         {
             if (entry == null) continue; // Skip jika entry UI sudah hancur
-            if (entry.ObjectiveData != obj) continue;
+            if (entry.Objective != obj) continue;
 
             // SurviveTime menampilkan detik, bukan count
-            if (obj.objectiveType == TutorialObjectiveType.SurviveTime)
+            if (obj.Definition.objectiveType == TutorialObjectiveType.SurviveTime)
             {
-                int elapsed = Mathf.RoundToInt(obj.surviveTimer);
-                int total = Mathf.RoundToInt(obj.surviveSeconds);
+                int elapsed = Mathf.RoundToInt(obj.SurviveTimer);
+                int total = Mathf.RoundToInt(obj.Definition.surviveSeconds);
                 entry.UpdateProgressText($"{elapsed} / {total} detik");
             }
             else
             {
-                entry.UpdateProgress(obj.currentCount, obj.requiredCount);
+                entry.UpdateProgress(obj.CurrentCount, obj.RequiredCount);
             }
             break;
         }
     }
 
-    /// <summary>
-    /// Update progress SurviveTime secara eksplisit dari TutorialManager.
-    /// </summary>
-    public void UpdateSurviveProgress(ObjectiveData obj,
-                                       int elapsed, int total)
-    {
-        foreach (var entry in objectiveEntries)
-        {
-            if (entry.ObjectiveData != obj) continue;
-            entry.UpdateProgressText($"{elapsed} / {total} detik");
-            break;
-        }
-    }
-
-    public void ShowSingleObjectiveComplete(ObjectiveData obj)
+    public void ShowSingleObjectiveComplete(ObjectiveRuntimeState obj)
     {
         foreach (var entry in objectiveEntries)
         {
             if (entry == null) continue; // Skip jika entry UI sudah hancur
 
-            if (entry.ObjectiveData == obj)
+            if (entry.Objective == obj)
                 entry.SetCompleted();
         }
     }

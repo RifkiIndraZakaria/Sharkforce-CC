@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WorldMap
   m_EditorClassIdentifier: Assembly-CSharp::MapData
   mapName: World Map
-  mapBackground: {fileID: -7182560683964714204, guid: 1cc05966c7f26344b88f92b76cff28bc, type: 3}
+  mapBackground: {fileID: 21300000, guid: 6a319e05f8e17324db4b98c01726218b, type: 3}
   levels:
   - {fileID: 11400000, guid: 7e6de005cba5d554dbcf7e1fcb7a8308, type: 2}
   - {fileID: 11400000, guid: 1522a04f4416ce445a43b547e098df9b, type: 2}

@@ -4,16 +4,17 @@ public partial class GameManager
 {
     private bool TryGetSceneType(string sceneName, out SceneType sceneType)
     {
+        sceneType = SceneType.MainMenu;
+
+        if (sceneConfigs == null) return false;
+
         foreach (var config in sceneConfigs)
         {
-            if (config.sceneName != sceneName)
-                continue;
-
+            if (config == null || config.sceneName != sceneName) continue;
             sceneType = config.sceneType;
             return true;
         }
 
-        sceneType = SceneType.MainMenu;
         return false;
     }
 

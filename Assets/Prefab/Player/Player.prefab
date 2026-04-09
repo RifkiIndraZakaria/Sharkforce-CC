@@ -612,7 +612,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerWaterTrail
   waterTrail: {fileID: 5276612064511588692}
   minSpeedToEmit: 0.5
-  sfxWaterBubble: {fileID: 8300000, guid: aedbd70925002d1449c86216cccfd962, type: 3}
+  sfxWaterBubble: {fileID: 8300000, guid: 6cb39c35be3960d46a4ce4cdc5699300, type: 3}
   bubbleSoundInterval: 0.8
 --- !u!114 &8788465880701082693
 MonoBehaviour:

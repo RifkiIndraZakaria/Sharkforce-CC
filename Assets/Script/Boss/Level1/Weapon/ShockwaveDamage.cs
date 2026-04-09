@@ -11,6 +11,15 @@ public class ShockwaveDamage : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
+        SeaweedWave rumput = other.GetComponent<SeaweedWave>();
+        if (rumput != null)
+        {
+            // Dorongan sangat kuat karena ini dari gelombang utama boss
+            float arah = (other.transform.position.x > transform.position.x) ? 15f : -15f;
+            rumput.HitByShockwave(arah);
+            return; // Selesai, jangan lanjut ke bawah untuk rumput laut
+        }
+
         DestructibleObject trash = other.GetComponent<DestructibleObject>();
         if (trash != null)
         {

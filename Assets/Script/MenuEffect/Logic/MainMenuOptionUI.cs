@@ -4,11 +4,8 @@ using TMPro;
 
 public class MainMenuOptionUI : MonoBehaviour
 {
-    // --- TAMBAHAN: Referensi ke Scriptable Object ---
     [Header("Game Data References")]
-    [Tooltip("Masukkan file MapProgressData dari folder Project ke sini")]
     [SerializeField] private MapProgressData mapProgressData;
-    // ------------------------------------------------
 
     [Header("Music")]
     [SerializeField] private Slider musicSlider;
@@ -17,6 +14,11 @@ public class MainMenuOptionUI : MonoBehaviour
     [Header("SFX")]
     [SerializeField] private Slider sfxSlider;
     [SerializeField] private TMP_Text sfxValueText;
+
+    [Header("Display")]
+    [SerializeField] private TMP_Dropdown resolutionDropdown;
+    [SerializeField] private TMP_Dropdown aspectRatioDropdown; // BARU: Aspect ratio dropdown
+    [SerializeField] private Toggle fullscreenToggle;
 
     [Header("Back")]
     [SerializeField] private string mainMenuScene = "MainMenu";
@@ -42,17 +44,28 @@ public class MainMenuOptionUI : MonoBehaviour
 
         if (resetCancelButton != null)
             resetCancelButton.onClick.AddListener(CloseResetConfirmation);
+
+        // BARU: Setup aspect ratio dropdown listener
+        if (aspectRatioDropdown != null)
+            aspectRatioDropdown.onValueChanged.AddListener(OnAspectRatioChanged);
     }
 
     private void LoadCurrentValues()
     {
-        if (SoundManager.Instance == null) return;
+        if (SoundManager.Instance != null)
+        {
+            musicSlider.value = SoundManager.Instance.MusicVolume;
+            sfxSlider.value = SoundManager.Instance.SFXVolume;
 
-        musicSlider.value = SoundManager.Instance.MusicVolume;
-        sfxSlider.value = SoundManager.Instance.SFXVolume;
+            UpdateMusicText(musicSlider.value);
+            UpdateSFXText(sfxSlider.value);
+        }
 
-        UpdateMusicText(musicSlider.value);
-        UpdateSFXText(sfxSlider.value);
+        if (DisplaySettingsManager.Instance != null)
+        {
+            // FIX: Hapus pemanggilan DisplaySettingsManager.Instance.Refresh(); di sini juga
+            LoadDisplayValues();
+        }
     }
 
     public void OnMusicSliderChanged(float value)
@@ -67,6 +80,46 @@ public class MainMenuOptionUI : MonoBehaviour
         UpdateSFXText(value);
     }
 
+    public void OnResolutionChanged(int index)
+    {
+        DisplaySettingsManager.Instance?.SetResolution(index);
+
+        // FIX BUG 3: Update visual dropdown Aspect Ratio agar cocok dengan resolusi baru
+        if (aspectRatioDropdown != null && DisplaySettingsManager.Instance != null)
+        {
+            string[] availableAspectRatios = DisplaySettingsManager.Instance.GetAvailableAspectRatios();
+            int arIndex = System.Array.IndexOf(availableAspectRatios, DisplaySettingsManager.Instance.CurrentAspectRatio);
+
+            if (arIndex >= 0)
+            {
+                aspectRatioDropdown.SetValueWithoutNotify(arIndex);
+                aspectRatioDropdown.RefreshShownValue();
+            }
+        }
+    }
+
+    // BARU: Handler untuk aspect ratio changes
+    public void OnAspectRatioChanged(int index)
+    {
+        if (DisplaySettingsManager.Instance == null || aspectRatioDropdown == null)
+            return;
+
+        string selectedAspectRatio = aspectRatioDropdown.options[index].text;
+        DisplaySettingsManager.Instance.SetAspectRatio(selectedAspectRatio);
+
+        // FIX BUG 3: Update visual dropdown Resolusi agar melompat ke resolusi terbaik dari aspect ratio ini
+        if (resolutionDropdown != null)
+        {
+            resolutionDropdown.SetValueWithoutNotify(DisplaySettingsManager.Instance.CurrentResolutionIndex);
+            resolutionDropdown.RefreshShownValue();
+        }
+    }
+
+    public void OnFullscreenChanged(bool isFullscreen)
+    {
+        DisplaySettingsManager.Instance?.SetFullscreen(isFullscreen);
+    }
+
     private void UpdateMusicText(float value)
     {
         musicValueText.text = $"{Mathf.RoundToInt(value * 100)}%";
@@ -75,6 +128,33 @@ public class MainMenuOptionUI : MonoBehaviour
     private void UpdateSFXText(float value)
     {
         sfxValueText.text = $"{Mathf.RoundToInt(value * 100)}%";
+    }
+
+    private void LoadDisplayValues()
+    {
+        if (resolutionDropdown != null)
+        {
+            resolutionDropdown.ClearOptions();
+            resolutionDropdown.AddOptions(new System.Collections.Generic.List<string>(DisplaySettingsManager.Instance.ResolutionOptions));
+            resolutionDropdown.SetValueWithoutNotify(DisplaySettingsManager.Instance.CurrentResolutionIndex);
+            resolutionDropdown.RefreshShownValue();
+        }
+
+        // BARU: Load aspect ratio options
+        if (aspectRatioDropdown != null)
+        {
+            string[] availableAspectRatios = DisplaySettingsManager.Instance.GetAvailableAspectRatios();
+            aspectRatioDropdown.ClearOptions();
+            aspectRatioDropdown.AddOptions(new System.Collections.Generic.List<string>(availableAspectRatios));
+
+            // Set ke aspect ratio yang sedang aktif
+            int currentAspectRatioIndex = System.Array.IndexOf(availableAspectRatios, DisplaySettingsManager.Instance.CurrentAspectRatio);
+            aspectRatioDropdown.SetValueWithoutNotify(currentAspectRatioIndex >= 0 ? currentAspectRatioIndex : 0);
+            aspectRatioDropdown.RefreshShownValue();
+        }
+
+        if (fullscreenToggle != null)
+            fullscreenToggle.SetIsOnWithoutNotify(DisplaySettingsManager.Instance.IsFullscreen);
     }
 
     public void OnBack()
@@ -118,14 +198,11 @@ public class MainMenuOptionUI : MonoBehaviour
             SaveSystem.DeleteAllRegisteredFlags();
             GameManager.Instance?.Data.ResetArchiveProgress(saveAfterReset: false);
 
-            // --- PERBAIKAN PENTING DI SINI ---
-            // Bersihkan data yang masih menempel di Memory RAM
             if (mapProgressData != null)
             {
                 mapProgressData.ResetProgress();
                 mapProgressData.Initialize();
             }
-            // ---------------------------------
 
             Debug.Log("Save data dan Memory direset dari MainMenuOptionUI tanpa MapManager.");
         }

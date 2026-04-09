@@ -9,9 +9,17 @@ public class BossRocket : MonoBehaviour
     [Tooltip("Ubah ke -90 jika sprite asli roketmu menghadap ke Atas. Biarkan 0 jika menghadap Kanan.")]
     [SerializeField] private float spriteRotationOffset = -90f;
 
+    [Header("Knockback")]
+    [SerializeField] private float knockbackForce = 11f;
+    [SerializeField] private float knockbackDuration = 0.22f;
+
     [Header("Penetration Stats")]
     [Tooltip("Daya tembus roket menembus objek. Jika nabrak sampah HP 20, penetrate sisa 80. Jika habis, meledak.")]
     [SerializeField] private int penetrationPower = 100;
+
+    [Header("Audio")]
+    [SerializeField] private AudioClip sfxLaunch;
+    [SerializeField] private AudioClip sfxExplode;
 
     private float speed;
     private Vector2 moveDirection;
@@ -66,6 +74,8 @@ public class BossRocket : MonoBehaviour
         transform.rotation = Quaternion.Euler(0f, 0f, displayAngle + spriteRotationOffset);
 
         isFired = true;
+
+        SoundManager.Instance?.PlaySFX(sfxLaunch);
     }
 
     private void Update()
@@ -126,9 +136,26 @@ public class BossRocket : MonoBehaviour
         if (ph != null)
         {
             ph.TakeDamage(damage, DeathCause.EatenByEnemy);
+            ApplyPlayerKnockback(other.transform);
             Explode();
             return;
         }
+    }
+
+    private void ApplyPlayerKnockback(Transform playerTransform)
+    {
+        if (playerTransform == null)
+            return;
+
+        PlayerKnockback knockback = playerTransform.GetComponent<PlayerKnockback>();
+        if (knockback == null)
+            return;
+
+        Vector2 knockbackDirection = moveDirection.sqrMagnitude > 0.0001f
+            ? moveDirection.normalized
+            : ((Vector2)playerTransform.position - (Vector2)transform.position).normalized;
+
+        knockback.ApplyKnockback(knockbackDirection, knockbackForce, knockbackDuration);
     }
 
     private void ReflectToBoss()
@@ -162,9 +189,22 @@ public class BossRocket : MonoBehaviour
 
     private void Explode()
     {
+        SoundManager.Instance?.PlaySFX(sfxExplode);
+
         if (explosionPrefab != null)
         {
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+        }
+
+        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, 3f);
+        foreach (var hit in hits)
+        {
+            SeaweedWave rumput = hit.GetComponent<SeaweedWave>();
+            if (rumput != null)
+            {
+                float arah = (hit.transform.position.x > transform.position.x) ? 7f : -7f;
+                rumput.HitByShockwave(arah);
+            }
         }
 
         Destroy(gameObject);

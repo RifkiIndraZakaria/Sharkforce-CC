@@ -235,6 +235,9 @@ MonoBehaviour:
   explosionPrefab: {fileID: 6123527878433825431, guid: 4fa01325ee4f1c440893afdf1891a858, type: 3}
   damage: 15
   spriteRotationOffset: 90
+  penetrationPower: 100
+  sfxLaunch: {fileID: 8300000, guid: 1321433c77259c140804bca386b64bac, type: 3}
+  sfxExplode: {fileID: 8300000, guid: 7a653134ac5cb4e458b8c3b68fcd08b9, type: 3}
 --- !u!1 &5022353327937770350
 GameObject:
   m_ObjectHideFlags: 0

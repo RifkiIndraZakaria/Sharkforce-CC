@@ -15,13 +15,17 @@ MonoBehaviour:
   showGuide: 1
   guideSprite: {fileID: 7999782574604623159, guid: f406cfeda208c164ba41c45b31936f36, type: 3}
   guideName: Riska
-  tutorialText: Sekian Lanjut saja
+  tutorialText: Kalahkan 2 Kepiting
   waitForInput: 1
+  isMenuTutorial: 0
+  pauseGame: 1
   objectives: []
   requireAllObjectives: 1
   triggerBossOnComplete: 1
   playerInvincible: 0
   objectiveScoreReward: 50
+  cutsceneClip: {fileID: 32900000, guid: bea1929315f39aa45a51e8a3b4ea29bf, type: 3}
+  completionDialogue: {fileID: 0}
   completionDelay: 0.5
   delayBeforeNextStep: 1
   completionSound: {fileID: 0}

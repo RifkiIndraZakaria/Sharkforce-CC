@@ -6,6 +6,8 @@ using TMPro;
 
 public class GameOverUI : MonoBehaviour
 {
+    public bool IsShowing { get; private set; }
+
     [Header("Panel")]
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private RectTransform cardPanel;
@@ -67,6 +69,7 @@ public class GameOverUI : MonoBehaviour
 
     private IEnumerator GameOverSequence()
     {
+        IsShowing = true;
         yield return new WaitForSeconds(delayBeforeShow);
 
         PopulateData();
@@ -188,6 +191,7 @@ public class GameOverUI : MonoBehaviour
             return;
 
         isTransitioning = true;
+        IsShowing = false;
         Time.timeScale = 1f;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
@@ -205,6 +209,7 @@ public class GameOverUI : MonoBehaviour
             return;
 
         isTransitioning = true;
+        IsShowing = false;
         Time.timeScale = 1f;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
 using DG.Tweening;
@@ -41,7 +41,7 @@ public class CharacterUI : MonoBehaviour
     {
         if (characters == null || characters.Length == 0)
         {
-            canvasGroup.alpha = 0f;
+            HideInstant();
             return;
         }
 
@@ -52,7 +52,23 @@ public class CharacterUI : MonoBehaviour
         StartCoroutine(SlideInAnimation());
     }
 
-    // Dipanggil saat baris dialog berganti � ganti karakter jika index berbeda
+    public void HideInstant()
+    {
+        targetAlpha = 0f;
+        currentCharacterIndex = -1;
+        currentData = null;
+
+        if (rectTransform != null)
+        {
+            rectTransform.DOKill();
+            rectTransform.anchoredPosition = originalPosition;
+        }
+
+        if (canvasGroup != null)
+            canvasGroup.alpha = 0f;
+    }
+
+    // Dipanggil saat baris dialog berganti — ganti karakter jika index berbeda
     public void UpdateCharacter(CharacterData[] characters, int index,
                                 int expressionIndex, bool isSpeaking)
     {

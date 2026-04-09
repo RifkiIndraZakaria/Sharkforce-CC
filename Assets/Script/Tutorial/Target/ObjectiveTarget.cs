@@ -17,7 +17,7 @@
 ///        objectiveType = DestroyObject (atau EnterZone)
 ///        objectiveId   = "sampah_kaleng_1"  ← harus sama persis!
 ///
-///   4. Script ini melaporkan ke TutorialManager secara otomatis.
+///   4. Script ini melaporkan ke ObjectiveManager secara otomatis.
 ///      Tidak perlu modifikasi di DestructibleObject atau script lain.
 ///
 /// TIPE YANG DIDUKUNG:
@@ -53,7 +53,7 @@ public class ObjectiveTarget : MonoBehaviour
         if (reportMode != ReportMode.OnDestroyed) return;
         if (string.IsNullOrEmpty(objectiveId)) return;
 
-        TutorialManager.Instance?.ReportDestroyById(objectiveId);
+        ObjectiveManager.Instance?.ReportDestroyById(objectiveId);
     }
 
     // ── OnPlayerEnter ─────────────────────────────────────────────
@@ -63,6 +63,6 @@ public class ObjectiveTarget : MonoBehaviour
         if (string.IsNullOrEmpty(objectiveId)) return;
         if (!other.CompareTag("Player")) return;
 
-        TutorialManager.Instance?.ReportEnterZone(objectiveId);
+        ObjectiveManager.Instance?.ReportEnterZone(objectiveId);
     }
 }

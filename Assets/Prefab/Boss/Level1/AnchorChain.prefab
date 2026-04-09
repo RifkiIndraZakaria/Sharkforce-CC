@@ -145,4 +145,4 @@ MonoBehaviour:
   chainRenderer: {fileID: 6492679608475474375}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   attackableColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  armorHitSound: {fileID: 8300000, guid: 13fa81d62463daa4eaaf826cda756aca, type: 3}
+  armorHitSound: {fileID: 8300000, guid: bf3060fa6cbcbc1459ba8a23857a18ab, type: 3}

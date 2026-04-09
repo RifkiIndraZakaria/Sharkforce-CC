@@ -9,7 +9,7 @@ public class BossAttackShockwave : MonoBehaviour
     [SerializeField] private float chargeDuration = 1.5f;
     [SerializeField] private float expandSpeed = 5f;
 
-    [Header("Glass Shield — Opsional")]
+    [Header("Glass Shield - Opsional")]
     [Tooltip("Drag GlassShield ke sini. Shield terbuka saat charge dimulai " +
              "dan menutup saat charge selesai atau diinterupsi.")]
     [SerializeField] private GlassShield glassShield;
@@ -22,11 +22,16 @@ public class BossAttackShockwave : MonoBehaviour
     [Tooltip("Berapa kali lipat besarnya ledakan di fase 3")]
     [SerializeField] private float phase3ScaleMultiplier = 1.5f;
 
+    [Header("Audio")]
+    [Tooltip("Suara mendengung saat bos mengumpulkan energi")]
+    [SerializeField] private AudioClip sfxCharging;
+    [SerializeField] private float audioFadeDuration = 0.3f;
+    [Tooltip("Suara ledakan/gelombang kejut saat ring dilepaskan")]
+    [SerializeField] private AudioClip sfxShockwaveRelease;
+
     private bool isCharging = false;
     private BossMovement bossMovement;
     private Rigidbody2D playerRb;
-
-    // 1. Tambahkan variabel untuk menyimpan coroutine visual
     private Coroutine visualCoroutine;
 
     private void Awake()
@@ -39,15 +44,12 @@ public class BossAttackShockwave : MonoBehaviour
         if (playerRb == null && player != null)
             playerRb = player.GetComponent<Rigidbody2D>();
 
-        // Ambil referensi PlayerHealth untuk mengecek status hidup/mati
         PlayerHealth playerHealth = null;
         if (player != null)
-        {
             playerHealth = player.GetComponent<PlayerHealth>();
-        }
 
         if (phase == 3 && playerRb == null)
-            Debug.LogWarning("playerRb null — pull tidak akan bekerja!");
+            Debug.LogWarning("playerRb null - pull tidak akan bekerja!");
 
         if (bossMovement != null)
             yield return StartCoroutine(bossMovement.MoveToCenterRoutine());
@@ -56,10 +58,9 @@ public class BossAttackShockwave : MonoBehaviour
 
         isCharging = true;
         bossCore.SetVulnerable(true, phase);
+        SoundManager.Instance?.PlayLoopingSFX(sfxCharging);
 
-        // Buka shield saat core mulai charge — player bisa menyerang core
         glassShield?.SetShieldOpen(true);
-
         visualCoroutine = StartCoroutine(bossVisual.CoreCharging(chargeDuration));
 
         float elapsed = 0f;
@@ -67,10 +68,8 @@ public class BossAttackShockwave : MonoBehaviour
         {
             elapsed += Time.deltaTime;
 
-            // Pastikan player ada, punya Rigidbody, DAN TIDAK MATI
             if (phase == 3 && player != null && playerRb != null)
             {
-                // Jika player sudah mati, jangan tarik lagi
                 if (playerHealth != null && playerHealth.IsDead)
                 {
                     playerRb.linearVelocity = Vector2.zero;
@@ -89,10 +88,10 @@ public class BossAttackShockwave : MonoBehaviour
             yield return null;
         }
 
+        StopChargingAudio();
+
         WarningIndicatorManager.Instance?.HideWarning(warning);
         bossCore.SetVulnerable(false);
-
-        // Tutup shield kembali setelah charge selesai (baik meledak maupun diinterupsi)
         glassShield?.SetShieldOpen(false);
 
         if (isCharging)
@@ -105,33 +104,41 @@ public class BossAttackShockwave : MonoBehaviour
     public void InterruptAttack()
     {
         isCharging = false;
+        StopChargingAudio();
 
-        // Hentikan coroutine visual secara paksa jika sedang berjalan
         if (visualCoroutine != null)
         {
             StopCoroutine(visualCoroutine);
             visualCoroutine = null;
         }
 
-        // Pastikan shield SELALU tertutup saat serangan diinterupsi
-        // (misalnya saat core berhasil dipukul atau saat phase transition)
         glassShield?.SetShieldOpen(false);
+        bossVisual?.ResetChargeVisual();
+    }
 
-        // Pindahkan fungsi reset ke LUAR dari pengecekan if,
-        // agar dipastikan SELALU tereksekusi (menghancurkan partikel dengan aman).
-        if (bossVisual != null)
-        {
-            bossVisual.ResetChargeVisual();
-        }
+    private void StopChargingAudio()
+    {
+        SoundManager.Instance?.StopLoopingSFX(audioFadeDuration);
     }
 
     private IEnumerator ReleaseShockwave(int phase)
     {
         CameraShake.Instance?.Shake(0.5f, 0.4f);
 
+        if (sfxShockwaveRelease != null)
+            SoundManager.Instance?.PlaySFX(sfxShockwaveRelease);
+
         if (shockwaveRingPrefab == null) yield break;
 
         GameObject ring = Instantiate(shockwaveRingPrefab, transform.position, Quaternion.identity);
+
+        // --- PERUBAHAN DI SINI ---
+        // Gunakan GetComponentInChildren agar Unity mencari SpriteRenderer sampai ke dalam child-nya
+        SpriteRenderer ringSprite = ring.GetComponentInChildren<SpriteRenderer>();
+        // -------------------------
+
+        Color startColor = Color.white;
+        if (ringSprite != null) startColor = ringSprite.color;
 
         float elapsed = 0f;
         float baseMaxScale = 20f;
@@ -141,8 +148,21 @@ public class BossAttackShockwave : MonoBehaviour
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float scale = Mathf.Lerp(0f, finalMaxScale, elapsed / duration);
+            float t = elapsed / duration;
+
+            // 1. Perbesar Skala (Ini membesarkan objek parent 'ShockwaveRing', 
+            // sehingga child 'Sprite' otomatis ikut membesar)
+            float scale = Mathf.Lerp(0f, finalMaxScale, t);
             ring.transform.localScale = Vector3.one * scale;
+
+            // 2. Fade Out Alpha pada child Sprite
+            if (ringSprite != null)
+            {
+                Color fadeColor = startColor;
+                fadeColor.a = Mathf.Lerp(startColor.a, 0f, t);
+                ringSprite.color = fadeColor;
+            }
+
             yield return null;
         }
 

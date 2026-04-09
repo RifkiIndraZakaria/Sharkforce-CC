@@ -17,7 +17,7 @@ public class OptionUI : MonoBehaviour
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private RectTransform optionRectTransform;
     [SerializeField] private float slideDuration = 0.4f;
-    [SerializeField] private float slideOffset = 150f; // Jarak slide dari kiri
+    [SerializeField] private float slideOffset = 150f;
 
     [Header("Reset Confirmation")]
     [SerializeField] private CanvasGroup resetConfirmCanvasGroup;
@@ -34,11 +34,8 @@ public class OptionUI : MonoBehaviour
     {
         if (optionRectTransform != null)
         {
-            // Set posisi show (posisi asli) dan hide (geser ke kiri)
             showPosition = optionRectTransform.anchoredPosition;
             hidePosition = new Vector2(showPosition.x - slideOffset, showPosition.y);
-
-            // Setup awal agar panel tersembunyi
             optionRectTransform.anchoredPosition = hidePosition;
         }
 
@@ -63,7 +60,7 @@ public class OptionUI : MonoBehaviour
 
     public void ToggleOption()
     {
-        if (isAnimating) return; // Cegah spam klik
+        if (isAnimating) return;
         if (isResetPopupOpen) return;
 
         if (isOpen)
@@ -78,14 +75,14 @@ public class OptionUI : MonoBehaviour
         isOpen = true;
         canvasGroup.blocksRaycasts = true;
 
-        LoadCurrentValues(); // Load nilai audio sesaat sebelum panel muncul
+        LoadCurrentValues();
 
         float elapsed = 0f;
         while (elapsed < slideDuration)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / slideDuration);
-            float eased = 1f - Mathf.Pow(1f - t, 3f); // Ease out cubic
+            float eased = 1f - Mathf.Pow(1f - t, 3f);
 
             optionRectTransform.anchoredPosition = Vector2.LerpUnclamped(hidePosition, showPosition, eased);
             canvasGroup.alpha = Mathf.Lerp(0f, 1f, t);
@@ -109,7 +106,7 @@ public class OptionUI : MonoBehaviour
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / slideDuration);
-            float eased = t * t * t; // Ease in cubic
+            float eased = t * t * t;
 
             optionRectTransform.anchoredPosition = Vector2.LerpUnclamped(showPosition, hidePosition, eased);
             canvasGroup.alpha = Mathf.Lerp(1f, 0f, t);
@@ -126,13 +123,14 @@ public class OptionUI : MonoBehaviour
 
     private void LoadCurrentValues()
     {
-        if (SoundManager.Instance == null) return;
+        if (SoundManager.Instance != null)
+        {
+            musicSlider.value = SoundManager.Instance.MusicVolume;
+            sfxSlider.value = SoundManager.Instance.SFXVolume;
 
-        musicSlider.value = SoundManager.Instance.MusicVolume;
-        sfxSlider.value = SoundManager.Instance.SFXVolume;
-
-        UpdateMusicText(musicSlider.value);
-        UpdateSFXText(sfxSlider.value);
+            UpdateMusicText(musicSlider.value);
+            UpdateSFXText(sfxSlider.value);
+        }
     }
 
     public void OnMusicSliderChanged(float value)

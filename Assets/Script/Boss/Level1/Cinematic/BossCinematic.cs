@@ -218,6 +218,10 @@ public class BossCinematic : MonoBehaviour
             showContinue = true
         });
 
+        // Lepaskan overlay hitam setelah ResultUI mulai tampil
+        // agar result ter-reveal oleh fade transition, bukan tertutup permanen.
+        Transition.Instance?.FadeIn();
+
         isPlayingCinematic = false;
     }
 

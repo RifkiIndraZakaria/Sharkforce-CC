@@ -35,7 +35,7 @@ public class PlayerWaterPhysics : MonoBehaviour
 
     public void EnterWater(bool playSplash = true)
     {
-        TutorialManager.Instance?.ReportEnterWater();
+        ObjectiveManager.Instance?.ReportEnterWater();
 
         IsInWater = true;
         if (rb != null)

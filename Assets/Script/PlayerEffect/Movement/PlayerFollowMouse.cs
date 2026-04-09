@@ -237,13 +237,6 @@ public class PlayerFollowMouse : MonoBehaviour
             return true;
         }
 
-        Vector3 legacyMousePosition = Input.mousePosition;
-        if (legacyMousePosition != Vector3.zero)
-        {
-            mouseScreen = legacyMousePosition;
-            return true;
-        }
-
         mouseScreen = Vector3.zero;
         return false;
     }

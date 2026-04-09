@@ -1,6 +1,12 @@
 ﻿using UnityEngine;
 using UnityEngine.Video;
 
+public enum DialoguePresentationMode
+{
+    FullVisualNovel,
+    TextOnly
+}
+
 [CreateAssetMenu(fileName = "DialogueScene",
                  menuName = "Dialogue/Dialogue Scene")]
 public class DialogueScene : ScriptableObject
@@ -11,8 +17,9 @@ public class DialogueScene : ScriptableObject
 
     [Header("Tampilan")]
     public bool useTransparentBackground = false;
+    public DialoguePresentationMode presentationMode = DialoguePresentationMode.FullVisualNovel;
 
-    [Header("Karakter — bisa lebih dari satu per sisi")]
+    [Header("Karakter - bisa lebih dari satu per sisi")]
     public CharacterData[] leftCharacters;
     public CharacterData[] rightCharacters;
 
@@ -20,20 +27,15 @@ public class DialogueScene : ScriptableObject
     public AudioClip musicClip;
     public bool forceRestartMusic;
 
-    // ── BARU: Cutscene sebelum dialog ─────────────────────────────
     [Header("Cutscene sebelum dialog (opsional)")]
-    [Tooltip("Video yang diputar SEBELUM dialog ini dimulai. " +
-             "Kosongkan jika tidak ada.")]
+    [Tooltip("Video yang diputar SEBELUM dialog ini dimulai. Kosongkan jika tidak ada.")]
     public VideoClip introCutscene;
 
     [Header("Dialog")]
     public DialogueLine[] lines;
 
-    // ── BARU: Cutscene setelah dialog ─────────────────────────────
     [Header("Cutscene setelah dialog (opsional)")]
-    [Tooltip("Video yang diputar SETELAH dialog ini selesai, " +
-             "sebelum pindah ke scene/dialog berikutnya. " +
-             "Kosongkan jika tidak ada.")]
+    [Tooltip("Video yang diputar SETELAH dialog ini selesai, sebelum pindah ke scene/dialog berikutnya. Kosongkan jika tidak ada.")]
     public VideoClip outroCutscene;
 
     [Header("Transisi")]

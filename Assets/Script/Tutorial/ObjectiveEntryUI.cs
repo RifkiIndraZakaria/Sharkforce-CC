@@ -1,11 +1,12 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
-/// ObjectiveEntryUI � Satu baris objective di panel UI.
+/// ObjectiveEntryUI — Satu baris objective di panel UI.
 /// Diperbarui dengan method UpdateProgressText() untuk tipe
 /// objective yang formatnya bukan "X / Y" biasa (misal SurviveTime).
+/// Runtime progress diambil dari ObjectiveRuntimeState, bukan asset ObjectiveData.
 /// </summary>
 public class ObjectiveEntryUI : MonoBehaviour
 {
@@ -16,18 +17,19 @@ public class ObjectiveEntryUI : MonoBehaviour
     [SerializeField] private Color normalColor = new Color(0f, 0f, 0f, 0.5f);
     [SerializeField] private Color completedColor = new Color(0.1f, 0.4f, 0.1f, 0.7f);
 
-    public ObjectiveData ObjectiveData { get; private set; }
+    public ObjectiveRuntimeState Objective { get; private set; }
 
-    public void Setup(ObjectiveData data)
+    public void Setup(ObjectiveRuntimeState objective)
     {
-        ObjectiveData = data;
+        Objective = objective;
+        ObjectiveData data = objective.Definition;
         descriptionText.text = data.objectiveDescription;
 
         // Format teks awal sesuai tipe
         if (data.objectiveType == TutorialObjectiveType.SurviveTime)
             progressText.text = $"0 / {Mathf.RoundToInt(data.surviveSeconds)} detik";
         else
-            progressText.text = $"0 / {data.requiredCount}";
+            progressText.text = $"0 / {objective.RequiredCount}";
 
         background.color = normalColor;
 

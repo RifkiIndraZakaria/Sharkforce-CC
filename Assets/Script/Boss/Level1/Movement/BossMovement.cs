@@ -32,8 +32,10 @@ public class BossMovement : MonoBehaviour
     private bool isPatrolling = true;
     private bool movingToRight = true;
     private BossVisual bossVisual;
-    private bool isPaused = false;
+    private int pauseRequestCount = 0;
     private Coroutine patrolCoroutine;
+
+    private bool IsPaused => pauseRequestCount > 0;
 
     private void Start()
     {
@@ -70,7 +72,7 @@ public class BossMovement : MonoBehaviour
         while (isPatrolling)
         {
             // 1. Tunggu kalau sedang di-pause oleh serangan lain
-            while (isPaused)
+            while (IsPaused)
             {
                 if (bossVisual != null) bossVisual.SetThrusterActive(false);
                 IsMoving = false;
@@ -83,7 +85,7 @@ public class BossMovement : MonoBehaviour
             // 3. LOOP BERGERAK (PERBAIKAN: Hanya cek selisih jarak di sumbu X saja)
             while (Mathf.Abs(logicalPosition.x - targetX) > 0.05f)
             {
-                if (!isPaused)
+                if (!IsPaused)
                 {
                     IsMoving = true;
 
@@ -127,23 +129,33 @@ public class BossMovement : MonoBehaviour
             // Log ini akan muncul di Console agar kamu tahu boss tidak nge-bug, tapi sedang menunggu
             //Debug.Log($"<color=cyan>Boss sampai ujung arena. Istirahat selama {pause} detik.</color>");
 
-            yield return new WaitForSeconds(pause);
+            float elapsedPause = 0f;
+            while (elapsedPause < pause)
+            {
+                if (!IsPaused)
+                    elapsedPause += Time.deltaTime;
+
+                yield return null;
+            }
         }
     }
 
     public void PausePatrol()
     {
-        isPaused = true;
+        pauseRequestCount++;
+        IsMoving = false;
+        if (bossVisual != null) bossVisual.SetThrusterActive(false);
     }
 
     public void ResumePatrol()
     {
-        isPaused = false;
+        pauseRequestCount = Mathf.Max(0, pauseRequestCount - 1);
     }
 
     public void StopPatrol()
     {
         isPatrolling = false;
+        pauseRequestCount = 0;
         if (patrolCoroutine != null) StopCoroutine(patrolCoroutine);
     }
 
