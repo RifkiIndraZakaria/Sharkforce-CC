@@ -98,7 +98,7 @@ public class BossBomb : MonoBehaviour
     {
         if (circle == null) yield break;
 
-        SpriteRenderer sr = circle.GetComponent<SpriteRenderer>();
+        SpriteRenderer sr = circle.GetComponentInChildren<SpriteRenderer>();
         if (sr == null) yield break;
 
         float elapsed = 0f;
@@ -126,7 +126,8 @@ public class BossBomb : MonoBehaviour
             yield return null;
         }
 
-        if (circle != null) sr.enabled = true;
+        if (circle != null)
+            sr.enabled = true;
     }
 
     private void Explode(GameObject warningCircle)

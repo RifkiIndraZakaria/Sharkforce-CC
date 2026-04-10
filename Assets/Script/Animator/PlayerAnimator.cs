@@ -18,6 +18,7 @@ public class PlayerAnimator : MonoBehaviour
 
     private PlayerFollowMouse movement;
     private PlayerReferenceBinder referenceBinder;
+    private PauseMenuUI pauseMenu;
     private bool isFacingRight = false;
     private bool isFlipping = false;
     private float currentTilt = 0f;
@@ -50,6 +51,12 @@ public class PlayerAnimator : MonoBehaviour
         }
 
         if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive)
+        {
+            animator.SetBool("isMoving", false);
+            return;
+        }
+
+        if (pauseMenu != null && pauseMenu.IsPaused)
         {
             animator.SetBool("isMoving", false);
             return;
@@ -160,6 +167,9 @@ public class PlayerAnimator : MonoBehaviour
     {
         if (referenceBinder == null)
             referenceBinder = GetComponent<PlayerReferenceBinder>();
+
+        if (pauseMenu == null)
+            pauseMenu = FindAnyObjectByType<PauseMenuUI>();
 
         if (movement == null)
             movement = referenceBinder != null

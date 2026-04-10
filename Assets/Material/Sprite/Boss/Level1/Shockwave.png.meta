@@ -142,10 +142,10 @@ TextureImporter:
       name: Shockwave_0
       rect:
         serializedVersion: 2
-        x: 7
-        y: 9
-        width: 1712
-        height: 1712
+        x: 3
+        y: 5
+        width: 1622
+        height: 1620
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

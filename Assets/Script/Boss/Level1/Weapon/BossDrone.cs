@@ -245,6 +245,14 @@ public class BossDrone : MonoBehaviour
     {
         if (isDead) return;
 
+        BossDrone otherDrone = other.GetComponent<BossDrone>();
+        if (otherDrone != null && otherDrone != this)
+        {
+            otherDrone.Explode();
+            Explode();
+            return;
+        }
+
         PlayerDash dash = other.GetComponent<PlayerDash>();
         if (dash != null && dash.IsDashing)
         {

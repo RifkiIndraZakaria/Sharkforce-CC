@@ -53,7 +53,7 @@ public partial class GameManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
-        Debug.Log($"[GameManager] Set Instance: {name}");
+        //Debug.Log($"[GameManager] Set Instance: {name}");
 
         if (GetComponent<CursorStateManager>() == null)
             gameObject.AddComponent<CursorStateManager>();
@@ -72,7 +72,7 @@ public partial class GameManager : MonoBehaviour
 
     private void OnDisable()
     {
-        Debug.LogWarning($"[GameManager] OnDisable: {name}", this);
+        //Debug.LogWarning($"[GameManager] OnDisable: {name}", this);
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
@@ -84,7 +84,7 @@ public partial class GameManager : MonoBehaviour
             return;
         }
 
-        Debug.LogWarning($"Scene '{scene.name}' tidak ada di SceneConfig GameManager!");
+        //Debug.LogWarning($"Scene '{scene.name}' tidak ada di SceneConfig GameManager!");
     }
 
     private void Update()
@@ -95,7 +95,7 @@ public partial class GameManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        Debug.LogWarning($"[GameManager] OnDestroy: {name}", this);
+        //Debug.LogWarning($"[GameManager] OnDestroy: {name}", this);
     }
 
     // ══════════════════════════════════════════

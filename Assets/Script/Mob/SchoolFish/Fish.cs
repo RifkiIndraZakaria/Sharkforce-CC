@@ -143,7 +143,7 @@ public class Fish : MonoBehaviour
             // Jika melebihi batas waktu tapi event tidak terpanggil, panggil paksa!
             if (flipTimeoutTimer <= 0f)
             {
-                Debug.LogWarning("[Fish] Failsafe aktif! Animation Event OnFlipFinished tidak terpanggil.");
+                //Debug.LogWarning("[Fish] Failsafe aktif! Animation Event OnFlipFinished tidak terpanggil.");
                 OnFlipFinished();
             }
             return; // Abaikan input arah baru selama proses flip berlangsung
