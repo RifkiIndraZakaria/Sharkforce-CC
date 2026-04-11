@@ -12,6 +12,7 @@ public class BossAttackAnchor : MonoBehaviour
     [SerializeField] private GameObject warningLinePrefab;
     [SerializeField] private GameObject anchorPrefab;
     [SerializeField] private GameObject anchorChainPrefab;
+    [SerializeField] private GameObject anchorImpactParticlePrefab;
     [SerializeField] private float warningDuration = 1.5f;
     [SerializeField] private float dropSpeed = 8f;
     [SerializeField] private float riseSpeed = 4f;
@@ -43,6 +44,11 @@ public class BossAttackAnchor : MonoBehaviour
     [SerializeField] private AudioClip chainHitSuccessSound;
     [Tooltip("Suara saat rantai PUTUS setelah hit ke-3")]
     [SerializeField] private AudioClip chainBrokenSound;
+    [SerializeField] private bool useDistanceBasedSfx = true;
+    [SerializeField] private float sfxMinDistance = 2f;
+    [SerializeField] private float sfxMaxDistance = 20f;
+    [SerializeField] private float chainLoopMinDistance = 2f;
+    [SerializeField] private float chainLoopMaxDistance = 10f;
 
     // ──────────────────────────────────────────
     // Targeting
@@ -128,7 +134,8 @@ public class BossAttackAnchor : MonoBehaviour
 
         // 2. Jangkar menghantam dasar tanah
         CameraShake.Instance?.Shake(0.4f, 10f);
-        SoundManager.Instance?.PlaySFX(anchorImpactSound); // <- BUM! Suara impak diputar di sini
+        SpawnAnchorImpactEffect(anchor.transform.position);
+        PlayConfiguredSfx(anchorImpactSound, anchor.transform.position); // <- BUM! Suara impak diputar di sini
 
         currentChainHits = 0;
         chainActive = true;
@@ -233,7 +240,7 @@ public class BossAttackAnchor : MonoBehaviour
             CameraShake.Instance?.Shake(0.6f, 0.4f);
 
             // --- MAIN SUARA RANTAI PUTUS ---
-            if (chainBrokenSound != null) SoundManager.Instance?.PlaySFX(chainBrokenSound);
+            PlayConfiguredSfx(chainBrokenSound, hitPosition);
 
             return true;
         }
@@ -243,7 +250,7 @@ public class BossAttackAnchor : MonoBehaviour
             CameraShake.Instance?.Shake(0.3f, 0.2f);
 
             // --- MAIN SUARA HIT SUKSES ---
-            if (chainHitSuccessSound != null) SoundManager.Instance?.PlaySFX(chainHitSuccessSound);
+            PlayConfiguredSfx(chainHitSuccessSound, hitPosition);
 
             GameObject closestLink = GetClosestChainLink(hitPosition);
             if (closestLink != null)
@@ -276,7 +283,7 @@ public class BossAttackAnchor : MonoBehaviour
             // --- LOGIKA SUARA RANTAI ---
             if (elapsed >= nextSoundTime && chainMovingSound != null)
             {
-                SoundManager.Instance?.PlaySFX(chainMovingSound);
+                PlayConfiguredSfx(chainMovingSound, anchor.transform.position, chainLoopMinDistance, chainLoopMaxDistance);
                 nextSoundTime += chainMovingSoundInterval;
             }
 
@@ -312,7 +319,7 @@ public class BossAttackAnchor : MonoBehaviour
             // --- LOGIKA SUARA RANTAI SAAT DITARIK NAIK ---
             if (elapsed >= nextSoundTime && chainMovingSound != null)
             {
-                SoundManager.Instance?.PlaySFX(chainMovingSound);
+                PlayConfiguredSfx(chainMovingSound, anchor.transform.position, chainLoopMinDistance, chainLoopMaxDistance);
                 nextSoundTime += chainMovingSoundInterval;
             }
 
@@ -395,5 +402,36 @@ public class BossAttackAnchor : MonoBehaviour
     {
         Gizmos.color = Color.yellow;
         Gizmos.DrawLine(new Vector3(arenaMinX, 0f, 0f), new Vector3(arenaMaxX, 0f, 0f));
+    }
+
+    private void SpawnAnchorImpactEffect(Vector3 position)
+    {
+        if (anchorImpactParticlePrefab == null)
+            return;
+
+        Instantiate(anchorImpactParticlePrefab, position, Quaternion.identity);
+    }
+
+    private void PlayConfiguredSfx(
+        AudioClip clip,
+        Vector3? worldPosition = null,
+        float? minDistanceOverride = null,
+        float? maxDistanceOverride = null)
+    {
+        if (clip == null || SoundManager.Instance == null)
+            return;
+
+        if (!useDistanceBasedSfx)
+        {
+            SoundManager.Instance.PlaySFX(clip);
+            return;
+        }
+
+        SoundManager.Instance.PlayWorldSFX(
+            clip,
+            worldPosition ?? transform.position,
+            1f,
+            minDistanceOverride ?? sfxMinDistance,
+            maxDistanceOverride ?? sfxMaxDistance);
     }
 }

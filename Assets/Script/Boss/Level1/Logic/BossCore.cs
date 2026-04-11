@@ -33,6 +33,11 @@ public class BossCore : MonoBehaviour
     [Header("Audio")]
     [SerializeField] private AudioClip armorHitSound;
     [SerializeField] private AudioClip coreBrokenSound;
+    [SerializeField] private bool useDistanceBasedSfx = true;
+    [SerializeField] private float armorHitMinDistance = 2f;
+    [SerializeField] private float armorHitMaxDistance = 14f;
+    [SerializeField] private float coreBrokenMinDistance = 3f;
+    [SerializeField] private float coreBrokenMaxDistance = 20f;
 
     [Header("Visual Effects")]
     [SerializeField] private SpriteRenderer coreSprite;
@@ -84,7 +89,7 @@ public class BossCore : MonoBehaviour
         if (!isVulnerable)
         {
             // Mainkan suara pantulan ("Ting!")
-            if (armorHitSound != null) SoundManager.Instance?.PlaySFX(armorHitSound);
+            PlayConfiguredSfx(armorHitSound, transform.position, armorHitMinDistance, armorHitMaxDistance);
 
             // Berikan getaran kamera kecil
             CameraShake.Instance?.Shake(0.2f, 1f);
@@ -145,13 +150,13 @@ public class BossCore : MonoBehaviour
             onCoreInterrupted?.Invoke();
 
             // Efek suara & kamera saat core berhasil dihancurkan/diinterupsi
-            if (coreBrokenSound != null) SoundManager.Instance?.PlaySFX(coreBrokenSound);
+            PlayConfiguredSfx(coreBrokenSound, transform.position, coreBrokenMinDistance, coreBrokenMaxDistance);
             CameraShake.Instance?.Shake(0.5f, 0.3f);
         }
         else
         {
             // Efek suara & kamera jika hit masuk tapi belum mencapai max hit ("Ting!")
-            if (armorHitSound != null) SoundManager.Instance?.PlaySFX(armorHitSound);
+            PlayConfiguredSfx(armorHitSound, transform.position, armorHitMinDistance, armorHitMaxDistance);
             CameraShake.Instance?.Shake(0.2f, 0.1f);
         }
     }
@@ -169,5 +174,28 @@ public class BossCore : MonoBehaviour
         {
             coreSprite.color = originalColor;
         }
+    }
+
+    private void PlayConfiguredSfx(
+        AudioClip clip,
+        Vector3? worldPosition = null,
+        float? minDistanceOverride = null,
+        float? maxDistanceOverride = null)
+    {
+        if (clip == null || SoundManager.Instance == null)
+            return;
+
+        if (!useDistanceBasedSfx)
+        {
+            SoundManager.Instance.PlaySFX(clip);
+            return;
+        }
+
+        SoundManager.Instance.PlayWorldSFX(
+            clip,
+            worldPosition ?? transform.position,
+            1f,
+            minDistanceOverride ?? armorHitMinDistance,
+            maxDistanceOverride ?? armorHitMaxDistance);
     }
 }

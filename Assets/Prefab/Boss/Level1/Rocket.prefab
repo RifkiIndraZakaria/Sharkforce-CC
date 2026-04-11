@@ -235,6 +235,8 @@ MonoBehaviour:
   explosionPrefab: {fileID: 6123527878433825431, guid: 4fa01325ee4f1c440893afdf1891a858, type: 3}
   damage: 15
   spriteRotationOffset: 90
+  knockbackForce: 11
+  knockbackDuration: 0.22
   penetrationPower: 100
   sfxLaunch: {fileID: 8300000, guid: 1321433c77259c140804bca386b64bac, type: 3}
   sfxExplode: {fileID: 8300000, guid: 7a653134ac5cb4e458b8c3b68fcd08b9, type: 3}
@@ -5020,7 +5022,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 0d563ab225810ac4985e1907c4e35a72, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

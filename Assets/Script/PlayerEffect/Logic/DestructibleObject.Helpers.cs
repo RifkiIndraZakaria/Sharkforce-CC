@@ -19,7 +19,7 @@ public partial class DestructibleObject
         if (data.hitParticlePrefab != null)
             Instantiate(data.hitParticlePrefab, transform.position, Quaternion.identity);
 
-        SoundManager.Instance?.PlaySFX(data.hitSound);
+        PlayConfiguredSfx(data.hitSound);
     }
 
     private void PlayImpactFeedback()
@@ -52,5 +52,24 @@ public partial class DestructibleObject
 
         if (proximityCoroutine != null)
             StopCoroutine(proximityCoroutine);
+    }
+
+    private void PlayConfiguredSfx(AudioClip clip, Vector3? worldPosition = null)
+    {
+        if (clip == null || SoundManager.Instance == null)
+            return;
+
+        if (!useDistanceBasedSfx)
+        {
+            SoundManager.Instance.PlaySFX(clip);
+            return;
+        }
+
+        SoundManager.Instance.PlayWorldSFX(
+            clip,
+            worldPosition ?? transform.position,
+            1f,
+            sfxMinDistance,
+            sfxMaxDistance);
     }
 }

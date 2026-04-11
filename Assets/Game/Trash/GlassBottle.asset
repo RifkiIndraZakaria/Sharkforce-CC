@@ -42,7 +42,7 @@ MonoBehaviour:
   impactSound: {fileID: 0}
   maxHealth: 15
   bubbleParticlePrefab: {fileID: 8349110677700716766, guid: d118a4dc1ae620044af3029ece6c1d23, type: 3}
-  destroyParticlePrefab: {fileID: 4757991829740108132, guid: 84d3c2ad7d0384e49ad0f353c6c1ce54, type: 3}
+  destroyParticlePrefab: {fileID: 4757991829740108132, guid: ef24ee34ce71d594a95ac2e79af89338, type: 3}
   hitParticlePrefab: {fileID: 6152833314396410203, guid: 98c79e3d664af5b45bf914e2820ae64a, type: 3}
   shakeDuration: 0.15
   shakeMagnitude: 0.08
@@ -51,4 +51,4 @@ MonoBehaviour:
   sinkAmplitudeX: 0.6
   sinkFrequencyX: 0.9
   hitSound: {fileID: 0}
-  destroySound: {fileID: 0}
+  destroySound: {fileID: 8300000, guid: ffc5813f5e01aef468ed2d99cf39273d, type: 3}

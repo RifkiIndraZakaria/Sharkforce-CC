@@ -28,6 +28,11 @@ public class BossAttackShockwave : MonoBehaviour
     [SerializeField] private float audioFadeDuration = 0.3f;
     [Tooltip("Suara ledakan/gelombang kejut saat ring dilepaskan")]
     [SerializeField] private AudioClip sfxShockwaveRelease;
+    [SerializeField] private bool useDistanceBasedSfx = true;
+    [SerializeField] private float chargeSfxMinDistance = 2f;
+    [SerializeField] private float chargeSfxMaxDistance = 18f;
+    [SerializeField] private float releaseSfxMinDistance = 3f;
+    [SerializeField] private float releaseSfxMaxDistance = 22f;
 
     private bool isCharging = false;
     private BossMovement bossMovement;
@@ -58,7 +63,7 @@ public class BossAttackShockwave : MonoBehaviour
 
         isCharging = true;
         bossCore.SetVulnerable(true, phase);
-        SoundManager.Instance?.PlayLoopingSFX(sfxCharging);
+        PlayConfiguredLoopingSfx(sfxCharging, transform, chargeSfxMinDistance, chargeSfxMaxDistance);
 
         glassShield?.SetShieldOpen(true);
         visualCoroutine = StartCoroutine(bossVisual.CoreCharging(chargeDuration));
@@ -126,7 +131,7 @@ public class BossAttackShockwave : MonoBehaviour
         CameraShake.Instance?.Shake(0.5f, 0.4f);
 
         if (sfxShockwaveRelease != null)
-            SoundManager.Instance?.PlaySFX(sfxShockwaveRelease);
+            PlayConfiguredSfx(sfxShockwaveRelease, transform.position, releaseSfxMinDistance, releaseSfxMaxDistance);
 
         if (shockwaveRingPrefab == null) yield break;
 
@@ -167,5 +172,42 @@ public class BossAttackShockwave : MonoBehaviour
         }
 
         Destroy(ring);
+    }
+
+    private void PlayConfiguredSfx(
+        AudioClip clip,
+        Vector3? worldPosition = null,
+        float? minDistanceOverride = null,
+        float? maxDistanceOverride = null)
+    {
+        if (clip == null || SoundManager.Instance == null)
+            return;
+
+        if (!useDistanceBasedSfx)
+        {
+            SoundManager.Instance.PlaySFX(clip);
+            return;
+        }
+
+        SoundManager.Instance.PlayWorldSFX(
+            clip,
+            worldPosition ?? transform.position,
+            1f,
+            minDistanceOverride ?? releaseSfxMinDistance,
+            maxDistanceOverride ?? releaseSfxMaxDistance);
+    }
+
+    private void PlayConfiguredLoopingSfx(AudioClip clip, Transform followTarget, float minDistance, float maxDistance)
+    {
+        if (clip == null || SoundManager.Instance == null)
+            return;
+
+        if (!useDistanceBasedSfx)
+        {
+            SoundManager.Instance.PlayLoopingSFX(clip);
+            return;
+        }
+
+        SoundManager.Instance.PlayLoopingSFX(clip, followTarget, minDistance, maxDistance, 1f);
     }
 }

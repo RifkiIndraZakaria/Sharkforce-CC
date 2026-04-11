@@ -42,7 +42,7 @@ public partial class GameManager : MonoBehaviour
 
     private void Awake()
     {
-        Debug.Log($"[GameManager] Awake on {name}, instance sekarang: {Instance}");
+        //Debug.Log($"[GameManager] Awake on {name}, instance sekarang: {Instance}");
 
         //if (Instance != null && Instance != this)
         //{

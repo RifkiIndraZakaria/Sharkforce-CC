@@ -114,7 +114,20 @@ public class MapManager : MonoBehaviour
         if (!Progress.IsUnlocked(level)) return;
 
         GameManager.Instance?.BeginLevelSession(level);
-        Transition.Instance?.TransitionToScene(level.sceneName, level.levelName);
+
+        string transitionTitle = level.levelName;
+        string transitionSubtitle = string.Empty;
+
+        if (level.introDialogueScene != null)
+        {
+            if (!string.IsNullOrWhiteSpace(level.introDialogueScene.transitionText))
+                transitionTitle = level.introDialogueScene.transitionText;
+
+            if (!string.IsNullOrWhiteSpace(level.introDialogueScene.subTransitionText))
+                transitionSubtitle = level.introDialogueScene.subTransitionText;
+        }
+
+        Transition.Instance?.TransitionToScene(level.sceneName, transitionTitle, transitionSubtitle);
     }
 
     // ══════════════════════════════════════════

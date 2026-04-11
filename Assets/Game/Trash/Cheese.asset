@@ -49,4 +49,4 @@ MonoBehaviour:
   sinkAmplitudeX: 0.8
   sinkFrequencyX: 1.5
   hitSound: {fileID: 0}
-  destroySound: {fileID: 0}
+  destroySound: {fileID: 8300000, guid: 48b8812e0a2a932428b7da8c1f343a18, type: 3}

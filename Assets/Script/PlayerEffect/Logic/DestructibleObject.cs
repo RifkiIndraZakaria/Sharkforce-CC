@@ -22,6 +22,11 @@ public partial class DestructibleObject : MonoBehaviour, IDamageable
     [SerializeField] private float impactCooldown = 0.1f;
     [SerializeField] private bool debugImpact = false;
 
+    [Header("World Audio")]
+    [SerializeField] private bool useDistanceBasedSfx = true;
+    [SerializeField] private float sfxMinDistance = 2f;
+    [SerializeField] private float sfxMaxDistance = 12f;
+
     [Header("Spawn Saat Hancur")]
     [SerializeField] private GameObject[] spawnTrashPrefabs;
     [SerializeField] private int spawnCount = 1;
@@ -323,8 +328,7 @@ public partial class DestructibleObject : MonoBehaviour, IDamageable
 
         SpawnImpactEffect(other.transform.position);
 
-        if (data.impactSound != null)
-            SoundManager.Instance?.PlaySFX(data.impactSound);
+        PlayConfiguredSfx(data.impactSound, other.transform.position);
 
         CameraShake.Instance?.Shake(0.1f, 0.05f * impactForce);
 
@@ -460,7 +464,7 @@ public partial class DestructibleObject : MonoBehaviour, IDamageable
 
         SpawnReplacementTrash();
 
-        SoundManager.Instance?.PlaySFX(data.destroySound);
+        PlayConfiguredSfx(data.destroySound);
         UnityEngine.Object.Destroy(gameObject);
     }
 

@@ -62,6 +62,9 @@ public class BossDrone : MonoBehaviour
     [SerializeField] private AudioClip sfxHum;          // suara dengung saat terbang
     [SerializeField] private AudioClip sfxExplode;      // suara meledak
     [SerializeField] private AudioClip sfxDestroyed;    // suara saat kena dash
+    [SerializeField] private bool useDistanceBasedSfx = true;
+    [SerializeField] private float sfxMinDistance = 2f;
+    [SerializeField] private float sfxMaxDistance = 18f;
 
     // ──────────────────────────────────────────
     // Private State
@@ -202,7 +205,7 @@ public class BossDrone : MonoBehaviour
         yield return new WaitForSeconds(0.3f);
 
         // ── FASE 2: Hunt (Mengejar target) ──────────────────────
-        SoundManager.Instance?.PlaySFX(sfxHum);
+        PlayConfiguredSfx(sfxHum);
 
         while (!isDead)
         {
@@ -283,7 +286,7 @@ public class BossDrone : MonoBehaviour
         if (isDead) return;
         isDead = true;
 
-        SoundManager.Instance?.PlaySFX(sfxDestroyed);
+        PlayConfiguredSfx(sfxDestroyed);
         CameraShake.Instance?.Shake(0.15f, 0.1f);
 
         CleanupWarning();
@@ -306,7 +309,7 @@ public class BossDrone : MonoBehaviour
         if (isDead) return;
         isDead = true;
 
-        SoundManager.Instance?.PlaySFX(sfxExplode);
+        PlayConfiguredSfx(sfxExplode);
         CameraShake.Instance?.Shake(0.3f, 0.2f);
 
         CleanupWarning();
@@ -486,7 +489,22 @@ public class BossDrone : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, crabDetectionRadius);
     }
 
+    private void PlayConfiguredSfx(AudioClip clip, Vector3? worldPosition = null)
+    {
+        if (clip == null || SoundManager.Instance == null)
+            return;
 
+        if (!useDistanceBasedSfx)
+        {
+            SoundManager.Instance.PlaySFX(clip);
+            return;
+        }
 
-
+        SoundManager.Instance.PlayWorldSFX(
+            clip,
+            worldPosition ?? transform.position,
+            1f,
+            sfxMinDistance,
+            sfxMaxDistance);
+    }
 }

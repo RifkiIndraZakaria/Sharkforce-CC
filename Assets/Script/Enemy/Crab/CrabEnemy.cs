@@ -53,6 +53,9 @@ public class CrabEnemy : MonoBehaviour, IDamageable
 
     [Header("Audio")]
     [SerializeField] private AudioClip sfxJump;
+    [SerializeField] private bool useDistanceBasedSfx = true;
+    [SerializeField] private float sfxMinDistance = 2f;
+    [SerializeField] private float sfxMaxDistance = 14f;
 
     [Header("Ground Detection")]
     [SerializeField] private LayerMask groundLayer;
@@ -256,7 +259,7 @@ public class CrabEnemy : MonoBehaviour, IDamageable
             Vector2 jumpVel = new Vector2(dirToTarget.x * jumpHorizontalForce, jumpForce);
 
             rb.linearVelocity = jumpVel;
-            SoundManager.Instance?.PlaySFX(sfxJump);
+            PlayConfiguredSfx(sfxJump);
 
             currentState = CrabState.Jumping;
             jumpCooldownTimer = jumpCooldown;
@@ -321,7 +324,7 @@ public class CrabEnemy : MonoBehaviour, IDamageable
         yield return new WaitForSeconds(flipRecoveryTime);
 
         rb.linearVelocity = new Vector2(0f, flipJumpForce);
-        SoundManager.Instance?.PlaySFX(sfxJump);
+        PlayConfiguredSfx(sfxJump);
 
         transform.rotation = Quaternion.identity;
         rb.angularVelocity = 0f;
@@ -357,7 +360,7 @@ public class CrabEnemy : MonoBehaviour, IDamageable
             if (data.hitParticlePrefab != null)
                 Instantiate(data.hitParticlePrefab, transform.position, Quaternion.identity);
 
-            SoundManager.Instance?.PlaySFX(data.sfxHit);
+            PlayConfiguredSfx(data.sfxHit);
         }
 
         StartCoroutine(FlashRoutine());
@@ -382,7 +385,7 @@ public class CrabEnemy : MonoBehaviour, IDamageable
             if (data.deathParticlePrefab != null)
                 Instantiate(data.deathParticlePrefab, transform.position, Quaternion.identity);
 
-            SoundManager.Instance?.PlaySFX(data.sfxDeath);
+            PlayConfiguredSfx(data.sfxDeath);
             GameManager.Instance?.Data.AddScore(data.scoreValue);
             GameManager.Instance?.Data.DefeatEnemy(data.enemyId);
         }
@@ -550,5 +553,24 @@ public class CrabEnemy : MonoBehaviour, IDamageable
         Gizmos.color = Color.green;
         Vector2 checkOrigin = groundCheckPoint != null ? (Vector2)groundCheckPoint.position : (Vector2)transform.position + Vector2.down * 0.4f;
         Gizmos.DrawLine(checkOrigin, checkOrigin + Vector2.down * groundCheckDistance);
+    }
+
+    private void PlayConfiguredSfx(AudioClip clip, Vector3? worldPosition = null)
+    {
+        if (clip == null || SoundManager.Instance == null)
+            return;
+
+        if (!useDistanceBasedSfx)
+        {
+            SoundManager.Instance.PlaySFX(clip);
+            return;
+        }
+
+        SoundManager.Instance.PlayWorldSFX(
+            clip,
+            worldPosition ?? transform.position,
+            1f,
+            sfxMinDistance,
+            sfxMaxDistance);
     }
 }

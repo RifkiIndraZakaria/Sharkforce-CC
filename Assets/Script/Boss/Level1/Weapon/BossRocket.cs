@@ -20,6 +20,9 @@ public class BossRocket : MonoBehaviour
     [Header("Audio")]
     [SerializeField] private AudioClip sfxLaunch;
     [SerializeField] private AudioClip sfxExplode;
+    [SerializeField] private bool useDistanceBasedSfx = true;
+    [SerializeField] private float sfxMinDistance = 2f;
+    [SerializeField] private float sfxMaxDistance = 18f;
 
     private float speed;
     private Vector2 moveDirection;
@@ -75,7 +78,7 @@ public class BossRocket : MonoBehaviour
 
         isFired = true;
 
-        SoundManager.Instance?.PlaySFX(sfxLaunch);
+        PlayConfiguredSfx(sfxLaunch);
     }
 
     private void Update()
@@ -189,7 +192,7 @@ public class BossRocket : MonoBehaviour
 
     private void Explode()
     {
-        SoundManager.Instance?.PlaySFX(sfxExplode);
+        PlayConfiguredSfx(sfxExplode);
 
         if (explosionPrefab != null)
         {
@@ -208,5 +211,24 @@ public class BossRocket : MonoBehaviour
         }
 
         Destroy(gameObject);
+    }
+
+    private void PlayConfiguredSfx(AudioClip clip, Vector3? worldPosition = null)
+    {
+        if (clip == null || SoundManager.Instance == null)
+            return;
+
+        if (!useDistanceBasedSfx)
+        {
+            SoundManager.Instance.PlaySFX(clip);
+            return;
+        }
+
+        SoundManager.Instance.PlayWorldSFX(
+            clip,
+            worldPosition ?? transform.position,
+            1f,
+            sfxMinDistance,
+            sfxMaxDistance);
     }
 }

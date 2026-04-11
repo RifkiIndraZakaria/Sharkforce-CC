@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections;
+using UnityEngine.UIElements;
 
 public class PlayerDashCollision : MonoBehaviour
 {
@@ -24,6 +25,10 @@ public class PlayerDashCollision : MonoBehaviour
 
     [Header("Layer")]
     [SerializeField] private LayerMask wallLayer; // layer wall/ground
+    [SerializeField] private AudioClip playerImpactSound;
+    [SerializeField] private bool useDistanceBasedSfx = true;
+    [SerializeField] private float sfxMinDistance = 2f;
+    [SerializeField] private float sfxMaxDistance = 20f;
 
     private PlayerDash playerDash;
     private PlayerFollowMouse movement;
@@ -57,7 +62,10 @@ public class PlayerDashCollision : MonoBehaviour
         Vector2 normal = contact.normal;
         Vector2 point = contact.point;
 
+        PlayConfiguredSfx(playerImpactSound,transform.position);
+
         StartCoroutine(DashCollisionSequence(normal, point));
+
     }
 
     private IEnumerator DashCollisionSequence(Vector2 normal,
@@ -126,4 +134,27 @@ public class PlayerDashCollision : MonoBehaviour
     }
 
     public bool IsStunned => isStunned;
+
+    private void PlayConfiguredSfx(
+    AudioClip clip,
+    Vector3? worldPosition = null,
+    float? minDistanceOverride = null,
+    float? maxDistanceOverride = null)
+    {
+        if (clip == null || SoundManager.Instance == null)
+            return;
+
+        if (!useDistanceBasedSfx)
+        {
+            SoundManager.Instance.PlaySFX(clip);
+            return;
+        }
+
+        SoundManager.Instance.PlayWorldSFX(
+            clip,
+            worldPosition ?? transform.position,
+            1f,
+            minDistanceOverride ?? sfxMinDistance,
+            maxDistanceOverride ?? sfxMaxDistance);
+    }
 }

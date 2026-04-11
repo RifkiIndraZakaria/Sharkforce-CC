@@ -23,7 +23,11 @@ public class BossBomb : MonoBehaviour
     [Header("Rotation Setting")]
     [SerializeField] private float rotationSpeed = 150f; // Seberapa cepat bom berputar saat jatuh
 
+    [Header("Audio")]
     [SerializeField] private AudioClip sfxExplode;
+    [SerializeField] private bool useDistanceBasedSfx = true;
+    [SerializeField] private float sfxMinDistance = 2f;
+    [SerializeField] private float sfxMaxDistance = 18f;
 
     private Vector3 targetPosition;
     private bool hasExploded = false;
@@ -137,7 +141,7 @@ public class BossBomb : MonoBehaviour
 
         if (warningCircle != null) Destroy(warningCircle);
 
-        SoundManager.Instance?.PlaySFX(sfxExplode);
+        PlayConfiguredSfx(sfxExplode);
         CameraShake.Instance?.Shake(0.4f, 1f);
 
         if (explosionEffectPrefab != null)
@@ -203,5 +207,24 @@ public class BossBomb : MonoBehaviour
 
         knockbackDirection.y += upwardKnockbackBias;
         knockback.ApplyKnockback(knockbackDirection.normalized, knockbackForce, knockbackDuration);
+    }
+
+    private void PlayConfiguredSfx(AudioClip clip, Vector3? worldPosition = null)
+    {
+        if (clip == null || SoundManager.Instance == null)
+            return;
+
+        if (!useDistanceBasedSfx)
+        {
+            SoundManager.Instance.PlaySFX(clip);
+            return;
+        }
+
+        SoundManager.Instance.PlayWorldSFX(
+            clip,
+            worldPosition ?? transform.position,
+            1f,
+            sfxMinDistance,
+            sfxMaxDistance);
     }
 }

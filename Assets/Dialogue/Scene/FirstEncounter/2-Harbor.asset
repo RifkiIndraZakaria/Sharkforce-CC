@@ -15,6 +15,7 @@ MonoBehaviour:
   locationName: Harbor
   background: {fileID: -5431683531270377519, guid: 37769decb911a0a4185190ff727722e1, type: 3}
   useTransparentBackground: 0
+  presentationMode: 0
   leftCharacters:
   - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
   - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
@@ -23,7 +24,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
   - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
   - {fileID: 11400000, guid: 1170da70fe3125b44bde71dd4ea2775c, type: 2}
-  - {fileID: 11400000, guid: 1ad03eb44a3e0174eb3a0eb4d48e81ad, type: 2}
   musicClip: {fileID: 8300000, guid: dc2ffb5378985e847bc19338b34322e6, type: 3}
   forceRestartMusic: 0
   introCutscene: {fileID: 0}
@@ -186,7 +186,7 @@ MonoBehaviour:
     overrideMusic: {fileID: 0}
     midCutscene: {fileID: 0}
   - character: {fileID: 11400000, guid: 1170da70fe3125b44bde71dd4ea2775c, type: 2}
-    text: Hati-hati diluar sana, laut tak selalu ramah
+    text: Hati-hatilah diluar sana, karena laut tak selalu ramah
     expressionIndex: 4
     speakerSide: 1
     autoDelay: 5
@@ -198,8 +198,48 @@ MonoBehaviour:
     clueSound: {fileID: 0}
     overrideMusic: {fileID: 0}
     midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Prof bagaimana menurutmu orang tadi?
+    expressionIndex: 6
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
+    text: Belum ada kepastion, untuk saat ini kita fokus lakukan uji coba dahulu
+    expressionIndex: 0
+    speakerSide: 1
+    autoDelay: 8
+    leftCharacterIndex: 1
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
+  - character: {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
+    text: Baiklah mari kita lanjutkan
+    expressionIndex: 3
+    speakerSide: 0
+    autoDelay: 5
+    leftCharacterIndex: 1
+    rightCharacterIndex: 0
+    clueImage: {fileID: 0}
+    clueCaption: 
+    waitForClose: 0
+    clueSound: {fileID: 0}
+    overrideMusic: {fileID: 0}
+    midCutscene: {fileID: 0}
   outroCutscene: {fileID: 0}
   transitionText: Pier
   subTransitionText: 8.00 AM
-  nextSceneName: 
+  nextSceneName: Level1
   nextDialogueScene: {fileID: 0}
+  nextLevel: {fileID: 11400000, guid: 1522a04f4416ce445a43b547e098df9b, type: 2}

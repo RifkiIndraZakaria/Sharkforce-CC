@@ -15,6 +15,7 @@ MonoBehaviour:
   locationName: Beach
   background: {fileID: 5589255697952308480, guid: 02ac0c93f4388d444af7377614e8671c, type: 3}
   useTransparentBackground: 0
+  presentationMode: 0
   leftCharacters:
   - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
   - {fileID: 11400000, guid: 0a0a2f3d3beb9274182cd33b5d7ae1a7, type: 2}
@@ -108,6 +109,7 @@ MonoBehaviour:
     midCutscene: {fileID: 0}
   outroCutscene: {fileID: 0}
   transitionText: Beach
-  subTransitionText: 7.00AM
+  subTransitionText: 7.00 AM
   nextSceneName: 
   nextDialogueScene: {fileID: 11400000, guid: d45dad962969e8540a95dd2140dbb076, type: 2}
+  nextLevel: {fileID: 0}

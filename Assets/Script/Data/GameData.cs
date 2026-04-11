@@ -101,10 +101,16 @@ public class GameData : ScriptableObject
         OnScoreChanged?.Invoke(totalScore, coin);
     }
 
+    public int GetLifeTimeSeconds()
+    {
+        return Mathf.Max(0, Mathf.FloorToInt(lifeTime + 0.0001f));
+    }
+
     public string GetFormattedLifeTime()
     {
-        int minutes = Mathf.FloorToInt(lifeTime / 60f);
-        int seconds = Mathf.FloorToInt(lifeTime % 60f);
+        int totalSeconds = GetLifeTimeSeconds();
+        int minutes = totalSeconds / 60;
+        int seconds = totalSeconds % 60;
         return $"{minutes:00}:{seconds:00}";
     }
 

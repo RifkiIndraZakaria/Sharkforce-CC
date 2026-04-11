@@ -9,25 +9,42 @@ public class GameTimer : MonoBehaviour
     [Header("Tampilan")]
     [SerializeField] private Color colorNormal = Color.white;
 
+    private string lastDisplayedTime = string.Empty;
+
     private void Update()
     {
+        if (timerText == null)
+            return;
+
         if (GameManager.Instance == null)
         {
-            timerText.text = "00:00";
-            Debug.LogWarning("GameManager tidak ditemukan!");
+            SetDisplay("00:00");
             return;
         }
 
-        float lifeTime = GameManager.Instance.Data.lifeTime;
-        UpdateDisplay(lifeTime);
+        GameData gameData = GameManager.Instance.Data;
+        if (gameData == null)
+        {
+            SetDisplay("00:00");
+            return;
+        }
+
+        UpdateDisplay(gameData);
     }
 
-    private void UpdateDisplay(float time)
+    private void UpdateDisplay(GameData gameData)
     {
-        int minutes = Mathf.FloorToInt(time / 60f);
-        int seconds = Mathf.FloorToInt(time % 60f);
-
-        timerText.text = $"{minutes:00}:{seconds:00}";
+        string formattedTime = gameData.GetFormattedLifeTime();
+        SetDisplay(formattedTime);
         timerText.color = colorNormal;
+    }
+
+    private void SetDisplay(string value)
+    {
+        if (lastDisplayedTime == value)
+            return;
+
+        timerText.text = value;
+        lastDisplayedTime = value;
     }
 }

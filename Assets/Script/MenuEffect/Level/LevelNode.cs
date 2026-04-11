@@ -13,6 +13,7 @@ public class LevelNode : MonoBehaviour
     [SerializeField] private TMP_Text bestScoreText;
     [SerializeField] private GameObject pulseEffect;
     [SerializeField] private LevelData levelDataAsset;
+    [SerializeField] private SceneRouteByFlag sceneRouteByFlag;
 
     [Header("Sprites")]
     [SerializeField] private Sprite unlockedSprite;
@@ -51,6 +52,8 @@ public class LevelNode : MonoBehaviour
         nodeBaseScale = rectTransform != null
             ? rectTransform.localScale
             : transform.localScale;
+        if (sceneRouteByFlag == null)
+            sceneRouteByFlag = GetComponent<SceneRouteByFlag>();
         EnsureLevelData();
     }
 
@@ -324,5 +327,25 @@ public class LevelNode : MonoBehaviour
             nodeBaseScale = rectTransform != null ? rectTransform.localScale : transform.localScale;
 
         return rectTransform;
+    }
+
+    public void PlayLevel()
+    {
+        LevelData targetLevel = Data;
+        if (targetLevel == null)
+        {
+            Debug.LogWarning("LevelNode.PlayLevel gagal: LevelData null.", this);
+            return;
+        }
+
+        GameManager.Instance?.BeginLevelSession(targetLevel);
+
+        if (sceneRouteByFlag != null)
+        {
+            sceneRouteByFlag.Route();
+            return;
+        }
+
+        MapManager.Instance?.LoadLevel(targetLevel);
     }
 }

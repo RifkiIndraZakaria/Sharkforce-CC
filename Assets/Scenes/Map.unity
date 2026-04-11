@@ -530,6 +530,7 @@ MonoBehaviour:
   bestScoreText: {fileID: 1578345030}
   pulseEffect: {fileID: 1295002484}
   levelDataAsset: {fileID: 11400000, guid: 9cf84baddb420804b8f746a1e5de8d10, type: 2}
+  sceneRouteByFlag: {fileID: 0}
   unlockedSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
   lockedSprite: {fileID: -3590429759138704743, guid: 9f2014045f9ad79468184d8b946e26e0, type: 3}
   completedSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
@@ -2557,6 +2558,11 @@ MonoBehaviour:
   musicSource: {fileID: 1345925604}
   sfxSource: {fileID: 1688104097}
   loopingSfxSource: {fileID: 0}
+  sfxOutputGroup: {fileID: 0}
+  worldSfxSpatialBlend: 1
+  worldSfxMinDistance: 2
+  worldSfxMaxDistance: 12
+  worldSfxRolloffMode: 1
 --- !u!4 &657805110
 Transform:
   m_ObjectHideFlags: 0
@@ -5351,6 +5357,7 @@ MonoBehaviour:
   bestScoreText: {fileID: 300040948}
   pulseEffect: {fileID: 1732419016}
   levelDataAsset: {fileID: 11400000, guid: 561c1e37731187640b1229fb448356b5, type: 2}
+  sceneRouteByFlag: {fileID: 0}
   unlockedSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
   lockedSprite: {fileID: -3590429759138704743, guid: 9f2014045f9ad79468184d8b946e26e0, type: 3}
   completedSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
@@ -5935,7 +5942,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::OpenUpgradeButton
   upgradeSceneName: Upgrade
   transitionTitle: Garage
-  transitionSubtitle: Upgrade Robot
+  transitionSubtitle: Upgrade Your Unit
 --- !u!114 &1620432384
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6641,6 +6648,7 @@ GameObject:
   - component: {fileID: 1782517928}
   - component: {fileID: 1782517927}
   - component: {fileID: 1782517926}
+  - component: {fileID: 1782517931}
   m_Layer: 5
   m_Name: Level1
   m_TagString: Untagged
@@ -6689,6 +6697,7 @@ MonoBehaviour:
   bestScoreText: {fileID: 498865413}
   pulseEffect: {fileID: 1310183121}
   levelDataAsset: {fileID: 11400000, guid: 1522a04f4416ce445a43b547e098df9b, type: 2}
+  sceneRouteByFlag: {fileID: 1782517931}
   unlockedSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
   lockedSprite: {fileID: -3590429759138704743, guid: 9f2014045f9ad79468184d8b946e26e0, type: 3}
   completedSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
@@ -6795,6 +6804,28 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
+--- !u!114 &1782517931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1782517924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c645bec3da9db2046afb24cadc195d85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneRouteByFlag
+  flagKey: HasSeenFirstEncounter
+  defaultFlagValue: 0
+  markFlagAsSeenOnFirstRoute: 1
+  firstScene: FirstEncounter
+  repeatScene: Level1
+  useTransition: 1
+  firstTransitionText: Beach
+  firstSubTransitionText: 7.00 AM
+  repeatTransitionText: MINION
+  repeatSubTransitionText: The Greedy Old man
 --- !u!1 &1802161165
 GameObject:
   m_ObjectHideFlags: 0
@@ -6812,7 +6843,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1802161166
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6949,7 +6980,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1847934682
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7710,6 +7741,7 @@ MonoBehaviour:
   bestScoreText: {fileID: 513526657}
   pulseEffect: {fileID: 1181464643}
   levelDataAsset: {fileID: 11400000, guid: 7e6de005cba5d554dbcf7e1fcb7a8308, type: 2}
+  sceneRouteByFlag: {fileID: 0}
   unlockedSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}
   lockedSprite: {fileID: -3590429759138704743, guid: 9f2014045f9ad79468184d8b946e26e0, type: 3}
   completedSprite: {fileID: -8682308173824712287, guid: 29ca879edc944924caf916a32a0f3e30, type: 3}

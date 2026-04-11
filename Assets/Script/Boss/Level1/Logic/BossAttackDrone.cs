@@ -49,6 +49,9 @@ public class BossAttackDrone : MonoBehaviour
 
     [Header("Audio")]
     [SerializeField] private AudioClip sfxLaunch;  // suara saat drone keluar dari boss
+    [SerializeField] private bool useDistanceBasedSfx = true;
+    [SerializeField] private float sfxMinDistance = 2f;
+    [SerializeField] private float sfxMaxDistance = 18f;
 
     // ──────────────────────────────────────────
     // Private State
@@ -178,7 +181,7 @@ public class BossAttackDrone : MonoBehaviour
         if (dronePrefab == null) return;
 
         Vector3 spawnPos = droneSpawnPoint != null ? droneSpawnPoint.position : transform.position;
-        SoundManager.Instance?.PlaySFX(sfxLaunch);
+        PlayConfiguredSfx(sfxLaunch, spawnPos);
 
         GameObject go = Instantiate(dronePrefab, spawnPos, Quaternion.identity);
         BossDrone drone = go.GetComponent<BossDrone>();
@@ -211,5 +214,24 @@ public class BossAttackDrone : MonoBehaviour
     private void OnDestroy()
     {
         StopDroneLoop();
+    }
+
+    private void PlayConfiguredSfx(AudioClip clip, Vector3? worldPosition = null)
+    {
+        if (clip == null || SoundManager.Instance == null)
+            return;
+
+        if (!useDistanceBasedSfx)
+        {
+            SoundManager.Instance.PlaySFX(clip);
+            return;
+        }
+
+        SoundManager.Instance.PlayWorldSFX(
+            clip,
+            worldPosition ?? transform.position,
+            1f,
+            sfxMinDistance,
+            sfxMaxDistance);
     }
 }

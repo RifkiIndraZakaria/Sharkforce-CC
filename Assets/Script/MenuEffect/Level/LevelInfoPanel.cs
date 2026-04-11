@@ -151,7 +151,7 @@ public class LevelInfoPanel : MonoBehaviour
         }
 
         Hide();
-        MapManager.Instance?.LoadLevel(currentNode.Data);
+        currentNode.PlayLevel();
     }
 
     // ==============================

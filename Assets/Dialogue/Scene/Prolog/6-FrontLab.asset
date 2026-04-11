@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f347f5170fe624ab3d2cfeded628f9, type: 3}
   m_Name: 6-FrontLab
   m_EditorClassIdentifier: Assembly-CSharp::DialogueScene
-  locationName: Lab-Front
+  locationName: Lab
   background: {fileID: -6823732716098401784, guid: c50aabcb151fa714b8cca1b6b7a7396f, type: 3}
   useTransparentBackground: 0
+  presentationMode: 0
   leftCharacters:
   - {fileID: 11400000, guid: 800ea56957ee3704e8a3fccc1ace73be, type: 2}
   rightCharacters:
@@ -64,7 +65,7 @@ MonoBehaviour:
     overrideMusic: {fileID: 0}
     midCutscene: {fileID: 0}
   outroCutscene: {fileID: 0}
-  transitionText: Lab-Front
+  transitionText: 'Lab [Front]'
   subTransitionText: 7.00 AM
   nextSceneName: LevelTutorial
   nextDialogueScene: {fileID: 0}

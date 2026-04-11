@@ -14,6 +14,13 @@ public class SoundManager : MonoBehaviour
     [SerializeField] private AudioSource sfxSource;
     [SerializeField] private AudioSource loopingSfxSource;
 
+    [Header("World SFX Defaults")]
+    [SerializeField] private AudioMixerGroup sfxOutputGroup;
+    [SerializeField, Range(0f, 1f)] private float worldSfxSpatialBlend = 1f;
+    [SerializeField] private float worldSfxMinDistance = 2f;
+    [SerializeField] private float worldSfxMaxDistance = 12f;
+    [SerializeField] private AudioRolloffMode worldSfxRolloffMode = AudioRolloffMode.Linear;
+
     private const string MUSIC_KEY = "MusicVolume";
     private const string SFX_KEY = "SFXVolume";
 
@@ -22,6 +29,8 @@ public class SoundManager : MonoBehaviour
 
     // Track musik yang sedang diputar
     private AudioClip currentMusicClip = null;
+    private Transform loopingSfxFollowTarget;
+    private Vector3? loopingSfxWorldPosition;
 
     private void Awake()
     {
@@ -33,6 +42,7 @@ public class SoundManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        ResolveAudioMixerReferences();
         LoadSettings();
     }
 
@@ -42,6 +52,11 @@ public class SoundManager : MonoBehaviour
         SFXVolume = PlayerPrefs.GetFloat(SFX_KEY, 1f);
         ApplyMusicVolume(MusicVolume);
         ApplySFXVolume(SFXVolume);
+    }
+
+    private void Update()
+    {
+        UpdateLoopingSfxPosition();
     }
 
     //Play musik — kalau clip sama, lanjutkan tanpa restart
@@ -74,18 +89,84 @@ public class SoundManager : MonoBehaviour
         sfxSource.PlayOneShot(clip, SFXVolume);
     }
 
+    public void PlayWorldSFX(
+        AudioClip clip,
+        Vector3 position,
+        float volumeScale = 1f,
+        float? minDistance = null,
+        float? maxDistance = null,
+        float? spatialBlend = null)
+    {
+        if (clip == null) return;
+
+        position = GetAdjustedWorldSfxPosition(position);
+
+        GameObject tempAudioObject = new GameObject($"WorldSFX_{clip.name}");
+        tempAudioObject.transform.position = position;
+
+        AudioSource tempSource = tempAudioObject.AddComponent<AudioSource>();
+        tempSource.clip = clip;
+        tempSource.outputAudioMixerGroup = GetSfxOutputGroup();
+        tempSource.volume = Mathf.Clamp01(SFXVolume * volumeScale);
+        tempSource.spatialBlend = Mathf.Clamp01(spatialBlend ?? worldSfxSpatialBlend);
+        tempSource.minDistance = Mathf.Max(0.01f, minDistance ?? worldSfxMinDistance);
+        tempSource.maxDistance = Mathf.Max(tempSource.minDistance, maxDistance ?? worldSfxMaxDistance);
+        tempSource.rolloffMode = worldSfxRolloffMode;
+        tempSource.dopplerLevel = 0f;
+        tempSource.loop = false;
+        tempSource.Play();
+
+        Destroy(tempAudioObject, clip.length + 0.1f);
+    }
+
     public void PlayLoopingSFX(AudioClip clip)
+    {
+        PlayLoopingSFX(clip, (Vector3?)null, null, null, null, null);
+    }
+
+    public void PlayLoopingSFX(
+        AudioClip clip,
+        Transform followTarget,
+        float? minDistance = null,
+        float? maxDistance = null,
+        float? spatialBlend = null)
+    {
+        Vector3? worldPosition = followTarget != null ? followTarget.position : null;
+        PlayLoopingSFX(clip, worldPosition, minDistance, maxDistance, spatialBlend, followTarget);
+    }
+
+    public void PlayLoopingSFX(
+        AudioClip clip,
+        Vector3? worldPosition,
+        float? minDistance = null,
+        float? maxDistance = null,
+        float? spatialBlend = null)
+    {
+        PlayLoopingSFX(clip, worldPosition, minDistance, maxDistance, spatialBlend, null);
+    }
+
+    private void PlayLoopingSFX(
+        AudioClip clip,
+        Vector3? worldPosition,
+        float? minDistance,
+        float? maxDistance,
+        float? spatialBlend,
+        Transform followTarget)
     {
         if (clip == null || loopingSfxSource == null)
             return;
 
         if (loopingSfxSource.isPlaying && loopingSfxSource.clip == clip)
+        {
+            ApplyLoopingSfxSpatialSettings(worldPosition, minDistance, maxDistance, spatialBlend, followTarget);
             return;
+        }
 
         loopingSfxSource.Stop();
         loopingSfxSource.clip = clip;
         loopingSfxSource.loop = true;
         loopingSfxSource.volume = SFXVolume;
+        ApplyLoopingSfxSpatialSettings(worldPosition, minDistance, maxDistance, spatialBlend, followTarget);
         loopingSfxSource.Play();
     }
 
@@ -105,6 +186,7 @@ public class SoundManager : MonoBehaviour
             loopingSfxSource.clip = null;
             loopingSfxSource.loop = false;
             loopingSfxSource.volume = SFXVolume;
+            ClearLoopingSfxTracking();
             return;
         }
 
@@ -236,10 +318,87 @@ public class SoundManager : MonoBehaviour
         loopingSfxSource.clip = null;
         loopingSfxSource.loop = false;
         loopingSfxSource.volume = SFXVolume;
+        ClearLoopingSfxTracking();
     }
 
     public AudioClip GetCurrentMusic()
     {
         return currentMusicClip;
+    }
+
+    private void ApplyLoopingSfxSpatialSettings(
+        Vector3? worldPosition,
+        float? minDistance,
+        float? maxDistance,
+        float? spatialBlend,
+        Transform followTarget)
+    {
+        loopingSfxFollowTarget = followTarget;
+        loopingSfxWorldPosition = worldPosition;
+        loopingSfxSource.outputAudioMixerGroup = GetSfxOutputGroup();
+        loopingSfxSource.spatialBlend = Mathf.Clamp01(spatialBlend ?? (worldPosition.HasValue || followTarget != null ? worldSfxSpatialBlend : 0f));
+        loopingSfxSource.minDistance = Mathf.Max(0.01f, minDistance ?? worldSfxMinDistance);
+        loopingSfxSource.maxDistance = Mathf.Max(loopingSfxSource.minDistance, maxDistance ?? worldSfxMaxDistance);
+        loopingSfxSource.rolloffMode = worldSfxRolloffMode;
+        loopingSfxSource.dopplerLevel = 0f;
+        UpdateLoopingSfxPosition();
+    }
+
+    private void UpdateLoopingSfxPosition()
+    {
+        if (loopingSfxSource == null)
+            return;
+
+        if (loopingSfxFollowTarget != null)
+        {
+            loopingSfxSource.transform.position = GetAdjustedWorldSfxPosition(loopingSfxFollowTarget.position);
+            return;
+        }
+
+        if (loopingSfxWorldPosition.HasValue)
+            loopingSfxSource.transform.position = GetAdjustedWorldSfxPosition(loopingSfxWorldPosition.Value);
+    }
+
+    private void ClearLoopingSfxTracking()
+    {
+        loopingSfxFollowTarget = null;
+        loopingSfxWorldPosition = null;
+        if (loopingSfxSource != null)
+            loopingSfxSource.spatialBlend = 0f;
+    }
+
+    private Vector3 GetAdjustedWorldSfxPosition(Vector3 position)
+    {
+        AudioListener listener = FindFirstObjectByType<AudioListener>();
+        if (listener != null)
+            position.z = listener.transform.position.z;
+
+        return position;
+    }
+
+    private void ResolveAudioMixerReferences()
+    {
+        if (sfxOutputGroup == null)
+        {
+            sfxOutputGroup = sfxSource != null
+                ? sfxSource.outputAudioMixerGroup
+                : loopingSfxSource != null
+                    ? loopingSfxSource.outputAudioMixerGroup
+                    : null;
+        }
+    }
+
+    private AudioMixerGroup GetSfxOutputGroup()
+    {
+        if (sfxOutputGroup != null)
+            return sfxOutputGroup;
+
+        if (sfxSource != null && sfxSource.outputAudioMixerGroup != null)
+            return sfxSource.outputAudioMixerGroup;
+
+        if (loopingSfxSource != null && loopingSfxSource.outputAudioMixerGroup != null)
+            return loopingSfxSource.outputAudioMixerGroup;
+
+        return null;
     }
 }

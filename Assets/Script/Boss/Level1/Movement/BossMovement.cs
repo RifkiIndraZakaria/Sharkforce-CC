@@ -17,6 +17,13 @@ public class BossMovement : MonoBehaviour
     [SerializeField] private float patrolPauseMin = 2f;
     [SerializeField] private float patrolPauseMax = 4f;
 
+    [Header("Movement Audio")]
+    [SerializeField] private AudioClip movementSfx;
+    [SerializeField] private bool useDistanceBasedSfx = true;
+    [SerializeField] private float movementSfxMinDistance = 4f;
+    [SerializeField] private float movementSfxMaxDistance = 24f;
+    [SerializeField] private float movementSfxInterval = 0.45f;
+
     // --- TAMBAHAN BARU: Jarak & Goyangan Kamera ---
     [Header("Proximity Camera Shake")]
     [Tooltip("Masukkan target (Player) di sini, atau biarkan kosong agar dicari otomatis via tag 'Player'")]
@@ -34,6 +41,7 @@ public class BossMovement : MonoBehaviour
     private BossVisual bossVisual;
     private int pauseRequestCount = 0;
     private Coroutine patrolCoroutine;
+    private float movementSfxTimer = 0f;
 
     private bool IsPaused => pauseRequestCount > 0;
 
@@ -76,6 +84,7 @@ public class BossMovement : MonoBehaviour
             {
                 if (bossVisual != null) bossVisual.SetThrusterActive(false);
                 IsMoving = false;
+                movementSfxTimer = 0f;
                 yield return null;
             }
 
@@ -97,6 +106,7 @@ public class BossMovement : MonoBehaviour
                     if (bossVisual != null) bossVisual.SetThrusterActive(true);
 
                     HandleMovementCameraShake();
+                    HandleMovementSfx();
 
                     // PERBAIKAN: Gunakan Mathf.MoveTowards hanya untuk sumbu X
                     logicalPosition.x = Mathf.MoveTowards(logicalPosition.x, targetX, patrolSpeed * Time.deltaTime);
@@ -105,6 +115,7 @@ public class BossMovement : MonoBehaviour
                 {
                     IsMoving = false;
                     if (bossVisual != null) bossVisual.SetThrusterActive(false);
+                    movementSfxTimer = 0f;
                 }
 
                 yield return null;
@@ -112,6 +123,7 @@ public class BossMovement : MonoBehaviour
 
             // 4. KETIKA SUDAH SAMPAI DI UJUNG
             IsMoving = false;
+            movementSfxTimer = 0f;
             logicalPosition.x = targetX; // Posisikan tepat di ujung agar rapi
 
             if (bossVisual != null) bossVisual.SetThrusterActive(false);
@@ -163,6 +175,7 @@ public class BossMovement : MonoBehaviour
     {
         PausePatrol();
         Vector3 centerPosition = new Vector3(0f, logicalPosition.y, logicalPosition.z);
+        movementSfxTimer = 0f;
 
         if (centerPosition.x > logicalPosition.x)
             transform.localScale = new Vector3(-1f, 1f, 1f);
@@ -188,6 +201,7 @@ public class BossMovement : MonoBehaviour
             IsMoving = true;
 
             HandleMovementCameraShake();
+            HandleMovementSfx();
 
             logicalPosition = Vector3.MoveTowards(
                 logicalPosition, centerPosition,
@@ -198,6 +212,7 @@ public class BossMovement : MonoBehaviour
 
         // --- TAMBAHAN BARU ---
         IsMoving = false;
+        movementSfxTimer = 0f;
 
         logicalPosition = centerPosition;
         if (bossVisual != null) bossVisual.SetThrusterActive(false);
@@ -230,6 +245,28 @@ public class BossMovement : MonoBehaviour
             // Reset timer untuk getaran berikutnya
             shakeTimer = shakeInterval;
         }
+    }
+
+    private void HandleMovementSfx()
+    {
+        if (movementSfx == null || SoundManager.Instance == null)
+            return;
+
+        movementSfxTimer -= Time.deltaTime;
+        if (movementSfxTimer > 0f)
+            return;
+
+        if (!useDistanceBasedSfx)
+            SoundManager.Instance.PlaySFX(movementSfx);
+        else
+            SoundManager.Instance.PlayWorldSFX(
+                movementSfx,
+                transform.position,
+                1f,
+                movementSfxMinDistance,
+                movementSfxMaxDistance);
+
+        movementSfxTimer = movementSfxInterval;
     }
 
     // --- FUNGSI BARU UNTUK MENGECEK ARAH HADAP ---

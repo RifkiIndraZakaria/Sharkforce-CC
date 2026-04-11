@@ -26,6 +26,10 @@ public class LevelData : ScriptableObject
     [TextArea(1, 3)]
     public string description;
 
+    [Header("Dialogue Intro (Opsional)")]
+    [Tooltip("Isi jika level ini masuk dulu ke scene cerita/dialog. Transition map akan mengambil teks dari DialogueScene ini.")]
+    public DialogueScene introDialogueScene;
+
     [Header("Posisi di Peta")]
     public Vector2 mapPosition;
 
