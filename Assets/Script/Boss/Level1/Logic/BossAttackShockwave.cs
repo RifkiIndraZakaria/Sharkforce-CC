@@ -10,22 +10,15 @@ public class BossAttackShockwave : MonoBehaviour
     [SerializeField] private float expandSpeed = 5f;
 
     [Header("Glass Shield - Opsional")]
-    [Tooltip("Drag GlassShield ke sini. Shield terbuka saat charge dimulai " +
-             "dan menutup saat charge selesai atau diinterupsi.")]
     [SerializeField] private GlassShield glassShield;
 
     [Header("Phase 3 Settings")]
-    [Tooltip("Seberapa dekat player harus berada agar mulai tersedot")]
     [SerializeField] private float pullRadius = 12f;
-    [Tooltip("Kekuatan tarikan. Jika lebih besar dari speed jalan player, player akan terseret mundur!")]
     [SerializeField] private float pullForce = 4f;
-    [Tooltip("Berapa kali lipat besarnya ledakan di fase 3")]
     [SerializeField] private float phase3ScaleMultiplier = 1.5f;
 
     [Header("Audio")]
-    [Tooltip("Suara mendengung saat bos mengumpulkan energi")]
     [SerializeField] private AudioClip sfxCharging;
-    [Tooltip("Suara ledakan/gelombang kejut saat ring dilepaskan")]
     [SerializeField] private AudioClip sfxShockwaveRelease;
     [SerializeField] private bool useDistanceBasedSfx = true;
     [SerializeField] private float chargeSfxMinDistance = 2f;
@@ -39,9 +32,35 @@ public class BossAttackShockwave : MonoBehaviour
     private Coroutine visualCoroutine;
     private WarningIndicator activeWarning;
 
+    // --- TAMBAHAN BARU: AudioSource Mandiri Khusus ---
+    private AudioSource dedicatedChargeAudio;
+
     private void Awake()
     {
         bossMovement = GetComponentInParent<BossMovement>();
+
+        // Membuat AudioSource mandiri secara dinamis untuk Charging
+        dedicatedChargeAudio = gameObject.AddComponent<AudioSource>();
+        dedicatedChargeAudio.playOnAwake = false;
+        dedicatedChargeAudio.loop = true;
+        dedicatedChargeAudio.spatialBlend = 1f; // Suara 3D
+        dedicatedChargeAudio.priority = 0; // PRIORITAS TERTINGGI (Mencegah hilang tertimpa musik)
+    }
+
+    private void Update()
+    {
+        if (dedicatedChargeAudio == null) return;
+
+        // Jika game sedang di-pause (Time.timeScale == 0) dan audio masih jalan
+        if (Time.timeScale == 0f && dedicatedChargeAudio.isPlaying)
+        {
+            dedicatedChargeAudio.Pause();
+        }
+        // Jika game kembali berjalan (Time.timeScale > 0), bos MASIH dalam mode charging, tapi audio berhenti
+        else if (Time.timeScale > 0f && !dedicatedChargeAudio.isPlaying && isCharging)
+        {
+            dedicatedChargeAudio.UnPause();
+        }
     }
 
     public IEnumerator ExecuteAttack(Transform player, int phase)
@@ -53,9 +72,6 @@ public class BossAttackShockwave : MonoBehaviour
         if (player != null)
             playerHealth = player.GetComponent<PlayerHealth>();
 
-        if (phase == 3 && playerRb == null)
-            Debug.LogWarning("playerRb null - pull tidak akan bekerja!");
-
         if (bossMovement != null)
             yield return StartCoroutine(bossMovement.MoveToCenterRoutine());
 
@@ -63,7 +79,7 @@ public class BossAttackShockwave : MonoBehaviour
 
         isCharging = true;
         bossCore.SetVulnerable(true, phase);
-        PlayChargingSfx();
+        PlayChargingSfx(); // Memanggil jalur audio yang baru
 
         glassShield?.SetShieldOpen(true);
         visualCoroutine = StartCoroutine(bossVisual.CoreCharging(chargeDuration));
@@ -95,7 +111,7 @@ public class BossAttackShockwave : MonoBehaviour
 
         if (isCharging)
         {
-            SoundManager.Instance?.StopLoopingSFX(0.05f);
+            if (dedicatedChargeAudio != null) dedicatedChargeAudio.Stop();
             yield return StartCoroutine(ReleaseShockwave(phase));
         }
 
@@ -105,13 +121,11 @@ public class BossAttackShockwave : MonoBehaviour
     public void InterruptAttack()
     {
         isCharging = false;
-
         if (visualCoroutine != null)
         {
             StopCoroutine(visualCoroutine);
             visualCoroutine = null;
         }
-
         EndChargeState();
     }
 
@@ -125,11 +139,7 @@ public class BossAttackShockwave : MonoBehaviour
         if (shockwaveRingPrefab == null) yield break;
 
         GameObject ring = Instantiate(shockwaveRingPrefab, transform.position, Quaternion.identity);
-
-        // --- PERUBAHAN DI SINI ---
-        // Gunakan GetComponentInChildren agar Unity mencari SpriteRenderer sampai ke dalam child-nya
         SpriteRenderer ringSprite = ring.GetComponentInChildren<SpriteRenderer>();
-        // -------------------------
 
         Color startColor = Color.white;
         if (ringSprite != null) startColor = ringSprite.color;
@@ -144,12 +154,9 @@ public class BossAttackShockwave : MonoBehaviour
             elapsed += Time.deltaTime;
             float t = elapsed / duration;
 
-            // 1. Perbesar Skala (Ini membesarkan objek parent 'ShockwaveRing', 
-            // sehingga child 'Sprite' otomatis ikut membesar)
             float scale = Mathf.Lerp(0f, finalMaxScale, t);
             ring.transform.localScale = Vector3.one * scale;
 
-            // 2. Fade Out Alpha pada child Sprite
             if (ringSprite != null)
             {
                 Color fadeColor = startColor;
@@ -163,14 +170,9 @@ public class BossAttackShockwave : MonoBehaviour
         Destroy(ring);
     }
 
-    private void PlayConfiguredSfx(
-        AudioClip clip,
-        Vector3? worldPosition = null,
-        float? minDistanceOverride = null,
-        float? maxDistanceOverride = null)
+    private void PlayConfiguredSfx(AudioClip clip, Vector3? worldPosition = null, float? minDistanceOverride = null, float? maxDistanceOverride = null)
     {
-        if (clip == null || SoundManager.Instance == null)
-            return;
+        if (clip == null || SoundManager.Instance == null) return;
 
         if (!useDistanceBasedSfx)
         {
@@ -178,32 +180,22 @@ public class BossAttackShockwave : MonoBehaviour
             return;
         }
 
-        SoundManager.Instance.PlayWorldSFX(
-            clip,
-            worldPosition ?? transform.position,
-            1f,
-            minDistanceOverride ?? releaseSfxMinDistance,
-            maxDistanceOverride ?? releaseSfxMaxDistance);
+        SoundManager.Instance.PlayWorldSFX(clip, worldPosition ?? transform.position, 1f, minDistanceOverride ?? releaseSfxMinDistance, maxDistanceOverride ?? releaseSfxMaxDistance);
     }
 
+    // --- PERBAIKAN: Fungsi pemanggil audio baru ---
     private void PlayChargingSfx()
     {
-        Debug.Log($"PlayChargingSfx: clip={(sfxCharging != null ? sfxCharging.name : "null")}, sm={SoundManager.Instance != null}");
+        if (sfxCharging == null || dedicatedChargeAudio == null) return;
 
-        if (sfxCharging == null || SoundManager.Instance == null)
-            return;
+        dedicatedChargeAudio.clip = sfxCharging;
+        dedicatedChargeAudio.minDistance = chargeSfxMinDistance;
+        dedicatedChargeAudio.maxDistance = chargeSfxMaxDistance;
 
-        if (!useDistanceBasedSfx)
-        {
-            SoundManager.Instance.PlayLoopingSFX(sfxCharging);
-            return;
-        }
+        // Mengikuti volume SFX global
+        dedicatedChargeAudio.volume = SoundManager.Instance != null ? SoundManager.Instance.SFXVolume : 1f;
 
-        SoundManager.Instance.PlayLoopingSFX(
-            sfxCharging,
-            transform,
-            chargeSfxMinDistance,
-            chargeSfxMaxDistance);
+        dedicatedChargeAudio.Play();
     }
 
     private void EndChargeState()
@@ -214,10 +206,11 @@ public class BossAttackShockwave : MonoBehaviour
         bossCore.SetVulnerable(false);
         glassShield?.SetShieldOpen(false);
         bossVisual?.ResetChargeVisual();
-        SoundManager.Instance?.StopLoopingSFX(0.1f);
+
+        // Mematikan suara charging khusus
+        if (dedicatedChargeAudio != null) dedicatedChargeAudio.Stop();
 
         if (bossMovement != null)
             bossMovement.ResumePatrol();
     }
-
 }

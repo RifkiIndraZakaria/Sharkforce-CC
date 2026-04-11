@@ -107,7 +107,11 @@ public class BossAttackAnchor : MonoBehaviour
 
     public IEnumerator ExecuteAttack()
     {
-        if (bossMovement != null) bossMovement.PausePatrol();
+        if (bossMovement != null)
+        {
+            bossMovement.PausePatrol();
+            bossMovement.IsMovementLocked = true; // KUNCI MUTLAK PERGERAKAN
+        }
 
         float targetX = CalculateTargetX();
         Vector3 startPos = new Vector3(targetX, dropPoint.position.y, 0f);
@@ -119,7 +123,12 @@ public class BossAttackAnchor : MonoBehaviour
         yield return new WaitForSeconds(warningDuration);
         if (warning != null) Destroy(warning);
 
-        if (anchorPrefab == null) yield break;
+        if (anchorPrefab == null)
+        {
+            // Buka kunci jika gagal
+            if (bossMovement != null) bossMovement.IsMovementLocked = false;
+            yield break;
+        }
 
         GameObject anchor = Instantiate(anchorPrefab, startPos, Quaternion.identity);
         Rigidbody2D anchorRb = anchor.GetComponent<Rigidbody2D>();
@@ -129,13 +138,11 @@ public class BossAttackAnchor : MonoBehaviour
             anchorRb.gravityScale = 0f;
         }
 
-        // 1. Jangkar mulai turun (Suara rantai berputar akan dipanggil di dalam Coroutine MoveAnchor)
         yield return StartCoroutine(MoveAnchor(anchor, startPos, new Vector3(targetX, stopDepth, 0f), dropSpeed));
 
-        // 2. Jangkar menghantam dasar tanah
         CameraShake.Instance?.Shake(0.4f, 10f);
         SpawnAnchorImpactEffect(anchor.transform.position);
-        PlayConfiguredSfx(anchorImpactSound, anchor.transform.position); // <- BUM! Suara impak diputar di sini
+        PlayConfiguredSfx(anchorImpactSound, anchor.transform.position);
 
         currentChainHits = 0;
         chainActive = true;
@@ -159,13 +166,18 @@ public class BossAttackAnchor : MonoBehaviour
         chainActive = false;
         if (hint != null) Destroy(hint);
 
-        // 3. Menarik jangkar kembali (Suara rantai akan dimainkan kembali di dalam Coroutine RetractAnchor)
+        // 3. Menarik jangkar kembali (Boss DIPASTIKAN TERKUNCI di sini)
         yield return StartCoroutine(RetractAnchor(anchor, dropPoint, riseSpeed));
 
         Destroy(anchor);
         ClearChainVisuals();
 
-        if (bossMovement != null) bossMovement.ResumePatrol();
+        // JANGKAR SUDAH BENAR-BENAR BERSIH, BARU BOSS BOLEH BERGERAK
+        if (bossMovement != null)
+        {
+            bossMovement.IsMovementLocked = false; // BUKA KUNCI
+            bossMovement.ResumePatrol();
+        }
     }
 
     // ──────────────────────────────────────────
