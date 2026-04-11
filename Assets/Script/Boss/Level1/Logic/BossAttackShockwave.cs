@@ -25,7 +25,6 @@ public class BossAttackShockwave : MonoBehaviour
     [Header("Audio")]
     [Tooltip("Suara mendengung saat bos mengumpulkan energi")]
     [SerializeField] private AudioClip sfxCharging;
-    [SerializeField] private float audioFadeDuration = 0.3f;
     [Tooltip("Suara ledakan/gelombang kejut saat ring dilepaskan")]
     [SerializeField] private AudioClip sfxShockwaveRelease;
     [SerializeField] private bool useDistanceBasedSfx = true;
@@ -38,6 +37,7 @@ public class BossAttackShockwave : MonoBehaviour
     private BossMovement bossMovement;
     private Rigidbody2D playerRb;
     private Coroutine visualCoroutine;
+    private WarningIndicator activeWarning;
 
     private void Awake()
     {
@@ -59,11 +59,11 @@ public class BossAttackShockwave : MonoBehaviour
         if (bossMovement != null)
             yield return StartCoroutine(bossMovement.MoveToCenterRoutine());
 
-        WarningIndicator warning = WarningIndicatorManager.Instance?.ShowWarning(transform, new Color(1f, 0.8f, 0f));
+        activeWarning = WarningIndicatorManager.Instance?.ShowWarning(transform, new Color(1f, 0.8f, 0f));
 
         isCharging = true;
         bossCore.SetVulnerable(true, phase);
-        PlayConfiguredLoopingSfx(sfxCharging, transform, chargeSfxMinDistance, chargeSfxMaxDistance);
+        PlayChargingSfx();
 
         glassShield?.SetShieldOpen(true);
         visualCoroutine = StartCoroutine(bossVisual.CoreCharging(chargeDuration));
@@ -93,23 +93,18 @@ public class BossAttackShockwave : MonoBehaviour
             yield return null;
         }
 
-        StopChargingAudio();
-
-        WarningIndicatorManager.Instance?.HideWarning(warning);
-        bossCore.SetVulnerable(false);
-        glassShield?.SetShieldOpen(false);
-
         if (isCharging)
+        {
+            SoundManager.Instance?.StopLoopingSFX(0.05f);
             yield return StartCoroutine(ReleaseShockwave(phase));
+        }
 
-        isCharging = false;
-        if (bossMovement != null) bossMovement.ResumePatrol();
+        EndChargeState();
     }
 
     public void InterruptAttack()
     {
         isCharging = false;
-        StopChargingAudio();
 
         if (visualCoroutine != null)
         {
@@ -117,13 +112,7 @@ public class BossAttackShockwave : MonoBehaviour
             visualCoroutine = null;
         }
 
-        glassShield?.SetShieldOpen(false);
-        bossVisual?.ResetChargeVisual();
-    }
-
-    private void StopChargingAudio()
-    {
-        SoundManager.Instance?.StopLoopingSFX(audioFadeDuration);
+        EndChargeState();
     }
 
     private IEnumerator ReleaseShockwave(int phase)
@@ -197,17 +186,38 @@ public class BossAttackShockwave : MonoBehaviour
             maxDistanceOverride ?? releaseSfxMaxDistance);
     }
 
-    private void PlayConfiguredLoopingSfx(AudioClip clip, Transform followTarget, float minDistance, float maxDistance)
+    private void PlayChargingSfx()
     {
-        if (clip == null || SoundManager.Instance == null)
+        Debug.Log($"PlayChargingSfx: clip={(sfxCharging != null ? sfxCharging.name : "null")}, sm={SoundManager.Instance != null}");
+
+        if (sfxCharging == null || SoundManager.Instance == null)
             return;
 
         if (!useDistanceBasedSfx)
         {
-            SoundManager.Instance.PlayLoopingSFX(clip);
+            SoundManager.Instance.PlayLoopingSFX(sfxCharging);
             return;
         }
 
-        SoundManager.Instance.PlayLoopingSFX(clip, followTarget, minDistance, maxDistance, 1f);
+        SoundManager.Instance.PlayLoopingSFX(
+            sfxCharging,
+            transform,
+            chargeSfxMinDistance,
+            chargeSfxMaxDistance);
     }
+
+    private void EndChargeState()
+    {
+        isCharging = false;
+        WarningIndicatorManager.Instance?.HideWarning(activeWarning);
+        activeWarning = null;
+        bossCore.SetVulnerable(false);
+        glassShield?.SetShieldOpen(false);
+        bossVisual?.ResetChargeVisual();
+        SoundManager.Instance?.StopLoopingSFX(0.1f);
+
+        if (bossMovement != null)
+            bossMovement.ResumePatrol();
+    }
+
 }

@@ -41,7 +41,7 @@ public class BossMovement : MonoBehaviour
     private BossVisual bossVisual;
     private int pauseRequestCount = 0;
     private Coroutine patrolCoroutine;
-    private float movementSfxTimer = 0f;
+    private bool isMovementSfxPlaying = false;
 
     private bool IsPaused => pauseRequestCount > 0;
 
@@ -84,7 +84,7 @@ public class BossMovement : MonoBehaviour
             {
                 if (bossVisual != null) bossVisual.SetThrusterActive(false);
                 IsMoving = false;
-                movementSfxTimer = 0f;
+                StopMovementSfx();
                 yield return null;
             }
 
@@ -115,7 +115,7 @@ public class BossMovement : MonoBehaviour
                 {
                     IsMoving = false;
                     if (bossVisual != null) bossVisual.SetThrusterActive(false);
-                    movementSfxTimer = 0f;
+                    StopMovementSfx();
                 }
 
                 yield return null;
@@ -123,7 +123,7 @@ public class BossMovement : MonoBehaviour
 
             // 4. KETIKA SUDAH SAMPAI DI UJUNG
             IsMoving = false;
-            movementSfxTimer = 0f;
+            StopMovementSfx();
             logicalPosition.x = targetX; // Posisikan tepat di ujung agar rapi
 
             if (bossVisual != null) bossVisual.SetThrusterActive(false);
@@ -157,6 +157,7 @@ public class BossMovement : MonoBehaviour
         pauseRequestCount++;
         IsMoving = false;
         if (bossVisual != null) bossVisual.SetThrusterActive(false);
+        StopMovementSfx();
     }
 
     public void ResumePatrol()
@@ -168,6 +169,7 @@ public class BossMovement : MonoBehaviour
     {
         isPatrolling = false;
         pauseRequestCount = 0;
+        StopMovementSfx();
         if (patrolCoroutine != null) StopCoroutine(patrolCoroutine);
     }
 
@@ -175,7 +177,7 @@ public class BossMovement : MonoBehaviour
     {
         PausePatrol();
         Vector3 centerPosition = new Vector3(0f, logicalPosition.y, logicalPosition.z);
-        movementSfxTimer = 0f;
+        StopMovementSfx();
 
         if (centerPosition.x > logicalPosition.x)
             transform.localScale = new Vector3(-1f, 1f, 1f);
@@ -212,7 +214,7 @@ public class BossMovement : MonoBehaviour
 
         // --- TAMBAHAN BARU ---
         IsMoving = false;
-        movementSfxTimer = 0f;
+        StopMovementSfx();
 
         logicalPosition = centerPosition;
         if (bossVisual != null) bossVisual.SetThrusterActive(false);
@@ -252,21 +254,28 @@ public class BossMovement : MonoBehaviour
         if (movementSfx == null || SoundManager.Instance == null)
             return;
 
-        movementSfxTimer -= Time.deltaTime;
-        if (movementSfxTimer > 0f)
+        if (isMovementSfxPlaying)
             return;
 
         if (!useDistanceBasedSfx)
-            SoundManager.Instance.PlaySFX(movementSfx);
+            SoundManager.Instance.PlayLoopingSFX(movementSfx);
         else
-            SoundManager.Instance.PlayWorldSFX(
+            SoundManager.Instance.PlayLoopingSFX(
                 movementSfx,
-                transform.position,
-                1f,
+                transform,
                 movementSfxMinDistance,
                 movementSfxMaxDistance);
+        
+        isMovementSfxPlaying = true;
+    }
 
-        movementSfxTimer = movementSfxInterval;
+    private void StopMovementSfx()
+    {
+        if (!isMovementSfxPlaying)
+            return;
+
+        SoundManager.Instance?.StopLoopingSFX(0.05f);
+        isMovementSfxPlaying = false;
     }
 
     // --- FUNGSI BARU UNTUK MENGECEK ARAH HADAP ---

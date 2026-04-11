@@ -1018,7 +1018,6 @@ MonoBehaviour:
   pullForce: 10
   phase3ScaleMultiplier: 1.5
   sfxCharging: {fileID: 8300000, guid: 8f9d5ad402d00c34f9bbcd5841d963d1, type: 3}
-  audioFadeDuration: 0.3
   sfxShockwaveRelease: {fileID: 8300000, guid: 0df4183e7230c9f448c1916bcae63a94, type: 3}
   useDistanceBasedSfx: 0
   chargeSfxMinDistance: 2
@@ -24291,7 +24290,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -661.99994, y: 3}
+  m_AnchoredPosition: {x: -662, y: 3}
   m_SizeDelta: {x: -1408.7156, y: -73.52759}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1007981261
@@ -27762,7 +27761,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -783.99994, y: -808}
+  m_AnchoredPosition: {x: -784, y: -808}
   m_SizeDelta: {x: -792.659, y: 469.402}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1325642507

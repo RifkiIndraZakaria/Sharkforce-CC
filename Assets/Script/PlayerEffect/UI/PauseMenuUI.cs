@@ -93,7 +93,10 @@ public class PauseMenuUI : MonoBehaviour
     private void Pause()
     {
         isPaused = true;
-        SoundManager.Instance?.PauseLoopingSFX();
+
+        // UBAH BARIS INI:
+        SoundManager.Instance?.PauseGameSFX();
+
         Time.timeScale = 0f; // freeze game
         StartCoroutine(ShowPanel());
     }
@@ -107,7 +110,9 @@ public class PauseMenuUI : MonoBehaviour
             // Langsung kembalikan waktu ke normal tanpa perlu mengecek tutorial.
             // Karena jika kita bisa pause, berarti kita berhak meng-unpause.
             Time.timeScale = 1f;
-            SoundManager.Instance?.ResumeLoopingSFX();
+
+            // UBAH BARIS INI:
+            SoundManager.Instance?.ResumeGameSFX();
         }));
     }
 

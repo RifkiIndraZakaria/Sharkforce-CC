@@ -44,12 +44,12 @@ public partial class GameManager : MonoBehaviour
     {
         //Debug.Log($"[GameManager] Awake on {name}, instance sekarang: {Instance}");
 
-        //if (Instance != null && Instance != this)
-        //{
-        //    Debug.LogWarning($"[GameManager] Destroy duplicate: {name}");
-        //    Destroy(gameObject);
-        //    return;
-        //}
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogWarning($"[GameManager] Destroy duplicate: {name}");
+            Destroy(gameObject);
+            return;
+        }
 
         Instance = this;
         DontDestroyOnLoad(gameObject);

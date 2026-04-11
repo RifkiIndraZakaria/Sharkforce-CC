@@ -1,6 +1,7 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.Audio;
-using System.Collections;
 
 public class SoundManager : MonoBehaviour
 {
@@ -27,10 +28,15 @@ public class SoundManager : MonoBehaviour
     public float MusicVolume { get; private set; }
     public float SFXVolume { get; private set; }
 
-    // Track musik yang sedang diputar
     private AudioClip currentMusicClip = null;
     private Transform loopingSfxFollowTarget;
     private Vector3? loopingSfxWorldPosition;
+    private Coroutine musicCoroutine;
+
+    // PERBAIKAN 1: Menyimpan referensi coroutine fade out agar bisa dihentikan dengan benar
+    private Coroutine loopingSfxFadeCoroutine;
+
+    private List<AudioSource> activeWorldSFXSources = new List<AudioSource>();
 
     private void Awake()
     {
@@ -42,6 +48,12 @@ public class SoundManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+
+        // PERBAIKAN 2: Mengatur Prioritas untuk mencegah "Voice Stealing" (0 = Paling Penting, 256 = Tidak Penting)
+        if (musicSource != null) musicSource.priority = 0;         // Musik tidak boleh dimatikan oleh Unity
+        if (loopingSfxSource != null) loopingSfxSource.priority = 64; // SFX Looping (Boss) sangat penting
+        if (sfxSource != null) sfxSource.priority = 128;           // SFX biasa standar
+
         ResolveAudioMixerReferences();
         LoadSettings();
     }
@@ -59,28 +71,20 @@ public class SoundManager : MonoBehaviour
         UpdateLoopingSfxPosition();
     }
 
-    //Play musik — kalau clip sama, lanjutkan tanpa restart
     public void PlayMusic(AudioClip clip, float fadeDuration = 1f, bool forceRestart = false)
     {
         if (clip == null) return;
 
-        // Kalau musik sama dan sedang diputar → lanjutkan saja
-        if (!forceRestart && currentMusicClip == clip && musicSource.isPlaying)
-        {
-            //Debug.Log($"Musik '{clip.name}' dilanjutkan");
-            return;
-        }
+        if (!forceRestart && currentMusicClip == clip && musicSource.isPlaying) return;
 
-        // Kalau musik berbeda → fade dan ganti
-        StopAllCoroutines();
-        StartCoroutine(FadeMusic(clip, fadeDuration));
+        StopMusicCoroutine();
+        musicCoroutine = StartCoroutine(FadeMusic(clip, fadeDuration));
     }
 
-    // Stop musik dengan fade out
     public void StopMusic(float fadeDuration = 1f)
     {
-        StopAllCoroutines();
-        StartCoroutine(FadeOutAndStop(fadeDuration));
+        StopMusicCoroutine();
+        musicCoroutine = StartCoroutine(FadeOutAndStop(fadeDuration));
     }
 
     public void PlaySFX(AudioClip clip)
@@ -90,12 +94,8 @@ public class SoundManager : MonoBehaviour
     }
 
     public void PlayWorldSFX(
-        AudioClip clip,
-        Vector3 position,
-        float volumeScale = 1f,
-        float? minDistance = null,
-        float? maxDistance = null,
-        float? spatialBlend = null)
+        AudioClip clip, Vector3 position, float volumeScale = 1f,
+        float? minDistance = null, float? maxDistance = null, float? spatialBlend = null)
     {
         if (clip == null) return;
 
@@ -114,50 +114,41 @@ public class SoundManager : MonoBehaviour
         tempSource.rolloffMode = worldSfxRolloffMode;
         tempSource.dopplerLevel = 0f;
         tempSource.loop = false;
+
+        activeWorldSFXSources.RemoveAll(s => s == null);
+        activeWorldSFXSources.Add(tempSource);
         tempSource.Play();
 
         Destroy(tempAudioObject, clip.length + 0.1f);
     }
 
-    public void PlayLoopingSFX(AudioClip clip)
-    {
-        PlayLoopingSFX(clip, (Vector3?)null, null, null, null, null);
-    }
+    public void PlayLoopingSFX(AudioClip clip) => PlayLoopingSFX(clip, (Vector3?)null, null, null, null, null);
 
-    public void PlayLoopingSFX(
-        AudioClip clip,
-        Transform followTarget,
-        float? minDistance = null,
-        float? maxDistance = null,
-        float? spatialBlend = null)
+    public void PlayLoopingSFX(AudioClip clip, Transform followTarget, float? minDistance = null, float? maxDistance = null, float? spatialBlend = null)
     {
         Vector3? worldPosition = followTarget != null ? followTarget.position : null;
         PlayLoopingSFX(clip, worldPosition, minDistance, maxDistance, spatialBlend, followTarget);
     }
 
-    public void PlayLoopingSFX(
-        AudioClip clip,
-        Vector3? worldPosition,
-        float? minDistance = null,
-        float? maxDistance = null,
-        float? spatialBlend = null)
+    public void PlayLoopingSFX(AudioClip clip, Vector3? worldPosition, float? minDistance = null, float? maxDistance = null, float? spatialBlend = null)
     {
         PlayLoopingSFX(clip, worldPosition, minDistance, maxDistance, spatialBlend, null);
     }
 
-    private void PlayLoopingSFX(
-        AudioClip clip,
-        Vector3? worldPosition,
-        float? minDistance,
-        float? maxDistance,
-        float? spatialBlend,
-        Transform followTarget)
+    private void PlayLoopingSFX(AudioClip clip, Vector3? worldPosition, float? minDistance, float? maxDistance, float? spatialBlend, Transform followTarget)
     {
-        if (clip == null || loopingSfxSource == null)
-            return;
+        if (clip == null || loopingSfxSource == null) return;
+
+        // PERBAIKAN 3: Hentikan Coroutine Fade Out jika ada SFX baru yang mau dimainkan
+        if (loopingSfxFadeCoroutine != null)
+        {
+            StopCoroutine(loopingSfxFadeCoroutine);
+            loopingSfxFadeCoroutine = null;
+        }
 
         if (loopingSfxSource.isPlaying && loopingSfxSource.clip == clip)
         {
+            loopingSfxSource.volume = SFXVolume;
             ApplyLoopingSfxSpatialSettings(worldPosition, minDistance, maxDistance, spatialBlend, followTarget);
             return;
         }
@@ -172,13 +163,15 @@ public class SoundManager : MonoBehaviour
 
     public void StopLoopingSFX(float fadeDuration = 0f)
     {
-        if (loopingSfxSource == null)
-            return;
+        if (loopingSfxSource == null) return;
+        if (!loopingSfxSource.isPlaying && loopingSfxSource.clip == null) return;
 
-        if (!loopingSfxSource.isPlaying && loopingSfxSource.clip == null)
-            return;
-
-        StopCoroutine(nameof(FadeOutLoopingSFX));
+        // PERBAIKAN 4: Gunakan referensi coroutine yang benar untuk StopCoroutine
+        if (loopingSfxFadeCoroutine != null)
+        {
+            StopCoroutine(loopingSfxFadeCoroutine);
+            loopingSfxFadeCoroutine = null;
+        }
 
         if (fadeDuration <= 0f)
         {
@@ -190,30 +183,11 @@ public class SoundManager : MonoBehaviour
             return;
         }
 
-        StartCoroutine(FadeOutLoopingSFX(fadeDuration));
+        loopingSfxFadeCoroutine = StartCoroutine(FadeOutLoopingSFX(fadeDuration));
     }
 
-    public void PauseLoopingSFX()
-    {
-        if (loopingSfxSource == null || !loopingSfxSource.isPlaying)
-            return;
-
-        loopingSfxSource.Pause();
-    }
-
-    public void ResumeLoopingSFX()
-    {
-        if (loopingSfxSource == null)
-            return;
-
-        if (loopingSfxSource.clip == null)
-            return;
-
-        if (loopingSfxSource.isPlaying)
-            return;
-
-        loopingSfxSource.UnPause();
-    }
+    public void PauseLoopingSFX() { if (loopingSfxSource != null && loopingSfxSource.isPlaying) loopingSfxSource.Pause(); }
+    public void ResumeLoopingSFX() { if (loopingSfxSource != null && loopingSfxSource.clip != null && !loopingSfxSource.isPlaying) loopingSfxSource.UnPause(); }
 
     public void SetMusicVolume(float value)
     {
@@ -250,7 +224,6 @@ public class SoundManager : MonoBehaviour
 
     private IEnumerator FadeMusic(AudioClip newClip, float duration)
     {
-        // Fade out musik lama kalau ada
         if (musicSource.isPlaying)
         {
             float startVolume = musicSource.volume;
@@ -260,19 +233,16 @@ public class SoundManager : MonoBehaviour
             while (elapsed < halfDur)
             {
                 elapsed += Time.unscaledDeltaTime;
-                musicSource.volume = Mathf.Lerp(startVolume, 0f,
-                                      elapsed / halfDur);
+                musicSource.volume = Mathf.Lerp(startVolume, 0f, elapsed / halfDur);
                 yield return null;
             }
         }
 
-        // Ganti clip
         currentMusicClip = newClip;
         musicSource.clip = newClip;
         musicSource.loop = true;
         musicSource.Play();
 
-        // Fade in
         float e = 0f;
         float fadeIn = duration / 2f;
         while (e < fadeIn)
@@ -283,6 +253,7 @@ public class SoundManager : MonoBehaviour
         }
 
         musicSource.volume = MusicVolume;
+        musicCoroutine = null;
     }
 
     private IEnumerator FadeOutAndStop(float duration)
@@ -300,6 +271,7 @@ public class SoundManager : MonoBehaviour
         musicSource.Stop();
         musicSource.volume = MusicVolume;
         currentMusicClip = null;
+        musicCoroutine = null;
     }
 
     private IEnumerator FadeOutLoopingSFX(float duration)
@@ -321,17 +293,9 @@ public class SoundManager : MonoBehaviour
         ClearLoopingSfxTracking();
     }
 
-    public AudioClip GetCurrentMusic()
-    {
-        return currentMusicClip;
-    }
+    public AudioClip GetCurrentMusic() => currentMusicClip;
 
-    private void ApplyLoopingSfxSpatialSettings(
-        Vector3? worldPosition,
-        float? minDistance,
-        float? maxDistance,
-        float? spatialBlend,
-        Transform followTarget)
+    private void ApplyLoopingSfxSpatialSettings(Vector3? worldPosition, float? minDistance, float? maxDistance, float? spatialBlend, Transform followTarget)
     {
         loopingSfxFollowTarget = followTarget;
         loopingSfxWorldPosition = worldPosition;
@@ -346,15 +310,12 @@ public class SoundManager : MonoBehaviour
 
     private void UpdateLoopingSfxPosition()
     {
-        if (loopingSfxSource == null)
-            return;
-
+        if (loopingSfxSource == null) return;
         if (loopingSfxFollowTarget != null)
         {
             loopingSfxSource.transform.position = GetAdjustedWorldSfxPosition(loopingSfxFollowTarget.position);
             return;
         }
-
         if (loopingSfxWorldPosition.HasValue)
             loopingSfxSource.transform.position = GetAdjustedWorldSfxPosition(loopingSfxWorldPosition.Value);
     }
@@ -363,42 +324,52 @@ public class SoundManager : MonoBehaviour
     {
         loopingSfxFollowTarget = null;
         loopingSfxWorldPosition = null;
-        if (loopingSfxSource != null)
-            loopingSfxSource.spatialBlend = 0f;
+        if (loopingSfxSource != null) loopingSfxSource.spatialBlend = 0f;
     }
 
     private Vector3 GetAdjustedWorldSfxPosition(Vector3 position)
     {
         AudioListener listener = FindFirstObjectByType<AudioListener>();
-        if (listener != null)
-            position.z = listener.transform.position.z;
-
+        if (listener != null) position.z = listener.transform.position.z;
         return position;
     }
 
     private void ResolveAudioMixerReferences()
     {
         if (sfxOutputGroup == null)
-        {
-            sfxOutputGroup = sfxSource != null
-                ? sfxSource.outputAudioMixerGroup
-                : loopingSfxSource != null
-                    ? loopingSfxSource.outputAudioMixerGroup
-                    : null;
-        }
+            sfxOutputGroup = sfxSource != null ? sfxSource.outputAudioMixerGroup : loopingSfxSource != null ? loopingSfxSource.outputAudioMixerGroup : null;
     }
 
     private AudioMixerGroup GetSfxOutputGroup()
     {
-        if (sfxOutputGroup != null)
-            return sfxOutputGroup;
-
-        if (sfxSource != null && sfxSource.outputAudioMixerGroup != null)
-            return sfxSource.outputAudioMixerGroup;
-
-        if (loopingSfxSource != null && loopingSfxSource.outputAudioMixerGroup != null)
-            return loopingSfxSource.outputAudioMixerGroup;
-
+        if (sfxOutputGroup != null) return sfxOutputGroup;
+        if (sfxSource != null && sfxSource.outputAudioMixerGroup != null) return sfxSource.outputAudioMixerGroup;
+        if (loopingSfxSource != null && loopingSfxSource.outputAudioMixerGroup != null) return loopingSfxSource.outputAudioMixerGroup;
         return null;
+    }
+
+    private void StopMusicCoroutine()
+    {
+        if (musicCoroutine == null) return;
+        StopCoroutine(musicCoroutine);
+        musicCoroutine = null;
+    }
+
+    public void PauseGameSFX()
+    {
+        if (sfxSource != null) sfxSource.Pause();
+        if (loopingSfxSource != null && loopingSfxSource.isPlaying) loopingSfxSource.Pause();
+        activeWorldSFXSources.RemoveAll(s => s == null);
+        foreach (var source in activeWorldSFXSources)
+            if (source != null && source.isPlaying) source.Pause();
+    }
+
+    public void ResumeGameSFX()
+    {
+        if (sfxSource != null) sfxSource.UnPause();
+        if (loopingSfxSource != null && loopingSfxSource.clip != null) loopingSfxSource.UnPause();
+        activeWorldSFXSources.RemoveAll(s => s == null);
+        foreach (var source in activeWorldSFXSources)
+            if (source != null) source.UnPause();
     }
 }
