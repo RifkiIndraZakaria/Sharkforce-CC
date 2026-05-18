@@ -74,7 +74,6 @@ public class BossMovement : MonoBehaviour
 
         while (isPatrolling)
         {
-            // Tambahan pengecekan IsMovementLocked
             while (IsPaused || IsMovementLocked)
             {
                 if (bossVisual != null) bossVisual.SetThrusterActive(false);
@@ -87,7 +86,6 @@ public class BossMovement : MonoBehaviour
 
             while (Mathf.Abs(logicalPosition.x - targetX) > 0.05f)
             {
-                // Tambahan pengecekan IsMovementLocked di dalam loop jalan
                 if (!IsPaused && !IsMovementLocked)
                 {
                     IsMoving = true;
@@ -102,7 +100,8 @@ public class BossMovement : MonoBehaviour
                     HandleMovementCameraShake();
                     HandleMovementSfx();
 
-                    logicalPosition.x = Mathf.MoveTowards(logicalPosition.x, targetX, patrolSpeed * Time.deltaTime);
+                    logicalPosition.x = Mathf.MoveTowards(logicalPosition.x, 
+                        targetX, patrolSpeed * Time.deltaTime);
                 }
                 else
                 {

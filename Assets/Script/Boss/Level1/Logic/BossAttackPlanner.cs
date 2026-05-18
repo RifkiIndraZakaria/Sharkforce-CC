@@ -23,34 +23,22 @@ public class BossAttackPlanner
         lastAttackIndex = chosen;
         return chosen;
     }
-
-    /// <summary>Reset ke kondisi awal (berguna saat bos di-restart).</summary>
     public void Reset()
     {
         lastAttackIndex = -1;
     }
-
-    // ==============================
-    // Logika pemilihan per fase
-    // ==============================
 
     private int PickAttack(int phase)
     {
         switch (phase)
         {
             case 1:
-                // Fase 1 — rotasi berurutan: Anchor → Rocket → Shockwave → Anchor → ...
-                // Tidak ada bom di fase ini.
                 return (lastAttackIndex + 1) % PHASE1_ATTACK_COUNT;
 
             case 2:
-                // Fase 2 — semua serangan tersedia, dipilih acak.
-                // Bom mulai diperkenalkan di fase ini.
                 return PickPhase2();
 
             case 3:
-                // Fase 3 — Anchor dihapus; serangan lebih sering menggunakan
-                // Bom dan Shockwave untuk tekanan yang lebih besar.
                 return PickPhase3();
 
             default:
@@ -60,18 +48,13 @@ public class BossAttackPlanner
 
     private int PickPhase2()
     {
-        // Pilih acak dari semua 4 serangan dengan probabilitas sama.
-        int[] available = { BossAttackConstants.ANCHOR, BossAttackConstants.ROCKET, BossAttackConstants.SHOCKWAVE, BossAttackConstants.BOMB };
+        int[] available = { BossAttackConstants.ANCHOR, BossAttackConstants.ROCKET,
+            BossAttackConstants.SHOCKWAVE, BossAttackConstants.BOMB };
         return available[UnityEngine.Random.Range(0, available.Length)];
     }
 
     private int PickPhase3()
     {
-        // Fase 3 — distribusi probabilitas:
-        //   Rocket    35%  (cepat dan banyak)
-        //   Bomb      30%  (area damage)
-        //   Shockwave 35%  (dengan tarikan gravitasi)
-        //   Anchor     0%  (dihapus di fase ini)
         float roll = UnityEngine.Random.value;
 
         if (roll < 0.35f)      return BossAttackConstants.ROCKET;
